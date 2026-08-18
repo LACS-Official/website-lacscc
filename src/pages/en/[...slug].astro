@@ -1,0 +1,24 @@
+---
+// 统一英文路由中转代理：无需为每个页面复制创建重复文件
+import HomePage from '../index.astro';
+import ContactPage from '../contact.astro';
+import ServicesPage from '../services.astro';
+import YcsjPage from '../ycsj.astro';
+import DonatePage from '../donate.astro';
+import Error404Page from '../404.astro';
+
+const { slug } = Astro.params;
+const cleanSlug = (slug || '').replace(/^\/+|\/+$/g, '').toLowerCase();
+
+const routeMap: Record<string, any> = {
+  '': HomePage,
+  contact: ContactPage,
+  services: ServicesPage,
+  ycsj: YcsjPage,
+  donate: DonatePage,
+};
+
+const PageComponent = routeMap[cleanSlug] || Error404Page;
+---
+
+<PageComponent />

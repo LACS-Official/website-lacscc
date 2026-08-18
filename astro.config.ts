@@ -26,6 +26,7 @@ const whenExternalScripts = (items: (() => AstroIntegration) | (() => AstroInteg
 export default defineConfig({
   output: 'server',
   adapter: vercel(),
+  trailingSlash: 'ignore',
 
   integrations: [
     tailwind({

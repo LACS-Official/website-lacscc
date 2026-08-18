@@ -1,8 +1,11 @@
 ---
 import Layout from '~/layouts/Layout.astro';
-import { getHomePermalink } from '~/utils/permalinks';
+import { getLangFromUrl } from '~/utils/i18n';
 
-const title = `Error 404 - 页面未找到`;
+const currentLang = getLangFromUrl(Astro.url);
+const isEn = currentLang === 'en';
+
+const title = isEn ? 'Error 404 - Page Not Found' : 'Error 404 - 页面未找到';
 ---
 
 <Layout metadata={{ title }}>
@@ -15,17 +18,21 @@ const title = `Error 404 - 页面未找到`;
           <span class="sr-only">Error</span>
           <span>404</span>
         </h2>
-        <p class="text-xl md:text-2xl font-bold text-slate-900 dark:text-white mb-4">页面似乎走丢了</p>
+        <p class="text-xl md:text-2xl font-bold text-slate-900 dark:text-white mb-4">
+          {isEn ? 'Page Not Found' : '页面似乎走丢了'}
+        </p>
         <p class="mb-10 text-sm md:text-base text-slate-500 dark:text-slate-400 font-normal leading-relaxed max-w-md mx-auto">
-          抱歉，我们找不到您请求的页面。可能是链接已失效，或者内容正在进行维护更新。
+          {isEn
+            ? "Sorry, the page you are looking for does not exist. The link might be broken or under maintenance."
+            : "抱歉，我们找不到您请求的页面。可能是链接已失效，或者内容正在进行维护更新。"}
         </p>
 
         <div class="flex justify-center">
           <a
-            href={getHomePermalink()}
+            href={isEn ? '/en' : '/'}
             class="btn-apple-primary px-8 py-3 text-base"
           >
-            返回首页
+            {isEn ? 'Back to Home' : '返回首页'}
           </a>
         </div>
       </div>

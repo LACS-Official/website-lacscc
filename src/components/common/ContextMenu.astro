@@ -1,0 +1,370 @@
+---
+import { Icon } from 'astro-icon/components';
+import { getLangFromUrl, useTranslations } from '~/utils/i18n';
+
+const currentLang = getLangFromUrl(Astro.url);
+const isEn = currentLang === 'en';
+const t = useTranslations(currentLang);
+const prefix = isEn ? '/en' : '';
+---
+
+<!-- Apple / Craft 风格全局右键上下文菜单 -->
+<div
+  id="apple-context-menu"
+  class="fixed z-[99999] opacity-0 scale-95 pointer-events-none transition-all duration-150 ease-out select-none min-w-[210px] p-1.5 rounded-2xl bg-white/95 dark:bg-[#1c1c1e]/95 backdrop-blur-2xl border border-black/[0.06] dark:border-white/[0.08] shadow-[0_16px_40px_rgba(0,0,0,0.12),0_4px_12px_rgba(0,0,0,0.06)] dark:shadow-[0_20px_48px_rgba(0,0,0,0.6)] text-slate-800 dark:text-slate-100 font-sans"
+  style="top: -9999px; left: -9999px;"
+  role="menu"
+  aria-orientation="vertical"
+>
+  <!-- 动态上下文区 (选中文字/链接时显示) -->
+  <div id="cm-dynamic-section" class="hidden pb-1 mb-1 border-b border-black/[0.05] dark:border-white/[0.06]">
+    <button
+      id="cm-copy-selection"
+      class="cm-item hidden w-full flex items-center gap-2.5 px-3 py-1.5 text-xs font-medium rounded-xl hover:bg-blue-600 hover:text-white dark:hover:bg-blue-600 transition-colors text-left group cursor-pointer"
+      type="button"
+      role="menuitem"
+    >
+      <Icon name="tabler:copy" class="w-4 h-4 text-blue-600 dark:text-blue-400 group-hover:text-white shrink-0" />
+      <span class="truncate">{t('cm.copy')}</span>
+    </button>
+
+    <button
+      id="cm-search-selection"
+      class="cm-item hidden w-full flex items-center gap-2.5 px-3 py-1.5 text-xs font-medium rounded-xl hover:bg-blue-600 hover:text-white dark:hover:bg-blue-600 transition-colors text-left group cursor-pointer"
+      type="button"
+      role="menuitem"
+    >
+      <Icon name="tabler:search" class="w-4 h-4 text-blue-600 dark:text-blue-400 group-hover:text-white shrink-0" />
+      <span class="truncate">{t('cm.search')}</span>
+    </button>
+
+    <button
+      id="cm-open-link"
+      class="cm-item hidden w-full flex items-center gap-2.5 px-3 py-1.5 text-xs font-medium rounded-xl hover:bg-blue-600 hover:text-white dark:hover:bg-blue-600 transition-colors text-left group cursor-pointer"
+      type="button"
+      role="menuitem"
+    >
+      <Icon name="tabler:external-link" class="w-4 h-4 text-blue-600 dark:text-blue-400 group-hover:text-white shrink-0" />
+      <span class="truncate">{t('cm.open')}</span>
+    </button>
+  </div>
+
+  <!-- 快捷导航组 -->
+  <div class="space-y-0.5 pb-1 mb-1 border-b border-black/[0.05] dark:border-white/[0.06]">
+    <a
+      href={isEn ? '/en' : '/'}
+      class="cm-item w-full flex items-center gap-2.5 px-3 py-1.5 text-xs font-medium rounded-xl hover:bg-blue-600 hover:text-white dark:hover:bg-blue-600 transition-colors group"
+      role="menuitem"
+    >
+      <Icon name="tabler:home" class="w-4 h-4 text-slate-500 group-hover:text-white shrink-0" />
+      <span>{t('cm.home')}</span>
+    </a>
+
+    <a
+      href={isEn ? '/en#projects' : '/#projects'}
+      class="cm-item w-full flex items-center gap-2.5 px-3 py-1.5 text-xs font-medium rounded-xl hover:bg-blue-600 hover:text-white dark:hover:bg-blue-600 transition-colors group"
+      role="menuitem"
+    >
+      <Icon name="tabler:apps" class="w-4 h-4 text-slate-500 group-hover:text-white shrink-0" />
+      <span>{t('cm.projects')}</span>
+    </a>
+
+    <a
+      href={`${prefix}/services`}
+      class="cm-item w-full flex items-center gap-2.5 px-3 py-1.5 text-xs font-medium rounded-xl hover:bg-blue-600 hover:text-white dark:hover:bg-blue-600 transition-colors group"
+      role="menuitem"
+    >
+      <Icon name="tabler:tools" class="w-4 h-4 text-slate-500 group-hover:text-white shrink-0" />
+      <span>{t('cm.services')}</span>
+    </a>
+
+    <a
+      href={`${prefix}/ycsj`}
+      class="cm-item w-full flex items-center gap-2.5 px-3 py-1.5 text-xs font-medium rounded-xl hover:bg-blue-600 hover:text-white dark:hover:bg-blue-600 transition-colors group"
+      role="menuitem"
+    >
+      <Icon name="tabler:device-mobile" class="w-4 h-4 text-slate-500 group-hover:text-white shrink-0" />
+      <span>{t('cm.ycsj')}</span>
+    </a>
+
+    <a
+      href={`${prefix}/contact`}
+      class="cm-item w-full flex items-center gap-2.5 px-3 py-1.5 text-xs font-medium rounded-xl hover:bg-blue-600 hover:text-white dark:hover:bg-blue-600 transition-colors group"
+      role="menuitem"
+    >
+      <Icon name="tabler:message" class="w-4 h-4 text-slate-500 group-hover:text-white shrink-0" />
+      <span>{t('cm.contact')}</span>
+    </a>
+  </div>
+
+  <!-- 页面实用控制组 -->
+  <div class="space-y-0.5">
+    <!-- 主题切换 -->
+    <button
+      id="cm-toggle-theme"
+      class="cm-item w-full flex items-center justify-between px-3 py-1.5 text-xs font-medium rounded-xl hover:bg-blue-600 hover:text-white dark:hover:bg-blue-600 transition-colors text-left group cursor-pointer"
+      type="button"
+      role="menuitem"
+    >
+      <div class="flex items-center gap-2.5">
+        <Icon name="tabler:sun-moon" class="w-4 h-4 text-slate-500 group-hover:text-white shrink-0" />
+        <span>{t('cm.theme')}</span>
+      </div>
+      <span class="text-[10px] opacity-60 text-slate-400 group-hover:text-white font-mono">Theme</span>
+    </button>
+
+    <!-- 语言切换路由 (中 / EN) -->
+    <button
+      id="cm-toggle-language"
+      class="cm-item w-full flex items-center justify-between px-3 py-1.5 text-xs font-medium rounded-xl hover:bg-blue-600 hover:text-white dark:hover:bg-blue-600 transition-colors text-left group cursor-pointer"
+      type="button"
+      role="menuitem"
+    >
+      <div class="flex items-center gap-2.5">
+        <Icon name="tabler:language" class="w-4 h-4 text-slate-500 group-hover:text-white shrink-0" />
+        <span>{t('cm.lang')}</span>
+      </div>
+      <span id="cm-lang-tag" class="text-[10px] opacity-80 text-blue-600 dark:text-blue-400 group-hover:text-white font-bold font-mono">{isEn ? 'English' : '中文'}</span>
+    </button>
+
+    <!-- 复制网址 -->
+    <button
+      id="cm-copy-url"
+      class="cm-item w-full flex items-center justify-between px-3 py-1.5 text-xs font-medium rounded-xl hover:bg-blue-600 hover:text-white dark:hover:bg-blue-600 transition-colors text-left group cursor-pointer"
+      type="button"
+      role="menuitem"
+    >
+      <div class="flex items-center gap-2.5">
+        <Icon name="tabler:link" class="w-4 h-4 text-slate-500 group-hover:text-white shrink-0" />
+        <span>{t('cm.copyUrl')}</span>
+      </div>
+      <span class="text-[10px] opacity-60 text-slate-400 group-hover:text-white font-mono">Copy</span>
+    </button>
+
+    <!-- 刷新页面 -->
+    <button
+      id="cm-reload-page"
+      class="cm-item w-full flex items-center justify-between px-3 py-1.5 text-xs font-medium rounded-xl hover:bg-blue-600 hover:text-white dark:hover:bg-blue-600 transition-colors text-left group cursor-pointer"
+      type="button"
+      role="menuitem"
+    >
+      <div class="flex items-center gap-2.5">
+        <Icon name="tabler:rotate" class="w-4 h-4 text-slate-500 group-hover:text-white shrink-0" />
+        <span>{t('cm.reload')}</span>
+      </div>
+      <span class="text-[10px] opacity-60 text-slate-400 group-hover:text-white font-mono">F5</span>
+    </button>
+
+    <!-- 回到顶部 -->
+    <button
+      id="cm-scroll-top"
+      class="cm-item w-full flex items-center justify-between px-3 py-1.5 text-xs font-medium rounded-xl hover:bg-blue-600 hover:text-white dark:hover:bg-blue-600 transition-colors text-left group cursor-pointer"
+      type="button"
+      role="menuitem"
+    >
+      <div class="flex items-center gap-2.5">
+        <Icon name="tabler:arrow-up" class="w-4 h-4 text-slate-500 group-hover:text-white shrink-0" />
+        <span>{t('cm.top')}</span>
+      </div>
+      <span class="text-[10px] opacity-60 text-slate-400 group-hover:text-white font-mono">Top</span>
+    </button>
+  </div>
+</div>
+
+<script is:inline>
+  // 轻量全局 Toast 提示
+  function showAppleToast(message) {
+    const existing = document.getElementById('apple-global-toast');
+    if (existing) existing.remove();
+
+    const toast = document.createElement('div');
+    toast.id = 'apple-global-toast';
+    toast.className =
+      'fixed bottom-6 left-1/2 -translate-x-1/2 z-[100000] px-4 py-2 rounded-full bg-slate-900/90 dark:bg-white/95 text-white dark:text-slate-900 text-xs font-semibold shadow-[0_8px_24px_rgba(0,0,0,0.2)] backdrop-blur-xl border border-white/10 dark:border-black/10 transition-all duration-300 opacity-0 translate-y-2 pointer-events-none flex items-center gap-2';
+    toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-blue-500"></span>${message}`;
+    document.body.appendChild(toast);
+
+    toast.offsetHeight;
+    toast.classList.remove('opacity-0', 'translate-y-2');
+    toast.classList.add('opacity-100', 'translate-y-0');
+
+    setTimeout(() => {
+      toast.classList.remove('opacity-100', 'translate-y-0');
+      toast.classList.add('opacity-0', 'translate-y-2');
+      setTimeout(() => toast.remove(), 300);
+    }, 2000);
+  }
+
+  // 全局切换主题
+  window.toggleAppTheme = function () {
+    const isDark = document.documentElement.classList.toggle('dark');
+    localStorage.theme = isDark ? 'dark' : 'light';
+    localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    showAppleToast(isDark ? '已切换至深色模式 🌙' : '已切换至浅色模式 ☀️');
+  };
+
+  // 全局切换语言 (使用路由切换: cn 默认无前缀, en 使用 /en 路由)
+  window.toggleAppLanguage = function () {
+    const pathname = window.location.pathname;
+    const isEn = pathname === '/en' || pathname.startsWith('/en/');
+
+    let targetUrl = '/';
+    if (isEn) {
+      const stripped = pathname.replace(/^\/en/, '');
+      targetUrl = stripped === '' ? '/' : stripped;
+      showAppleToast('已切换至 简体中文 🇨🇳');
+    } else {
+      targetUrl = pathname === '/' ? '/en' : `/en${pathname}`;
+      showAppleToast('Switched to English 🇺🇸');
+    }
+
+    setTimeout(() => {
+      window.location.href = targetUrl;
+    }, 200);
+  };
+
+  // 右键菜单控制器
+  (function initContextMenuSystem() {
+    let targetLinkUrl = '';
+    let selectedTextContent = '';
+
+    function getMenu() {
+      return document.getElementById('apple-context-menu');
+    }
+
+    function hideMenu() {
+      const menu = getMenu();
+      if (!menu) return;
+      menu.classList.add('opacity-0', 'scale-95', 'pointer-events-none');
+      menu.classList.remove('opacity-100', 'scale-100', 'pointer-events-auto');
+    }
+
+    function showMenu(x, y) {
+      const menu = getMenu();
+      if (!menu) return;
+
+      const dynamicSection = document.getElementById('cm-dynamic-section');
+      const copySelectionBtn = document.getElementById('cm-copy-selection');
+      const searchSelectionBtn = document.getElementById('cm-search-selection');
+      const openLinkBtn = document.getElementById('cm-open-link');
+
+      const selection = window.getSelection()?.toString().trim() || '';
+      selectedTextContent = selection;
+
+      let hasDynamic = false;
+
+      if (selectedTextContent) {
+        copySelectionBtn?.classList.remove('hidden');
+        searchSelectionBtn?.classList.remove('hidden');
+        hasDynamic = true;
+      } else {
+        copySelectionBtn?.classList.add('hidden');
+        searchSelectionBtn?.classList.add('hidden');
+      }
+
+      if (targetLinkUrl) {
+        openLinkBtn?.classList.remove('hidden');
+        hasDynamic = true;
+      } else {
+        openLinkBtn?.classList.add('hidden');
+      }
+
+      if (hasDynamic) {
+        dynamicSection?.classList.remove('hidden');
+      } else {
+        dynamicSection?.classList.add('hidden');
+      }
+
+      // 放置到点击位置
+      menu.style.left = `${x}px`;
+      menu.style.top = `${y}px`;
+
+      menu.classList.remove('opacity-0', 'scale-95', 'pointer-events-none');
+      menu.classList.add('opacity-100', 'scale-100', 'pointer-events-auto');
+
+      const menuRect = menu.getBoundingClientRect();
+      const winWidth = window.innerWidth;
+      const winHeight = window.innerHeight;
+
+      let finalX = x;
+      let finalY = y;
+
+      if (x + menuRect.width > winWidth - 12) {
+        finalX = winWidth - menuRect.width - 14;
+      }
+      if (y + menuRect.height > winHeight - 12) {
+        finalY = winHeight - menuRect.height - 14;
+      }
+
+      menu.style.left = `${Math.max(10, finalX)}px`;
+      menu.style.top = `${Math.max(10, finalY)}px`;
+    }
+
+    // 全局只绑定一次根监听器（事件委托，确保页面平滑切换后 100% 触发）
+    if (!window.__appleContextMenuInstalled) {
+      window.__appleContextMenuInstalled = true;
+
+      document.addEventListener('contextmenu', (e) => {
+        if (e.shiftKey) return; // Shift+右键保留原生调试
+
+        e.preventDefault();
+
+        const target = e.target;
+        const linkEl = target?.closest('a');
+        targetLinkUrl = linkEl?.href || '';
+
+        showMenu(e.clientX, e.clientY);
+      }, true);
+
+      document.addEventListener('click', (e) => {
+        const menu = getMenu();
+        if (menu && !menu.contains(e.target)) {
+          hideMenu();
+        }
+      });
+
+      document.addEventListener('scroll', hideMenu, { passive: true });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') hideMenu();
+      });
+
+      // 事件委托处理菜单内所有操作
+      document.addEventListener('click', (e) => {
+        const target = e.target;
+        if (!target) return;
+
+        const btn = target.closest('#apple-context-menu button, #apple-context-menu a');
+        if (!btn) return;
+
+        const id = btn.id;
+        if (id === 'cm-toggle-theme') {
+          window.toggleAppTheme();
+        } else if (id === 'cm-toggle-language') {
+          window.toggleAppLanguage();
+        } else if (id === 'cm-copy-selection') {
+          if (selectedTextContent) {
+            navigator.clipboard.writeText(selectedTextContent);
+            showAppleToast('已复制所选文字 📋');
+          }
+        } else if (id === 'cm-search-selection') {
+          if (selectedTextContent) {
+            window.open(`https://www.bing.com/search?q=${encodeURIComponent(selectedTextContent)}`, '_blank');
+          }
+        } else if (id === 'cm-open-link') {
+          if (targetLinkUrl) {
+            window.open(targetLinkUrl, '_blank');
+          }
+        } else if (id === 'cm-copy-url') {
+          navigator.clipboard.writeText(window.location.href);
+          showAppleToast('已复制页面链接 🔗');
+        } else if (id === 'cm-reload-page') {
+          window.location.reload();
+        } else if (id === 'cm-scroll-top') {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        hideMenu();
+      });
+    }
+  })();
+</script>

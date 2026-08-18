@@ -7,36 +7,40 @@ import CallToAction from '~/components/widgets/CallToAction.astro';
 import CustomStyles from '~/components/CustomStyles.astro';
 import Modal from '~/components/Modal.astro';
 import { Icon } from 'astro-icon/components';
+import { getLangFromUrl, useTranslations } from '~/utils/i18n';
+
+const currentLang = getLangFromUrl(Astro.url);
+const isEn = currentLang === 'en';
+const t = useTranslations(currentLang);
 
 const metadata = {
-  title: '支持我们 - 领创工作室',
-  description: '支持领创工作室的发展，您的捐赠将帮助我们提供更好的服务和开发更多优质项目。多种捐赠方式，感谢您的支持！',
-  keywords: '捐赠,支持,赞助,领创工作室,开源项目',
+  title: t('donate.meta.title'),
+  description: t('donate.meta.desc'),
 };
 
 // 捐赠用途
 const donationUsage = [
   {
-    title: '服务器维护',
-    description: '维护网站服务器、域名续费、CDN加速等基础设施费用。',
+    title: isEn ? 'Server Infrastructure' : '服务器维护',
+    description: isEn ? 'Maintain cloud servers, domain renewals, and global CDN acceleration.' : '维护网站服务器、域名续费、CDN加速等基础设施费用。',
     icon: 'tabler:server',
     percentage: '40%',
   },
   {
-    title: '项目开发',
-    description: '投入新项目的研发，购买开发工具和软件许可证。',
+    title: isEn ? 'R&D Innovation' : '项目开发',
+    description: isEn ? 'Invest in new utility software and engineering tools.' : '投入新项目的研发，购买开发工具和软件许可证。',
     icon: 'tabler:code',
     percentage: '35%',
   },
   {
-    title: '技术学习',
-    description: '团队成员技术培训、购买学习资料和参加技术会议。',
+    title: isEn ? 'Technical Training' : '技术学习',
+    description: isEn ? 'Developer training and geek hardware testing.' : '团队成员技术培训、购买学习资料和参加技术会议。',
     icon: 'tabler:book',
     percentage: '15%',
   },
   {
-    title: '社区建设',
-    description: '维护技术社区、举办活动、奖励贡献者等。',
+    title: isEn ? 'Community Ecosystem' : '社区建设',
+    description: isEn ? 'Community events and contributor appreciation rewards.' : '维护技术社区、举办活动、奖励贡献者等。',
     icon: 'tabler:users',
     percentage: '10%',
   },
@@ -45,13 +49,13 @@ const donationUsage = [
 // 支持者权益
 const supporterBenefits = [
   {
-    title: '专属标识',
-    description: '在我们的项目和网站中展示支持者专属标识。',
+    title: isEn ? 'Exclusive Badge' : '专属标识',
+    description: isEn ? 'Honored recognition on our website supporter wall.' : '在我们的项目和网站中展示支持者专属标识。',
     icon: 'tabler:badge',
   },
   {
-    title: '优先支持',
-    description: '享受技术支持和服务的优先处理权。',
+    title: isEn ? 'Priority Support' : '优先支持',
+    description: isEn ? 'Expedited technical consulting and remote assistance.' : '享受技术支持和服务的优先处理权。',
     icon: 'tabler:star',
   },
 ];
@@ -67,10 +71,9 @@ const supporterBenefits = [
   >
     <div class="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
       <div class="max-w-4xl mx-auto text-center">
-        <h1 class="text-3xl md:text-4xl font-black mb-3 tracking-tight text-slate-900 dark:text-white">扫码支持</h1>
+        <h1 class="text-3xl md:text-4xl font-black mb-3 tracking-tight text-slate-900 dark:text-white">{t('donate.title')}</h1>
         <p class="text-sm text-slate-600 dark:text-slate-400 mb-8 max-w-md mx-auto">
-          请使用微信或支付宝扫码支持我们，或长按保存二维码。
-          <span class="text-xs text-slate-400 dark:text-slate-500 mt-1 block">（支持信用卡、花呗等支付通道）</span>
+          {t('donate.subtitle')}
         </p>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-2xl mx-auto">
@@ -78,7 +81,7 @@ const supporterBenefits = [
           <div
             class="card-craft p-6 md:p-8 flex flex-col items-center text-center h-full"
           >
-            <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mb-4">微信支付</h3>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mb-4">{t('donate.wechat')}</h3>
 
             <div
               class="relative w-44 h-44 md:w-48 md:h-48 mx-auto mb-5 p-3 bg-white rounded-2xl border border-black/[0.04] dark:border-white/[0.06] shadow-sm transition-all duration-300 cursor-pointer qr-code"
@@ -95,7 +98,7 @@ const supporterBenefits = [
               class="btn-apple-secondary text-xs py-2.5 w-full flex items-center justify-center gap-1.5 mt-auto"
             >
               <Icon name="tabler:download" class="w-3.5 h-3.5" />
-              下载二维码
+              {t('donate.download')}
             </a>
           </div>
 
@@ -103,7 +106,7 @@ const supporterBenefits = [
           <div
             class="card-craft p-6 md:p-8 flex flex-col items-center text-center h-full"
           >
-            <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mb-4">支付宝支付</h3>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mb-4">{t('donate.alipay')}</h3>
 
             <div
               class="relative w-44 h-44 md:w-48 md:h-48 mx-auto mb-5 p-3 bg-white rounded-2xl border border-black/[0.04] dark:border-white/[0.06] shadow-sm transition-all duration-300 cursor-pointer qr-code"
@@ -120,7 +123,7 @@ const supporterBenefits = [
               class="btn-apple-secondary text-xs py-2.5 w-full flex items-center justify-center gap-1.5 mt-auto"
             >
               <Icon name="tabler:download" class="w-3.5 h-3.5" />
-              下载二维码
+              {t('donate.download')}
             </a>
           </div>
         </div>

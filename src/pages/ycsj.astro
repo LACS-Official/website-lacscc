@@ -1,6 +1,4 @@
 ---
-export const prerender = true;
-
 import Layout from '~/layouts/PageLayout.astro';
 import Content from '~/components/widgets/Content.astro';
 import Features from '~/components/widgets/Features.astro';
@@ -8,33 +6,45 @@ import Steps from '~/components/widgets/Steps.astro';
 import ContactMethods from '~/components/widgets/ContactMethods.astro';
 import CustomStyles from '~/components/CustomStyles.astro';
 import Modal from '~/components/Modal.astro';
+import { getLangFromUrl, useTranslations } from '~/utils/i18n';
+
+const currentLang = getLangFromUrl(Astro.url);
+const isEn = currentLang === 'en';
+const t = useTranslations(currentLang);
+
 const metadata = {
-  title: '远程刷机服务 - 领创工作室',
-  description:
-    '领创工作室提供专业的远程刷机服务，支持各种Android设备，安全可靠，价格合理。专业技术团队为您提供一对一服务。',
-  keywords: '远程刷机,Android刷机,手机刷机,ROM刷入,系统刷机,领创工作室',
+  title: t('ycsj.meta.title'),
+  description: t('ycsj.meta.desc'),
 };
 
 // 服务特色
 const serviceFeatures = [
   {
-    title: '安全可靠',
-    description: '采用专业刷机工具和流程，确保设备安全，降低变砖风险。',
+    title: isEn ? 'Secure & Certified' : '安全可靠',
+    description: isEn
+      ? 'Industry-standard flashing tools & protocols ensuring zero-brick safety for your precious device.'
+      : '采用专业刷机工具和流程，确保设备安全，降低变砖风险。',
     icon: 'tabler:shield-check',
   },
   {
-    title: '支持广泛',
-    description: '支持主流Android设备，包括小米、华为、OPPO、vivo等品牌。',
+    title: isEn ? 'Extensive Compatibility' : '支持广泛',
+    description: isEn
+      ? 'Full coverage of mainstream Android brands: Xiaomi, OnePlus, Google Pixel, Samsung, Moto, and more.'
+      : '支持主流Android设备，包括小米、华为、OPPO、vivo等品牌。',
     icon: 'tabler:device-mobile',
   },
   {
-    title: '专业团队',
-    description: '经验丰富的技术团队，熟悉各种设备的刷机流程和注意事项。',
+    title: isEn ? 'Expert Geek Engineers' : '专业团队',
+    description: isEn
+      ? 'Years of dedicated kernel, recovery, and Magisk ecosystem troubleshooting experience.'
+      : '经验丰富的技术团队，熟悉各种设备的刷机流程和注意事项。',
     icon: 'tabler:users',
   },
   {
-    title: '售后保障',
-    description: '提供刷机后的技术支持，确保系统稳定运行。',
+    title: isEn ? 'Post-Service Guarantee' : '售后保障',
+    description: isEn
+      ? 'Ongoing technical advisory ensuring system smoothness, battery stability, and daily reliability.'
+      : '提供刷机后的技术支持，确保系统稳定运行。',
     icon: 'tabler:headset',
   },
 ];
@@ -42,33 +52,33 @@ const serviceFeatures = [
 // 刷机流程
 const flashingSteps = [
   {
-    title: '咨询预约',
-    description: '联系我们的客服，说明您的设备型号和刷机需求，我们会为您评估可行性和报价。',
+    title: isEn ? '1. Inquiry & Assessment' : '咨询预约',
+    description: isEn ? 'Contact customer service with your model and goals for instant quote.' : '联系我们的客服，说明您的设备型号和刷机需求，我们会为您评估可行性和报价。',
     icon: 'tabler:message-circle',
   },
   {
-    title: '设备检测',
-    description: '通过远程工具检测您的设备状态，确认设备信息和当前系统版本。',
+    title: isEn ? '2. Remote Diagnosis' : '设备检测',
+    description: isEn ? 'Verify device bootloader status, drivers, and ROM versions via remote assist.' : '通过远程工具检测您的设备状态，确认设备信息和当前系统版本。',
     icon: 'tabler:search',
   },
   {
-    title: '备份数据',
-    description: '协助您备份重要数据，包括联系人、照片、应用等，确保数据安全。',
+    title: isEn ? '3. Data Backup' : '备份数据',
+    description: isEn ? 'Assist in safely backing up contacts, photos, and crucial application data.' : '协助您备份重要数据，包括联系人、照片、应用等，确保数据安全。',
     icon: 'tabler:database',
   },
   {
-    title: '执行刷机',
-    description: '使用专业工具远程执行刷机操作，全程监控刷机进度，确保成功完成。',
+    title: isEn ? '4. Execution & Flashing' : '执行刷机',
+    description: isEn ? 'Professional one-click remote flashing with full pipeline monitoring.' : '使用专业工具远程执行刷机操作，全程监控刷机进度，确保成功完成。',
     icon: 'tabler:cpu',
   },
   {
-    title: '系统配置',
-    description: '刷机完成后，协助您进行系统初始化配置，恢复必要的应用和数据。',
+    title: isEn ? '5. Optimization' : '系统配置',
+    description: isEn ? 'Initialize root permissions, Magisk modules, and customized preferences.' : '刷机完成后，协助您进行系统初始化配置，恢复必要的应用和数据。',
     icon: 'tabler:settings',
   },
   {
-    title: '测试验收',
-    description: '全面测试设备功能，确保系统稳定运行，交付给您使用。',
+    title: isEn ? '6. Verification' : '测试验收',
+    description: isEn ? 'Comprehensive hardware validation and handover.' : '全面测试设备功能，确保系统稳定运行，交付给您使用。',
     icon: 'tabler:check',
   },
 ];
@@ -150,27 +160,26 @@ const contactMethods = [
 
 
     <Features
-      title="为什么选择我们的远程刷机服务"
-      subtitle="专业、安全、可靠的刷机服务，让您的设备焕然一新"
-      tagline="服务特色"
+      title={t('ycsj.features.title')}
+      subtitle={t('ycsj.features.subtitle')}
+      tagline={t('ycsj.features.tag')}
       items={serviceFeatures}
       columns={4}
     >
       <Fragment slot="tagline">
-        <span class="text-blue-500 font-bold tracking-widest uppercase">服务特色</span>
+        <span class="badge-apple">{t('ycsj.features.tag')}</span>
       </Fragment>
       <Fragment slot="bg">
         <div class="absolute inset-0 bg-white dark:bg-transparent"></div>
       </Fragment>
     </Features>
 
-
   <!-- 刷机流程 -->
   <Steps
     id="process"
-    title="专业的刷机服务流程"
-    subtitle="我们遵循标准化的刷机流程，确保每一步都安全可控"
-    tagline="服务流程"
+    title={t('ycsj.steps.title')}
+    subtitle={t('ycsj.steps.subtitle')}
+    tagline={t('ycsj.steps.tag')}
     items={flashingSteps}
   />
 

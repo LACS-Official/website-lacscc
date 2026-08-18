@@ -4,7 +4,8 @@ import Header from '~/components/widgets/Header.astro';
 import Footer from '~/components/widgets/Footer.astro';
 import QuickActions from '~/components/widgets/QuickActions.astro';
 
-import { headerData, footerData } from '~/navigation';
+import { getHeaderData, getFooterData } from '~/navigation';
+import { getLangFromUrl } from '~/utils/i18n';
 
 import type { MetaData } from '~/types';
 
@@ -13,19 +14,22 @@ export interface Props {
 }
 
 const { metadata } = Astro.props;
+const currentLang = getLangFromUrl(Astro.url);
+const currentHeaderData = getHeaderData(currentLang);
+const currentFooterData = getFooterData(currentLang);
 ---
 
 <Layout metadata={metadata}>
   <slot name="announcement">
   </slot>
   <slot name="header">
-    <Header {...headerData} showToggleTheme />
+    <Header {...currentHeaderData} showToggleTheme />
   </slot>
   <main>
     <slot />
   </main>
   <slot name="footer">
-    <Footer {...footerData} />
+    <Footer {...currentFooterData} />
   </slot>
   <QuickActions />
 </Layout>

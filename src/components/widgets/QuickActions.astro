@@ -1,24 +1,29 @@
 ---
 import { Icon } from 'astro-icon/components';
-import { getPermalink } from '~/utils/permalinks';
+import { getLangFromUrl, useTranslations } from '~/utils/i18n';
+
+const currentLang = getLangFromUrl(Astro.url);
+const isEn = currentLang === 'en';
+const t = useTranslations(currentLang);
+const prefix = isEn ? '/en' : '';
 
 const actions = [
   {
-    label: '商务合作',
-    icon: 'tabler:briefcase',
-    href: getPermalink('/contact'),
+    label: t('quick.contact'),
+    icon: 'tabler:message',
+    href: `${prefix}/contact`,
     iconClass: 'bg-blue-500/10 text-blue-600 dark:bg-blue-400/15 dark:text-blue-400',
   },
   {
-    label: '软件定制',
+    label: t('quick.services'),
     icon: 'tabler:code',
-    href: getPermalink('/services'),
+    href: `${prefix}/services`,
     iconClass: 'bg-indigo-500/10 text-indigo-600 dark:bg-indigo-400/15 dark:text-indigo-400',
   },
   {
-    label: '远程刷机',
+    label: t('quick.ycsj'),
     icon: 'tabler:device-mobile',
-    href: getPermalink('/ycsj'),
+    href: `${prefix}/ycsj`,
     iconClass: 'bg-sky-500/10 text-sky-600 dark:bg-sky-400/15 dark:text-sky-400',
   }
 ];
@@ -26,7 +31,7 @@ const actions = [
 
 <div class="fixed bottom-6 right-6 z-[99] flex flex-col gap-2.5 items-end pointer-events-none" id="quick-actions-container">
   <!-- 功能按钮组 (Apple 胶囊岛) -->
-  <div id="quick-actions-list" class="flex flex-col gap-2 transition-all duration-300 origin-bottom">
+  <div id="quick-actions-list" class="flex flex-col gap-2 origin-bottom">
     {actions.map((action) => (
       <a
         href={action.href}
@@ -46,20 +51,22 @@ const actions = [
   <!-- 控制按钮 (Apple 圆形开关) -->
   <button
     id="toggle-quick-actions"
-    class="pointer-events-auto w-12 h-12 rounded-full bg-blue-600 dark:bg-blue-500 text-white flex items-center justify-center shadow-[0_4px_16px_rgba(0,113,227,0.35)] hover:shadow-[0_8px_24px_rgba(0,113,227,0.45)] transition-all duration-200 active:scale-95 cursor-pointer"
-    title="快捷服务菜单"
+    class="pointer-events-auto relative w-12 h-12 rounded-full bg-blue-600 dark:bg-blue-500 text-white flex items-center justify-center shadow-[0_4px_16px_rgba(0,113,227,0.35)] hover:shadow-[0_8px_24px_rgba(0,113,227,0.45)] transition-all duration-200 active:scale-95 cursor-pointer select-none"
+    title="展开/收起快捷菜单"
+    type="button"
+    aria-label="切换快捷菜单"
   >
-    <div id="toggle-icon-close" class="transition-transform duration-200 block">
+    <div id="toggle-icon-close" class="absolute flex items-center justify-center w-full h-full">
       <Icon name="tabler:x" class="w-5 h-5" />
     </div>
-    <div id="toggle-icon-open" class="transition-transform duration-200 hidden">
+    <div id="toggle-icon-open" class="absolute flex items-center justify-center w-full h-full">
       <Icon name="tabler:plus" class="w-5 h-5" />
     </div>
   </button>
 </div>
 
 <style>
-  /* 基础动画优化 */
+  /* 列表动画 */
   #quick-actions-list {
     transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   }
@@ -68,56 +75,64 @@ const actions = [
   .actions-hidden #quick-actions-list {
     opacity: 0;
     transform: translateY(16px) scale(0.95);
-    pointer-events: none;
+    pointer-events: none !important;
     height: 0;
     margin-bottom: 0;
     visibility: hidden;
   }
+
+  /* 图标声明式旋转与显隐平滑过渡 */
+  #toggle-icon-close {
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+  #toggle-icon-open {
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.6);
+  }
+
+  .actions-hidden #toggle-icon-close {
+    opacity: 0;
+    transform: rotate(90deg) scale(0.6);
+  }
+  .actions-hidden #toggle-icon-open {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
 </style>
 
 <script>
-  function initQuickActions() {
+  function setupQuickActions() {
     const container = document.getElementById('quick-actions-container');
     const toggleBtn = document.getElementById('toggle-quick-actions');
-    const iconClose = document.getElementById('toggle-icon-close');
-    const iconOpen = document.getElementById('toggle-icon-open');
 
-    if (!toggleBtn || !container || !iconClose || !iconOpen) return;
+    if (!toggleBtn || !container) return;
 
-    // 从 sessionStorage 读取状态
+    // 防止重复绑定
+    if (toggleBtn.hasAttribute('data-action-bound')) return;
+    toggleBtn.setAttribute('data-action-bound', 'true');
+
+    // 默认恢复之前的展开/收起记忆
     const isHidden = sessionStorage.getItem('quick-actions-hidden') === 'true';
     if (isHidden) {
       container.classList.add('actions-hidden');
-      iconClose.classList.add('hidden');
-      iconClose.classList.remove('block');
-      iconOpen.classList.remove('hidden');
-      iconOpen.classList.add('block');
+    } else {
+      container.classList.remove('actions-hidden');
     }
 
-    toggleBtn.addEventListener('click', () => {
-      const currentlyHidden = container.classList.contains('actions-hidden');
-      
-      if (currentlyHidden) {
-        container.classList.remove('actions-hidden');
-        sessionStorage.setItem('quick-actions-hidden', 'false');
-        
-        iconClose.classList.remove('hidden');
-        iconClose.classList.add('block');
-        iconOpen.classList.remove('block');
-        iconOpen.classList.add('hidden');
-      } else {
-        container.classList.add('actions-hidden');
-        sessionStorage.setItem('quick-actions-hidden', 'true');
-        
-        iconClose.classList.remove('block');
-        iconClose.classList.add('hidden');
-        iconOpen.classList.remove('hidden');
-        iconOpen.classList.add('block');
-      }
+    toggleBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+
+      const currentlyHidden = container.classList.toggle('actions-hidden');
+      sessionStorage.setItem('quick-actions-hidden', String(currentlyHidden));
     });
   }
 
-  initQuickActions();
-  document.addEventListener('astro:after-swap', initQuickActions);
-  document.addEventListener('astro:page-load', initQuickActions);
+  // 确保在直接加载以及 Astro 页面平滑切换后都正确初始化且不重复绑定
+  setupQuickActions();
+  document.addEventListener('astro:page-load', setupQuickActions);
+  document.addEventListener('astro:after-swap', setupQuickActions);
 </script>

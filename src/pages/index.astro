@@ -9,8 +9,13 @@ import Projects from '~/components/widgets/Projects.astro';
 import Sites from '~/components/widgets/Sites.astro';
 import Modal from '~/components/Modal.astro';
 import HonorCarousel from '~/components/widgets/HonorCarousel.astro';
-import SpotlightCard from '~/components/reactbits/SpotlightCard';
 import type { Project, Site, ApiSiteResponse } from '~/types';
+import { getLangFromUrl, useTranslations } from '~/utils/i18n';
+
+// 语言与字典
+const currentLang = getLangFromUrl(Astro.url);
+const isEn = currentLang === 'en';
+const t = useTranslations(currentLang);
 
 // 导入图片
 
@@ -173,47 +178,46 @@ const quickLinks = [
     <div class="relative w-full px-6 sm:px-8 lg:px-12 z-20 py-10 md:py-16 lg:py-0 mt-4 md:mt-8 lg:mt-0">
       <div class="text-center max-w-3xl mx-auto flex flex-col items-center justify-center">
         <!-- 标语图片 -->
-        <div class="mb-8 lg:mb-12">
+        <div class="mb-6 lg:mb-8">
           <img
             src="https://img-g.lacs.cc/file/lacswebsite/1770644464021_工作室背景_baizi.webp"
             alt="领创工作室"
             width="500"
             height="176"
-            class="h-20 sm:h-24 md:h-32 lg:h-44 w-auto mx-auto object-contain drop-shadow-md lg:drop-shadow-2xl"
+            class="h-14 sm:h-18 md:h-24 lg:h-32 w-auto mx-auto object-contain drop-shadow-md lg:drop-shadow-xl"
             loading="eager"
           />
         </div>
 
         <!-- 主标题 - Apple 极简纯净大字重 -->
         <h1
-          class="text-[2.5rem] sm:text-5xl md:text-6xl lg:text-7xl font-bold leading-[1.08] tracking-tight mb-5 text-slate-900 dark:text-white lg:text-white"
+          class="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-[1.12] tracking-tight mb-4 text-slate-900 dark:text-white lg:text-white"
         >
-          专注于<span class="text-blue-600 dark:text-blue-400 lg:text-blue-300 font-extrabold">数码科技</span><br
+          {t('hero.title.pre')}<span class="text-blue-600 dark:text-blue-400 lg:text-blue-300 font-extrabold">{t('hero.title.highlight1')}</span><br
             class="hidden sm:block lg:hidden"
-          />与<span class="text-blue-600 dark:text-blue-400 lg:text-blue-300 font-extrabold">创意内容</span>
+          />{t('hero.title.and')}<span class="text-blue-600 dark:text-blue-400 lg:text-blue-300 font-extrabold">{t('hero.title.highlight2')}</span>
         </h1>
 
         <!-- 副标题 - 舒适行距与克制透明度 -->
         <p
-          class="text-[1.05rem] sm:text-lg lg:text-xl text-slate-600 dark:text-slate-300 lg:text-slate-200 mb-10 max-w-2xl mx-auto font-normal leading-relaxed tracking-normal"
+          class="text-sm sm:text-base lg:text-lg text-slate-600 dark:text-slate-300 lg:text-slate-200 mb-8 max-w-xl mx-auto font-normal leading-relaxed tracking-normal"
         >
-          致力于移动设备工具开发与数字内容创作的创新团队，<br class="hidden md:block" />
-          为您提供高质量、纯净、极简的软件体验。
+          {t('hero.subtitle')}
         </p>
 
         <!-- 行动召唤按钮 - 人文平滑大药丸按钮 -->
-        <div class="flex flex-col sm:flex-row gap-4 justify-center w-full sm:w-auto">
+        <div class="flex flex-col sm:flex-row gap-3.5 justify-center w-full sm:w-auto">
           <a
-            href="#projects"
-            class="btn-apple-primary text-base sm:text-lg"
+            href={isEn ? '/en#projects' : '#projects'}
+            class="btn-apple-primary text-sm sm:text-base"
           >
-            探索项目
+            {t('hero.btn.projects')}
           </a>
           <a
-            href="#sites"
-            class="btn-apple-secondary text-base sm:text-lg lg:bg-white/15 lg:text-white lg:hover:bg-white/25"
+            href={isEn ? '/en#sites' : '#sites'}
+            class="btn-apple-secondary text-sm sm:text-base lg:bg-white/15 lg:text-white lg:hover:bg-white/25"
           >
-            分站矩阵
+            {t('hero.btn.sites')}
           </a>
         </div>
       </div>
@@ -237,13 +241,13 @@ const quickLinks = [
 
   <Projects
     id="projects"
-    title="我们的项目作品"
-    subtitle="探索领创工作室开发的各类软件工具和创意项目"
-    tagline="项目展示"
+    title={t('section.projects.title')}
+    subtitle={t('section.projects.subtitle')}
+    tagline={t('section.projects.tag')}
     projects={projectsData}
   >
     <Fragment slot="tagline">
-      <span class="badge-apple">项目展示</span>
+      <span class="badge-apple">{t('section.projects.tag')}</span>
     </Fragment>
     <Fragment slot="bg">
       <div class="absolute inset-0 bg-[#f5f5f7] dark:bg-[#111112]"></div>
@@ -254,26 +258,26 @@ const quickLinks = [
 
   <Sites
     id="sites"
-    title="我们的分站平台"
-    subtitle="探索领创工作室旗下的各个专业平台"
-    tagline="分站导航"
+    title={t('section.sites.title')}
+    subtitle={t('section.sites.subtitle')}
+    tagline={t('section.sites.tag')}
     sites={sitesData}
   >
     <Fragment slot="tagline">
-      <span class="badge-apple">分站导航</span>
+      <span class="badge-apple">{t('section.sites.tag')}</span>
     </Fragment>
   </Sites>
 
   <!-- About Widget ******************* -->
 
-  <Content id="about" title="关于领创工作室" subtitle="我们是一个专注于数码科技领域的创新团队" tagline="关于我们">
+  <Content id="about" title={t('section.about.title')} subtitle={t('section.about.subtitle')} tagline={t('section.about.tag')}>
     <Fragment slot="tagline">
-      <span class="badge-apple">关于我们</span>
+      <span class="badge-apple">{t('section.about.tag')}</span>
     </Fragment>
     <Fragment slot="content">
       <div class="mb-6 md:mb-12">
         <p class="text-base md:text-lg text-slate-600 dark:text-slate-400 mb-6 md:mb-8 leading-relaxed">
-          领创工作室成立于2020年，致力于为用户提供高质量的软件工具和技术解决方案。专注于移动设备工具开发、软件开发和数字内容创作。
+          {t('section.about.desc')}
         </p>
 
         <!-- Bento 历程展示 (Apple 连续大圆角卡片) -->
@@ -351,47 +355,35 @@ const quickLinks = [
 
         <h3 class="text-xl md:text-2xl font-bold text-slate-800 dark:text-white text-center">功能跳转</h3>
 
-        <div class="grid grid-cols-2 lg:grid-cols-1 gap-2 md:gap-4">
+        <div class="grid grid-cols-2 lg:grid-cols-1 gap-2.5 md:gap-4">
           {
             quickLinks.map((link) => (
-              <SpotlightCard
-                client:visible
-                className="p-0 rounded-2xl overflow-hidden glass-panel shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_20px_-8px_rgba(28,100,242,0.12)] transition-all duration-300 hover:shadow-[0_4px_12px_rgba(0,0,0,0.06),0_16px_32px_-10px_rgba(28,100,242,0.25)]"
+              <a
+                href={link.href}
+                class="card-craft flex items-center gap-3.5 p-3 md:p-4 rounded-2xl group transition-all"
               >
-                <a
-                  href={link.href}
-                  class="flex items-center gap-3 p-3 md:p-5 bg-white/40 dark:bg-transparent group h-full"
+                <div
+                  class={`w-10 h-10 md:w-12 md:h-12 ${link.iconBgClass} rounded-xl flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105`}
                 >
-                  <div
-                    class={`w-12 h-12 md:w-14 md:h-14 ${link.iconBgClass} rounded-xl md:rounded-2xl flex items-center justify-center ring-1 ring-slate-200/50 dark:ring-slate-700/40 group-hover:ring-blue-500/30 transition-all duration-300`}
+                  <svg
+                    class={`w-5 h-5 md:w-6 md:h-6 ${link.iconTextClass}`}
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
                   >
-                    <svg
-                      class={`w-6 h-6 md:w-7 md:h-7 ${link.iconTextClass} transition-transform duration-300 group-hover:scale-110`}
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={link.icon} />
-                    </svg>
-                  </div>
-                  <div class="flex-1">
-                    <h4 class="font-bold text-slate-800 dark:text-slate-100 text-xs md:text-base">{link.title}</h4>
-                    <p class="hidden md:block text-xs text-slate-500 dark:text-slate-400">{link.description}</p>
-                  </div>
-                  <div
-                    class={`hidden md:flex p-2 rounded-full bg-slate-50 dark:bg-slate-800/50 ${link.hoverArrowBgClass} transition-colors`}
-                  >
-                    <svg
-                      class="w-4 h-4 text-slate-400 group-hover:text-white transition-colors duration-300"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                    </svg>
-                  </div>
-                </a>
-              </SpotlightCard>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={link.icon} />
+                  </svg>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <h4 class="font-bold text-slate-800 dark:text-slate-100 text-xs md:text-sm truncate">{link.title}</h4>
+                  <p class="hidden md:block text-xs text-slate-500 dark:text-slate-400 truncate">{link.description}</p>
+                </div>
+                <div class="text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-transform duration-200 group-hover:translate-x-0.5">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                  </svg>
+                </div>
+              </a>
             ))
           }
         </div>

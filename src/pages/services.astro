@@ -5,79 +5,77 @@ import Steps from '~/components/widgets/Steps.astro';
 import Content from '~/components/widgets/Content.astro';
 import FAQs from '~/components/widgets/FAQs.astro';
 import CallToAction from '~/components/widgets/CallToAction.astro';
+import { getLangFromUrl, useTranslations } from '~/utils/i18n';
 
+const currentLang = getLangFromUrl(Astro.url);
+const isEn = currentLang === 'en';
+const t = useTranslations(currentLang);
 
 const metadata = {
-  title: '软件定制外包服务 - 领创工作室',
+  title: t('services.meta.title'),
+  description: t('services.meta.desc'),
 };
+
+const serviceItems = [
+  {
+    title: isEn ? 'Desktop App Development' : '桌面端开发',
+    description: isEn
+      ? 'Windows & Cross-platform apps (Python/PySide6, Electron, Tauri), system utilities, automation tools, and UI tools.'
+      : 'Windows桌面应用（Python/PySide6、Electron、Tauri）、系统工具、自动化脚本、桌面管理应用。拥丰富的CSMT、ADMT等工具开发经验。',
+    icon: 'tabler:device-desktop',
+  },
+  {
+    title: isEn ? 'Mobile Ecosystem Development' : '移动端开发',
+    description: isEn
+      ? 'Android native apps, Magisk modules, system customization, and device optimization suites.'
+      : 'Android原生应用开发、Magisk模块开发、系统美化工具等。我们在安卓玩机领域拥有深厚的积累。',
+    icon: 'tabler:device-mobile',
+  },
+  {
+    title: isEn ? 'Web & Cloud Platforms' : 'Web 开发',
+    description: isEn
+      ? 'Enterprise web apps, high-performance landing pages, dynamic dashboards, and responsive web portals.'
+      : '企业官网建设、个人博客搭建、后台管理系统开发以及响应式网站设计。',
+    icon: 'tabler:world',
+  },
+  {
+    title: isEn ? 'Automation & Scripting' : '定制脚本',
+    description: isEn
+      ? 'Workflow automation scripts, batch processing tools, and RPA bots to supercharge productivity.'
+      : '自动化办公脚本、数据处理工具、批量操作工具，助您提升工作效率，解放双手。',
+    icon: 'tabler:script',
+  },
+  {
+    title: isEn ? 'Backend & API Architecture' : '后端/API 开发',
+    description: isEn
+      ? 'High-throughput microservices, RESTful & GraphQL APIs, and secure cloud infrastructure setup.'
+      : '高性能后端服务、RESTful API 接口开发、服务器部署与运维。',
+    icon: 'tabler:server',
+  },
+  {
+    title: isEn ? 'Data Engineering & Analytics' : '数据采集与分析',
+    description: isEn
+      ? 'Intelligent web crawlers, data cleansing pipelines, and insightful interactive BI dashboards.'
+      : '网络爬虫、数据清洗、数据可视化报表生成，助您挖掘数据价值。',
+    icon: 'tabler:chart-dots',
+  },
+];
 ---
 
 <Layout metadata={metadata}>
-  <script type="application/ld+json" is:inline slot="head">
-    {
-      "@context": "https://schema.org",
-      "@type": "Service",
-      "serviceType": "Software Development",
-      "provider": {
-        "@type": "Organization",
-        "name": "领创工作室",
-        "url": "https://lacs.cc"
-      },
-      "areaServed": "Global",
-      "description": "专业、高效的软件开发定制服务，包括桌面端、移动端、Web开发及自动化脚本。",
-      "offers": {
-        "@type": "Offer",
-        "url": "https://lacs.cc/contact"
-      }
-    }
-  </script>
-
-
   <!-- Features2 Widget ************** -->
 
-
-    <Features2
-      id="services"
-      title="我们的服务范围"
-      subtitle="我们要做的不仅仅是代码，更是为您创造价值"
-      tagline="服务范围"
-      items={[
-        {
-          title: '桌面端开发',
-          description:
-            'Windows桌面应用（Python/PySide6、Electron、Tauri）、系统工具、自动化脚本、桌面管理应用。拥丰富的CSMT、ADMT等工具开发经验。',
-          icon: 'tabler:device-desktop',
-        },
-        {
-          title: '移动端开发',
-          description: 'Android原生应用开发、Magisk模块开发、系统美美化工具等。我们在安卓玩机领域拥有深厚的积累。',
-          icon: 'tabler:device-mobile',
-        },
-        {
-          title: 'Web 开发',
-          description: '企业官网建设、个人博客搭建、后台管理系统开发以及响应式网站设计。',
-          icon: 'tabler:world',
-        },
-        {
-          title: '定制脚本',
-          description: '自动化办公脚本、数据处理工具、批量操作工具，助您提升工作效率，解放双手。',
-          icon: 'tabler:script',
-        },
-        {
-          title: '后端/API 开发',
-          description: '高性能后端服务、RESTful API 接口开发、服务器部署与运维。',
-          icon: 'tabler:server',
-        },
-        {
-          title: '数据采集与分析',
-          description: '网络爬虫、数据清洗、数据可视化报表生成，助您挖掘数据价值。',
-          icon: 'tabler:chart-dots',
-        },
-      ]}
-    >
-      <Fragment slot="tagline">
-        <span class="text-indigo-500 font-bold tracking-widest uppercase">服务范围</span>
-      </Fragment>
+  <Features2
+    id="services"
+    title={t('services.title')}
+    subtitle={t('services.subtitle')}
+    tagline={t('services.tag')}
+    items={serviceItems}
+  >
+    <Fragment slot="tagline">
+      <span class="badge-apple">{t('services.tag')}</span>
+    </Fragment>
+  </Features2>
       <Fragment slot="bg">
         <div class="absolute inset-0 bg-white dark:bg-[#0a0a0a]"></div>
       </Fragment>

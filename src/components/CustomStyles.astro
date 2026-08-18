@@ -23,15 +23,15 @@ import '@fontsource-variable/inter';
 
     /* Apple 大曲率连续圆角体系 */
     --aw-radius-sm: 8px;
-    --aw-radius-md: 14px;
-    --aw-radius-lg: 20px;
-    --aw-radius-xl: 28px;
+    --aw-radius-md: 12px;
+    --aw-radius-lg: 18px;
+    --aw-radius-xl: 24px;
     --aw-radius-full: 9999px;
 
     /* 漫反射真实物理软阴影 (Soft Diffused Shadows) */
     --aw-shadow-card: 0 4px 20px -2px rgba(0, 0, 0, 0.04), 0 2px 6px -1px rgba(0, 0, 0, 0.02);
-    --aw-shadow-card-hover: 0 20px 40px -12px rgba(0, 0, 0, 0.08), 0 8px 16px -4px rgba(0, 0, 0, 0.03);
-    --aw-shadow-float: 0 12px 32px rgba(0, 0, 0, 0.08);
+    --aw-shadow-card-hover: 0 16px 32px -8px rgba(0, 0, 0, 0.08), 0 6px 12px -3px rgba(0, 0, 0, 0.03);
+    --aw-shadow-float: 0 10px 28px rgba(0, 0, 0, 0.08);
 
     /* 极细柔和边框 */
     --aw-border-subtle: rgba(0, 0, 0, 0.05);
@@ -39,6 +39,16 @@ import '@fontsource-variable/inter';
     ::selection {
       background-color: rgba(0, 113, 227, 0.18);
       color: rgb(29 29 31);
+    }
+  }
+
+  /* 全局基础缩放：在100%缩放下呈现如80%~85%般的紧凑精致质感 */
+  html {
+    font-size: 14px;
+  }
+  @media (max-width: 640px) {
+    html {
+      font-size: 13.5px;
     }
   }
 
@@ -62,8 +72,8 @@ import '@fontsource-variable/inter';
 
     /* 深色漫反射阴影 */
     --aw-shadow-card: 0 4px 20px -2px rgba(0, 0, 0, 0.4);
-    --aw-shadow-card-hover: 0 20px 40px -10px rgba(0, 0, 0, 0.7);
-    --aw-shadow-float: 0 16px 40px rgba(0, 0, 0, 0.8);
+    --aw-shadow-card-hover: 0 16px 32px -8px rgba(0, 0, 0, 0.6);
+    --aw-shadow-float: 0 14px 32px rgba(0, 0, 0, 0.7);
 
     /* 深色极细微描边 */
     --aw-border-subtle: rgba(255, 255, 255, 0.08);
@@ -85,17 +95,17 @@ import '@fontsource-variable/inter';
     transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, border-color 0.25s ease;
   }
   .card-craft:hover {
-    transform: translateY(-3px);
+    transform: translateY(-2px);
     box-shadow: var(--aw-shadow-card-hover);
   }
 
-  /* 大药丸胶囊主按钮 */
+  /* 大药丸胶囊主按钮 (紧凑精致) */
   .btn-apple-primary {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 0.875rem 2rem;
-    font-size: 1rem;
+    padding: 0.65rem 1.6rem;
+    font-size: 0.9375rem;
     font-weight: 500;
     line-height: 1.25;
     border-radius: var(--aw-radius-full);
@@ -103,25 +113,25 @@ import '@fontsource-variable/inter';
     color: #ffffff;
     border: none;
     cursor: pointer;
-    box-shadow: 0 2px 8px rgba(0, 113, 227, 0.25);
+    box-shadow: 0 2px 8px rgba(0, 113, 227, 0.2);
     transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease, box-shadow 0.2s ease;
   }
   .btn-apple-primary:hover {
     opacity: 0.94;
     transform: scale(1.02);
-    box-shadow: 0 6px 16px rgba(0, 113, 227, 0.35);
+    box-shadow: 0 4px 14px rgba(0, 113, 227, 0.3);
   }
   .btn-apple-primary:active {
     transform: scale(0.98);
   }
 
-  /* 大药丸胶囊次级按钮 */
+  /* 大药丸胶囊次级按钮 (紧凑精致) */
   .btn-apple-secondary {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 0.875rem 2rem;
-    font-size: 1rem;
+    padding: 0.65rem 1.6rem;
+    font-size: 0.9375rem;
     font-weight: 500;
     line-height: 1.25;
     border-radius: var(--aw-radius-full);
@@ -150,8 +160,8 @@ import '@fontsource-variable/inter';
   .badge-apple {
     display: inline-flex;
     align-items: center;
-    gap: 0.375rem;
-    padding: 0.25rem 0.75rem;
+    gap: 0.35rem;
+    padding: 0.2rem 0.65rem;
     font-size: 0.75rem;
     font-weight: 600;
     border-radius: var(--aw-radius-full);
@@ -165,7 +175,7 @@ import '@fontsource-variable/inter';
   /* Bento 极简大字水印 */
   .watermark-number {
     color: var(--aw-color-text-muted);
-    opacity: 0.15;
+    opacity: 0.12;
     user-select: none;
     pointer-events: none;
   }
