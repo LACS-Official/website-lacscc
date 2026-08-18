@@ -35,6 +35,18 @@ import '@fontsource-variable/inter';
     --aw-color-text-muted: rgb(100 116 139); /* slate-500 */
     --aw-color-bg-page: rgb(248 250 252); /* slate-50 */
 
+    /* --- 蓝色层次阶梯（在主蓝基础上做深浅/光晕层次，不引入新色相） --- */
+    --aw-color-primary-50: rgb(238 244 255);
+    --aw-color-primary-100: rgb(219 234 254);
+    --aw-color-primary-200: rgb(191 219 254);
+    --aw-color-primary-300: rgb(147 197 253);
+    --aw-color-primary-400: rgb(96 165 250);
+    --aw-color-primary-500: rgb(59 130 246);
+    --aw-color-primary-600: rgb(28 100 242); /* 等同 --aw-color-primary */
+    --aw-color-primary-700: rgb(29 78 216);
+    --aw-color-primary-800: rgb(30 64 175);
+    --aw-color-primary-900: rgb(30 58 138);
+
     /* --- 领创精品设计令牌 (Boutique Design Tokens) --- */
     --shadow-boutique-sm: 0 2px 4px rgba(0, 0, 0, 0.02), 0 1px 2px rgba(0, 0, 0, 0.03);
     --shadow-boutique-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
@@ -46,8 +58,25 @@ import '@fontsource-variable/inter';
     --glass-bg: rgba(255, 255, 255, 0.6);
     --glass-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.8);
 
-    --glow-primary: 0 0 24px rgba(28, 100, 242, 0.25);
-    --glow-secondary: 0 0 24px rgba(6, 148, 162, 0.25);
+    /* --- 多层蓝色光晕（克制：默认低强度） --- */
+    --glow-primary: 0 0 24px rgba(28, 100, 242, 0.18);
+    --glow-primary-strong: 0 0 32px rgba(28, 100, 242, 0.35), 0 0 80px rgba(28, 100, 242, 0.15);
+    --glow-secondary: 0 0 24px rgba(6, 148, 162, 0.18);
+
+    /* 蓝色描边光环 / 卡片边缘发光 */
+    --ring-primary: 0 0 0 1px rgba(28, 100, 242, 0.18);
+    --ring-primary-hover: 0 0 0 1px rgba(28, 100, 242, 0.45), 0 8px 24px -8px rgba(28, 100, 242, 0.35);
+
+    /* 蓝色渐变（主→深，避免色相跳出） */
+    --grad-blue: linear-gradient(135deg, rgb(59 130 246) 0%, rgb(28 100 242) 60%, rgb(30 64 175) 100%);
+    --grad-blue-soft: linear-gradient(135deg, rgba(59, 130, 246, 0.12) 0%, rgba(28, 100, 242, 0.08) 100%);
+    --grad-blue-shine: linear-gradient(120deg, #60a5fa 0%, #1c64f2 50%, #1e3a8a 100%);
+
+    /* aurora 背景光斑（替代伪粒子，性能更优） */
+    --aurora-bg:
+      radial-gradient(50% 50% at 50% 0%, rgba(59, 130, 246, 0.18) 0%, transparent 70%),
+      radial-gradient(40% 40% at 80% 30%, rgba(28, 100, 242, 0.12) 0%, transparent 70%),
+      radial-gradient(40% 40% at 20% 70%, rgba(6, 148, 162, 0.1) 0%, transparent 70%);
 
     ::selection {
       background-color: rgb(28 100 242 / 20%);
@@ -144,13 +173,9 @@ import '@fontsource-variable/inter';
     animation: pulse-slow 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   }
 
-  /* 项目卡片悬停效果 */
+  /* 项目卡片悬停效果 - 现由 .card-glass:hover 接管，避免双重 transform */
   .project-card {
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  .project-card:hover {
-    transform: translateY(-4px) scale(1.02);
   }
 
   .dark {
@@ -177,6 +202,21 @@ import '@fontsource-variable/inter';
     --glass-bg: rgba(15, 23, 42, 0.4); /* slate-900 with transparency */
     --glass-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
 
+    /* 暗色模式蓝色光晕略微增强，让深色背景下能"浮"出来 */
+    --glow-primary: 0 0 24px rgba(59, 130, 246, 0.22);
+    --glow-primary-strong: 0 0 36px rgba(59, 130, 246, 0.4), 0 0 90px rgba(28, 100, 242, 0.18);
+    --ring-primary: 0 0 0 1px rgba(59, 130, 246, 0.25);
+    --ring-primary-hover: 0 0 0 1px rgba(59, 130, 246, 0.55), 0 12px 28px -8px rgba(59, 130, 246, 0.4);
+
+    --grad-blue: linear-gradient(135deg, rgb(96 165 250) 0%, rgb(1 97 239) 60%, rgb(30 64 175) 100%);
+    --grad-blue-soft: linear-gradient(135deg, rgba(59, 130, 246, 0.18) 0%, rgba(1, 97, 239, 0.12) 100%);
+    --grad-blue-shine: linear-gradient(120deg, #93c5fd 0%, #3b82f6 50%, #1e40af 100%);
+
+    --aurora-bg:
+      radial-gradient(50% 50% at 50% 0%, rgba(59, 130, 246, 0.22) 0%, transparent 70%),
+      radial-gradient(40% 40% at 80% 30%, rgba(1, 97, 239, 0.16) 0%, transparent 70%),
+      radial-gradient(40% 40% at 20% 70%, rgba(6, 148, 162, 0.12) 0%, transparent 70%);
+
     ::selection {
       background-color: rgba(1, 97, 239, 0.4);
       color: white;
@@ -191,5 +231,137 @@ import '@fontsource-variable/inter';
     background: var(--glass-bg);
     border: 1px solid var(--glass-border);
     box-shadow: var(--shadow-boutique-md), var(--glass-shadow);
+  }
+
+  /* --- 克制精品风格升级工具类 --- */
+
+  /* 蓝色渐变文字（不流光，保持克制） */
+  .text-gradient-blue {
+    background: var(--grad-blue-shine);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+
+  /* 渐变描边数字（用于 Bento 大字水印） */
+  .text-gradient-outline {
+    background: linear-gradient(180deg, rgba(28, 100, 242, 0.25) 0%, rgba(28, 100, 242, 0.05) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+
+  /* 发光按钮：渐变填充 + 内阴影 + 光泽扫过 */
+  .btn-glow {
+    position: relative;
+    overflow: hidden;
+    background: var(--grad-blue);
+    color: #fff;
+    border: 1px solid transparent;
+    box-shadow:
+      0 1px 0 0 rgba(255, 255, 255, 0.25) inset,
+      0 8px 24px -8px rgba(28, 100, 242, 0.45);
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.3s ease,
+      filter 0.3s ease;
+  }
+  .btn-glow:hover {
+    filter: brightness(1.06);
+    box-shadow:
+      0 1px 0 0 rgba(255, 255, 255, 0.3) inset,
+      0 12px 32px -10px rgba(28, 100, 242, 0.6);
+  }
+  .btn-glow:active {
+    transform: translateY(1px) scale(0.99);
+  }
+  .btn-glow::after {
+    /* 光泽扫过 */
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.35) 50%, transparent 100%);
+    transform: skewX(-20deg);
+    transition: left 0.6s ease;
+    pointer-events: none;
+  }
+  .btn-glow:hover::after {
+    left: 140%;
+  }
+
+  /* 玻璃卡片（白底半透明 + 微发光描边 + 精致阴影） */
+  .card-glass {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    box-shadow:
+      0 1px 0 0 rgba(255, 255, 255, 0.7) inset,
+      0 10px 30px -12px rgba(15, 23, 42, 0.1);
+    transition:
+      transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+      box-shadow 0.3s ease,
+      border-color 0.3s ease;
+  }
+  .card-glass:hover {
+    transform: translateY(-4px);
+    border-color: rgba(28, 100, 242, 0.35);
+    box-shadow:
+      0 1px 0 0 rgba(255, 255, 255, 0.8) inset,
+      0 0 0 1px rgba(28, 100, 242, 0.15),
+      0 18px 40px -16px rgba(28, 100, 242, 0.25);
+  }
+  .dark .card-glass {
+    background: rgba(15, 23, 42, 0.5);
+    border-color: rgba(255, 255, 255, 0.08);
+    box-shadow:
+      0 1px 0 0 rgba(255, 255, 255, 0.05) inset,
+      0 12px 32px -16px rgba(0, 0, 0, 0.6);
+  }
+  .dark .card-glass:hover {
+    border-color: rgba(96, 165, 250, 0.4);
+    box-shadow:
+      0 1px 0 0 rgba(255, 255, 255, 0.08) inset,
+      0 0 0 1px rgba(59, 130, 246, 0.25),
+      0 22px 48px -18px rgba(59, 130, 246, 0.35);
+  }
+
+  /* aurora 光斑背景（替代伪粒子） */
+  .aurora-bg {
+    background: var(--aurora-bg);
+    background-repeat: no-repeat;
+  }
+
+  /* 细发线分隔（用于卡片之间/区块之间） */
+  .hairline {
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, rgba(28, 100, 242, 0.35) 50%, transparent 100%);
+  }
+  .dark .hairline {
+    background: linear-gradient(90deg, transparent 0%, rgba(96, 165, 250, 0.45) 50%, transparent 100%);
+  }
+
+  /* 发光节点 + 发光连线（用于时间线） */
+  .timeline-node {
+    box-shadow:
+      0 0 0 4px rgba(28, 100, 242, 0.15),
+      0 0 12px rgba(28, 100, 242, 0.55);
+  }
+  .dark .timeline-node {
+    box-shadow:
+      0 0 0 4px rgba(59, 130, 246, 0.18),
+      0 0 16px rgba(59, 130, 246, 0.6);
+  }
+  .timeline-line {
+    background: linear-gradient(90deg, transparent 0%, rgba(28, 100, 242, 0.45) 50%, transparent 100%);
+  }
+  .dark .timeline-line {
+    background: linear-gradient(90deg, transparent 0%, rgba(96, 165, 250, 0.55) 50%, transparent 100%);
   }
 </style>

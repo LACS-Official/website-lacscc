@@ -33,16 +33,20 @@ const getBgColorClass = (bgColor: string) => {
       sites.length > 0 ? (
         sites.map((site) => (
           <a href={site.link} target="_blank" rel="noopener noreferrer" class="group flex h-full">
-            <div 
-              class="relative flex flex-col w-full h-full p-5 md:p-6 transition-all duration-300 overflow-hidden bg-white dark:bg-[#0a0a0a] border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 rounded-2xl group hover:-translate-y-1 hover:shadow-sm"
-            >
+            <div class="card-glass relative flex flex-col w-full h-full p-5 md:p-6 overflow-hidden rounded-2xl">
               <div class="flex items-center justify-between mb-5 relative z-10">
                 <div
-                  class={`flex items-center justify-center w-10 h-10 md:w-12 md:h-12 rounded-xl text-white shadow-sm relative overflow-hidden group-hover:scale-105 transition-all duration-300 shrink-0 before:absolute before:inset-0 before:bg-gradient-to-br ${getBgColorClass(site.bgColor)} before:opacity-100 after:absolute after:inset-0 after:bg-white/10 after:opacity-0 group-hover:after:opacity-100 after:transition-opacity`}
+                  class={`flex items-center justify-center w-10 h-10 md:w-12 md:h-12 rounded-xl text-white shadow-sm relative overflow-hidden group-hover:scale-105 transition-all duration-300 shrink-0 before:absolute before:inset-0 before:bg-gradient-to-br ${getBgColorClass(site.bgColor)} before:opacity-100 after:absolute after:inset-0 after:bg-white/10 after:opacity-0 group-hover:after:opacity-100 after:transition-opacity ring-1 ring-white/20 dark:ring-white/10`}
                 >
                   <div class="relative z-10 p-1 md:p-1.5 w-full h-full">
                     {site.logo ? (
-                      <img src={site.logo} alt={site.name} width="48" height="48" class="w-full h-full rounded-md object-contain" />
+                      <img
+                        src={site.logo}
+                        alt={site.name}
+                        width="48"
+                        height="48"
+                        class="w-full h-full rounded-md object-contain"
+                      />
                     ) : site.iconContent && site.iconContent.length === 1 ? (
                       <div class="flex items-center justify-center w-full h-full text-base md:text-lg font-bold uppercase select-none">
                         {site.iconContent}
@@ -59,8 +63,11 @@ const getBgColorClass = (bgColor: string) => {
                     )}
                   </div>
                 </div>
-                <div class="text-slate-400 dark:text-slate-500 group-hover:text-slate-900 dark:group-hover:text-white transition-colors transform group-hover:translate-x-0.5 duration-300">
-                  <Icon name="tabler:arrow-up-right" class="w-5 h-5 md:w-6 md:h-6" />
+                <div class="text-slate-400 dark:text-slate-500 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-all duration-300 transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                  <Icon
+                    name="tabler:arrow-up-right"
+                    class="w-5 h-5 md:w-6 md:h-6 transition-transform duration-300 group-hover:rotate-0"
+                  />
                 </div>
               </div>
 
@@ -71,7 +78,7 @@ const getBgColorClass = (bgColor: string) => {
                   </h3>
                 </div>
 
-                <div class="h-12 md:h-16 overflow-y-auto no-scrollbar w-full mt-1 border-t border-slate-100 dark:border-slate-800/50 pt-3">
+                <div class="h-12 md:h-16 overflow-y-auto no-scrollbar w-full mt-1 border-t border-slate-200/40 dark:border-slate-700/40 pt-3">
                   <p class="text-slate-500 dark:text-slate-400 text-xs md:text-sm leading-relaxed font-normal">
                     {site.description}
                   </p>
@@ -81,8 +88,8 @@ const getBgColorClass = (bgColor: string) => {
           </a>
         ))
       ) : (
-        <div class="col-span-full text-center py-12 px-4 bg-white dark:bg-[#0a0a0a] rounded-2xl border border-slate-200 dark:border-slate-850 shadow-sm flex flex-col items-center justify-center">
-          <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-50 dark:bg-blue-950/30 text-primary mb-3">
+        <div class="col-span-full text-center py-12 px-4 card-glass rounded-2xl flex flex-col items-center justify-center">
+          <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-50 dark:bg-blue-950/30 text-primary mb-3 ring-1 ring-blue-500/20">
             <Icon name="tabler:info-circle" class="w-6 h-6" />
           </div>
           <p class="text-sm font-bold text-slate-800 dark:text-slate-200">暂无分站数据，请稍后刷新重试</p>
