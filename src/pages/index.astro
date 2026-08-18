@@ -184,51 +184,51 @@ const quickLinks = [
           />
         </div>
 
-        <!-- 主标题 - 蓝色渐变 + 字重对比 -->
+        <!-- 主标题 - Apple 极简纯净大字重 -->
         <h1
-          class="text-[2.5rem] sm:text-5xl md:text-6xl lg:text-7xl font-bold leading-[1.08] tracking-tight mb-5 text-slate-900 dark:text-white lg:text-white lg:drop-shadow-[0_2px_12px_rgba(8,15,40,0.45)]"
+          class="text-[2.5rem] sm:text-5xl md:text-6xl lg:text-7xl font-bold leading-[1.08] tracking-tight mb-5 text-slate-900 dark:text-white lg:text-white"
         >
-          专注于<span class="text-gradient-blue font-extrabold">数码科技</span><br
+          专注于<span class="text-blue-600 dark:text-blue-400 lg:text-blue-300 font-extrabold">数码科技</span><br
             class="hidden sm:block lg:hidden"
-          />与<span class="text-gradient-blue font-extrabold">创意内容</span>
+          />与<span class="text-blue-600 dark:text-blue-400 lg:text-blue-300 font-extrabold">创意内容</span>
         </h1>
 
-        <!-- 副标题 - 字距与透明度层次 -->
+        <!-- 副标题 - 舒适行距与克制透明度 -->
         <p
-          class="text-[1.05rem] sm:text-lg lg:text-xl text-slate-600 dark:text-slate-300 lg:text-slate-200/95 mb-10 max-w-2xl mx-auto font-normal leading-relaxed tracking-[0.01em] lg:tracking-[0.015em]"
+          class="text-[1.05rem] sm:text-lg lg:text-xl text-slate-600 dark:text-slate-300 lg:text-slate-200 mb-10 max-w-2xl mx-auto font-normal leading-relaxed tracking-normal"
         >
           致力于移动设备工具开发与数字内容创作的创新团队，<br class="hidden md:block" />
-          为您提供高质量的软件使用体验。
+          为您提供高质量、纯净、极简的软件体验。
         </p>
 
-        <!-- 行动召唤按钮 - 发光按钮 -->
+        <!-- 行动召唤按钮 - 人文平滑大药丸按钮 -->
         <div class="flex flex-col sm:flex-row gap-4 justify-center w-full sm:w-auto">
           <a
             href="#projects"
-            class="btn-glow hover:scale-[1.02] active:scale-95 px-8 py-3.5 sm:px-10 sm:py-4 text-base sm:text-lg font-semibold rounded-full flex items-center justify-center w-full sm:w-auto"
+            class="btn-apple-primary text-base sm:text-lg"
           >
-            查看项目
+            探索项目
           </a>
           <a
             href="#sites"
-            class="bg-transparent hover:bg-white/60 dark:hover:bg-slate-800/40 text-slate-800 dark:text-slate-100 lg:text-white border border-slate-300 dark:border-slate-700 lg:border-white/40 hover:border-slate-400 dark:hover:border-slate-600 lg:hover:border-white/70 px-8 py-3.5 sm:px-10 sm:py-4 text-base sm:text-lg font-medium rounded-full transition-all duration-200 hover:scale-[1.02] active:scale-95 flex items-center justify-center w-full sm:w-auto backdrop-blur-sm lg:backdrop-blur-md"
+            class="btn-apple-secondary text-base sm:text-lg lg:bg-white/15 lg:text-white lg:hover:bg-white/25"
           >
-            探索分站
+            分站矩阵
           </a>
         </div>
       </div>
     </div>
 
-    <!-- 滚动提示 - 精致圆环 + 渐变光点 -->
+    <!-- 滚动提示 - 极简圆环 -->
     <div
-      class="hidden lg:flex absolute bottom-8 left-1/2 transform -translate-x-1/2 flex-col items-center gap-2 opacity-50 hover:opacity-90 transition-opacity z-20"
+      class="hidden lg:flex absolute bottom-8 left-1/2 transform -translate-x-1/2 flex-col items-center gap-2 opacity-60 hover:opacity-100 transition-opacity z-20"
     >
       <div
         class="w-5 h-8 border-2 border-white/60 dark:border-slate-400/60 rounded-full flex justify-center p-1 relative"
       >
-        <div class="w-1 h-1.5 bg-gradient-to-b from-blue-400 to-blue-600 rounded-full animate-wheel"></div>
+        <div class="w-1 h-1.5 bg-blue-500 rounded-full animate-wheel"></div>
       </div>
-      <span class="text-[10px] tracking-[0.3em] uppercase text-white/60 dark:text-slate-400/60 font-medium">scroll</span
+      <span class="text-[10px] tracking-[0.25em] uppercase text-white/70 dark:text-slate-400/70 font-medium">scroll</span
       >
     </div>
   </section>
@@ -243,10 +243,10 @@ const quickLinks = [
     projects={projectsData}
   >
     <Fragment slot="tagline">
-      <span class="text-blue-500 font-bold tracking-widest uppercase">项目展示</span>
+      <span class="badge-apple">项目展示</span>
     </Fragment>
     <Fragment slot="bg">
-      <div class="absolute inset-0 bg-blue-50 dark:bg-slate-800"></div>
+      <div class="absolute inset-0 bg-[#f5f5f7] dark:bg-[#111112]"></div>
     </Fragment>
   </Projects>
 
@@ -260,7 +260,7 @@ const quickLinks = [
     sites={sitesData}
   >
     <Fragment slot="tagline">
-      <span class="text-blue-500 font-bold tracking-widest uppercase">分站导航</span>
+      <span class="badge-apple">分站导航</span>
     </Fragment>
   </Sites>
 
@@ -268,84 +268,77 @@ const quickLinks = [
 
   <Content id="about" title="关于领创工作室" subtitle="我们是一个专注于数码科技领域的创新团队" tagline="关于我们">
     <Fragment slot="tagline">
-      <span class="text-blue-500 font-bold tracking-widest uppercase">关于我们</span>
+      <span class="badge-apple">关于我们</span>
     </Fragment>
     <Fragment slot="content">
       <div class="mb-6 md:mb-12">
-        <p class="text-base md:text-lg dark:text-slate-400 mb-6 md:mb-8">
+        <p class="text-base md:text-lg text-slate-600 dark:text-slate-400 mb-6 md:mb-8 leading-relaxed">
           领创工作室成立于2020年，致力于为用户提供高质量的软件工具和技术解决方案。专注于移动设备工具开发、软件开发和数字内容创作。
         </p>
 
-        <!-- Bento 历程展示 (替代旧时间线) -->
+        <!-- Bento 历程展示 (Apple 连续大圆角卡片) -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 relative z-10">
-          <div
-            class="hairline absolute inset-x-0 top-1/2 -translate-y-1/2 hidden md:block select-none pointer-events-none"
-          >
-          </div>
 
           <!-- 2020-2021 -->
-          <SpotlightCard client:visible className="p-4 md:p-6 glass-panel">
+          <div class="card-craft p-6 relative overflow-hidden">
             <div
-              class="text-2xl md:text-4xl font-black text-gradient-outline absolute top-2 right-2 md:top-4 md:right-4 select-none"
+              class="text-3xl md:text-4xl font-black watermark-number absolute top-4 right-4"
             >
               2020/21
             </div>
-            <h4 class="font-bold text-lg md:text-xl text-blue-600 dark:text-blue-400 mb-2 flex items-center">
-              <span class="w-2 h-2 bg-blue-600 rounded-full mr-3 animate-pulse timeline-node"></span> 起步与探索
+            <h4 class="font-bold text-lg text-blue-600 dark:text-blue-400 mb-2 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-400"></span> 起步与探索
             </h4>
-            <p class="text-sm dark:text-slate-400 leading-relaxed">
+            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
               工作室正式成立。在这两年间，我们从安卓开发起步，并为仙龙阁、智简云等多个品牌提供专业的 Logo 与视觉设计。
             </p>
-          </SpotlightCard>
+          </div>
 
           <!-- 2022-2023 -->
-          <SpotlightCard client:visible className="p-4 md:p-6 md:translate-y-8 glass-panel">
+          <div class="card-craft p-6 relative overflow-hidden">
             <div
-              class="text-2xl md:text-4xl font-black text-gradient-outline absolute top-2 right-2 md:top-4 md:right-4 select-none"
+              class="text-3xl md:text-4xl font-black watermark-number absolute top-4 right-4"
             >
               2022/23
             </div>
-            <h4 class="font-bold text-lg md:text-xl text-blue-600 dark:text-blue-400 mb-2 flex items-center">
-              <span class="w-2 h-2 bg-blue-600 rounded-full mr-3 animate-pulse timeline-node"></span> 锋芒毕露
+            <h4 class="font-bold text-lg text-blue-600 dark:text-blue-400 mb-2 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-400"></span> 锋芒毕露
             </h4>
-            <p class="text-sm dark:text-slate-400 leading-relaxed">
+            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
               深耕安卓玩机领域，发布多款面具模块与一键 Root 工具箱（用户破千），开启远程刷机服务，服务客户上百位。
             </p>
-          </SpotlightCard>
+          </div>
 
           <!-- 2024-2025 -->
-          <SpotlightCard client:visible className="p-4 md:p-6 glass-panel">
+          <div class="card-craft p-6 relative overflow-hidden">
             <div
-              class="text-2xl md:text-4xl font-black text-gradient-outline absolute top-2 right-2 md:top-4 md:right-4 select-none"
+              class="text-3xl md:text-4xl font-black watermark-number absolute top-4 right-4"
             >
               2024/25
             </div>
-            <h4 class="font-bold text-lg md:text-xl text-blue-600 dark:text-blue-400 mb-2 flex items-center">
-              <span class="w-2 h-2 bg-blue-600 rounded-full mr-3 animate-pulse timeline-node"></span> 跨越式发展
+            <h4 class="font-bold text-lg text-blue-600 dark:text-blue-400 mb-2 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-400"></span> 跨越式发展
             </h4>
-            <p class="text-sm dark:text-slate-400 leading-relaxed">
+            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
               **关键年**。澎湃解锁工具箱用户破万，玩机管家发布（22000+设备管理）。B站粉丝突破 1.5W，Csdn
               粉丝破千，哈基创小程序用户突破 2000。
             </p>
-          </SpotlightCard>
+          </div>
 
           <!-- 未来展望 -->
-          <SpotlightCard
-            client:visible
-            className="p-4 md:p-6 md:translate-y-8 glass-panel border-blue-200/30 dark:border-blue-700/20"
-          >
+          <div class="card-craft p-6 relative overflow-hidden">
             <div
-              class="text-2xl md:text-4xl font-black text-gradient-outline absolute top-2 right-2 md:top-4 md:right-4 select-none"
+              class="text-3xl md:text-4xl font-black watermark-number absolute top-4 right-4"
             >
               2026+
             </div>
-            <h4 class="font-bold text-lg md:text-xl text-blue-600 dark:text-blue-400 mb-2 flex items-center">
-              <span class="w-2 h-2 bg-blue-600 rounded-full mr-3 animate-pulse timeline-node"></span> 持续进化
+            <h4 class="font-bold text-lg text-blue-600 dark:text-blue-400 mb-2 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-400"></span> 持续进化
             </h4>
-            <p class="text-sm dark:text-slate-400 leading-relaxed italic">
+            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed italic">
               持续创新，探索更多可能性。我们将继续深耕玩机领域与内容创作，为用户带来更多极致的工具与体验。
             </p>
-          </SpotlightCard>
+          </div>
         </div>
       </div>
     </Fragment>

@@ -147,32 +147,32 @@ const metadata = {
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-left">
           {contactMethods.map((method) => (
-            <div class="group p-5 md:p-6 bg-white dark:bg-slate-900/60 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-primary/50 dark:hover:border-primary/50 hover:shadow-[0_12px_30px_rgba(28,100,242,0.06)] dark:hover:shadow-[0_12px_30px_rgba(1,97,239,0.12)] transition-all duration-300 flex flex-col justify-between h-full relative overflow-hidden">
+            <div class="card-craft p-6 md:p-8 flex flex-col justify-between h-full relative overflow-hidden">
               <div>
                 <div class="flex items-center justify-between mb-4">
-                  <div class="w-10 h-10 rounded-xl bg-blue-50 text-primary dark:bg-blue-950/30 dark:text-blue-400 flex items-center justify-center shrink-0">
-                    <Icon name={method.icon} class="w-5 h-5" />
+                  <div class="w-12 h-12 rounded-2xl bg-blue-500/10 text-blue-600 dark:bg-blue-400/15 dark:text-blue-400 flex items-center justify-center shrink-0">
+                    <Icon name={method.icon} class="w-6 h-6" />
                   </div>
-                  <span class={`text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider ${method.priorityClass}`}>
+                  <span class={`text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider ${method.priorityClass}`}>
                     {method.priority}
                   </span>
                 </div>
                 
-                <h3 class="text-lg font-bold text-slate-850 dark:text-slate-100 mb-1">{method.title}</h3>
+                <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mb-1">{method.title}</h3>
                 
                 <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed font-normal mb-4">
                   {method.description}
                 </p>
               </div>
 
-              <div class="mt-auto pt-4 border-t border-slate-100 dark:border-slate-800/60">
-                <div class="flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800/40 p-2.5 rounded-xl border border-slate-100 dark:border-slate-800/80 mb-3.5">
+              <div class="mt-auto pt-4 border-t border-black/[0.04] dark:border-white/[0.06]">
+                <div class="flex items-center justify-between gap-2 bg-black/[0.03] dark:bg-white/[0.05] p-3 rounded-2xl border border-black/[0.04] dark:border-white/[0.06] mb-4">
                   <div class="truncate text-xs font-semibold text-slate-700 dark:text-slate-300">
                     <span class="text-[10px] text-slate-400 dark:text-slate-500 block font-normal leading-tight">账号/地址</span>
                     <span class="select-all font-mono">{method.info}</span>
                   </div>
                   <button 
-                    class="btn-copy p-1.5 hover:bg-slate-200/50 dark:hover:bg-slate-700/50 text-slate-400 hover:text-primary rounded-lg transition-colors cursor-pointer"
+                    class="btn-copy p-1.5 hover:bg-black/5 dark:hover:bg-white/10 text-slate-400 hover:text-blue-600 rounded-full transition-colors cursor-pointer"
                     data-text={method.info}
                     title="复制账号"
                   >
@@ -183,10 +183,10 @@ const metadata = {
                 <a
                   href={method.action}
                   target={method.action.startsWith('http') ? '_blank' : '_self'}
-                  class="px-4 py-2 bg-primary hover:bg-primary/95 text-white text-xs font-semibold rounded-xl transition-all shadow-sm shadow-primary/10 flex items-center justify-center gap-1 cursor-pointer active:scale-[0.98]"
+                  class="btn-apple-primary w-full py-2.5 text-xs font-medium"
                 >
                   立即联系
-                  <Icon name="tabler:arrow-up-right" class="w-3.5 h-3.5" />
+                  <Icon name="tabler:arrow-up-right" class="w-3.5 h-3.5 ml-1" />
                 </a>
               </div>
             </div>
@@ -251,11 +251,11 @@ const metadata = {
 
               return (
                 <div 
-                  class="media-card group relative bg-white dark:bg-slate-900/40 rounded-2xl p-4 hover:-translate-y-1 hover:shadow-[0_12px_30px_rgba(0,0,0,0.04)] dark:hover:shadow-[0_12px_30px_rgba(0,0,0,0.15)] transition-all duration-300 flex flex-col justify-between h-full border border-slate-200 dark:border-slate-800 hover:border-primary/50 dark:hover:border-primary/50"
+                  class="media-card card-craft p-5 flex flex-col justify-between h-full group"
                   data-category={category}
                 >
                   <div class="flex items-center text-left relative z-10 mb-4">
-                    <div class="w-12 h-12 rounded-xl bg-slate-50 dark:bg-slate-800 flex items-center justify-center shrink-0 border border-slate-100 dark:border-slate-800 overflow-hidden shadow-sm">
+                    <div class="w-12 h-12 rounded-2xl bg-black/[0.03] dark:bg-white/[0.06] flex items-center justify-center shrink-0 border border-black/[0.04] dark:border-white/[0.06] overflow-hidden">
                       <img
                         src={platform.logo}
                         alt={platform.name}
@@ -265,12 +265,12 @@ const metadata = {
                     </div>
                     <div class="ml-3 flex-grow min-w-0">
                       <div class="flex items-center gap-1.5 justify-start">
-                        <h3 class="text-xs md:text-sm font-bold text-slate-800 dark:text-white truncate">
+                        <h3 class="text-xs md:text-sm font-bold text-slate-900 dark:text-white truncate">
                           {platform.name}
                         </h3>
                         {hasQrcode && (
                           <button
-                            class="qr-button p-1 text-slate-400 hover:text-primary rounded-lg border border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 shrink-0 cursor-pointer"
+                            class="qr-button p-1 text-slate-400 hover:text-blue-600 rounded-full hover:bg-black/5 dark:hover:bg-white/10 shrink-0 cursor-pointer"
                             data-qrcode={platform.qrcode}
                             data-title={platform.qrcodeTitle || platform.name}
                             data-description={platform.qrcodeDesc || '扫码关注官方账号'}
@@ -287,12 +287,12 @@ const metadata = {
                     </div>
                   </div>
 
-                  <div class="mt-auto pt-3 border-t border-slate-100 dark:border-slate-800/60 w-full relative z-10">
+                  <div class="mt-auto pt-3 border-t border-black/[0.04] dark:border-white/[0.06] w-full relative z-10">
                     <a
                       href={platform.link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      class="px-3 py-1.5 bg-primary hover:bg-primary/95 text-white text-[11px] md:text-xs font-semibold rounded-lg transition-all shadow-sm shadow-primary/10 flex items-center justify-center gap-1 cursor-pointer active:scale-[0.98] w-full"
+                      class="btn-apple-secondary text-[11px] md:text-xs py-2 w-full flex items-center justify-center gap-1"
                     >
                       访问主页
                       <Icon name="tabler:arrow-up-right" class="w-3 h-3" />
@@ -379,24 +379,22 @@ const metadata = {
 
             return (
               <div 
-                class="group relative bg-white dark:bg-slate-900/40 rounded-2xl p-5 md:p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_12px_30px_rgba(0,0,0,0.04)] dark:hover:shadow-[0_12px_30px_rgba(0,0,0,0.15)] flex flex-col justify-between h-full border border-slate-200 dark:border-slate-800 hover:border-primary/50 dark:hover:border-primary/50"
+                class="card-craft p-6 flex flex-col justify-between h-full group"
               >
                 <div class="flex items-start text-left relative z-10 mb-4 gap-4">
-                  <!-- 非对称图标容器 -->
-                  <div class={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 border border-slate-100 dark:border-slate-800 shadow-sm ${iconBg}`}>
+                  <div class={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${iconBg}`}>
                     <Icon name={iconName} class="w-6 h-6" />
                   </div>
                   <div class="flex-grow min-w-0">
                     <div class="flex items-center justify-between gap-2 mb-1">
-                      <h3 class="text-sm md:text-base font-bold text-slate-800 dark:text-white truncate">{group.name}</h3>
+                      <h3 class="text-sm md:text-base font-bold text-slate-900 dark:text-white truncate">{group.name}</h3>
                       
-                      <!-- 右上角小卡片操作 -->
                       <div class="flex items-center gap-1.5 shrink-0 select-none">
-                        <span class={`text-[9px] font-bold px-2 py-0.5 rounded-full tracking-wider ${statusClass}`}>
+                        <span class={`text-[9px] font-bold px-2.5 py-0.5 rounded-full tracking-wider ${statusClass}`}>
                           {statusText}
                         </span>
                         <button
-                          class="p-1 text-slate-400 hover:text-primary rounded-lg border border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 shrink-0 cursor-pointer"
+                          class="p-1 text-slate-400 hover:text-blue-600 rounded-full hover:bg-black/5 dark:hover:bg-white/10 shrink-0 cursor-pointer"
                           onclick={`showModal('${group.qrcode}', '${group.name}', '扫码加入群聊', [{text: '直接加入', href: '${group.joinLink}', target: '_blank', icon: 'fas fa-user-plus'}])`}
                           title="查看二维码"
                         >
@@ -409,9 +407,9 @@ const metadata = {
                       {group.groupNumber && (
                         <div class="flex items-center gap-1">
                           <span class="text-[9px] text-slate-400 dark:text-slate-500 font-normal">群号:</span>
-                          <span class="text-[10px] md:text-xs font-semibold text-slate-650 dark:text-slate-350 select-all font-mono">{group.groupNumber}</span>
+                          <span class="text-[10px] md:text-xs font-semibold text-slate-700 dark:text-slate-300 select-all font-mono">{group.groupNumber}</span>
                           <button 
-                            class="btn-copy p-1 text-slate-400 hover:text-primary rounded transition-colors cursor-pointer"
+                            class="btn-copy p-1 text-slate-400 hover:text-blue-600 rounded-full transition-colors cursor-pointer"
                             data-text={group.groupNumber}
                             title="复制群号"
                           >
@@ -424,12 +422,12 @@ const metadata = {
                   </div>
                 </div>
 
-                <div class="mt-auto pt-3 border-t border-slate-100 dark:border-slate-800/60 w-full relative z-10">
+                <div class="mt-auto pt-3 border-t border-black/[0.04] dark:border-white/[0.06] w-full relative z-10">
                   <a
                     href={group.joinLink}
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="px-4 py-2 bg-primary hover:bg-primary/95 text-white text-xs font-semibold rounded-xl transition-all shadow-sm shadow-primary/10 flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] w-full"
+                    class="btn-apple-primary text-xs py-2.5 w-full flex items-center justify-center gap-1.5"
                   >
                     一键加入群聊
                     <Icon name="tabler:user-plus" class="w-3.5 h-3.5" />
@@ -455,35 +453,35 @@ const metadata = {
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-left">
           <!-- 响应时间 -->
-          <div class="group bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 md:p-6 hover:shadow-sm hover:border-primary/40 transition-all duration-300">
-            <div class="w-10 h-10 rounded-xl bg-blue-50 text-primary dark:bg-blue-950/30 dark:text-blue-400 flex items-center justify-center mb-4 shrink-0 shadow-sm border border-slate-100 dark:border-slate-800/85">
-              <Icon name="tabler:clock" class="w-5 h-5" />
+          <div class="card-craft p-6 md:p-7">
+            <div class="w-12 h-12 rounded-2xl bg-blue-500/10 text-blue-600 dark:bg-blue-400/15 dark:text-blue-400 flex items-center justify-center mb-4 shrink-0">
+              <Icon name="tabler:clock" class="w-6 h-6" />
             </div>
-            <h3 class="font-bold text-slate-850 dark:text-white text-base mb-2">响应时间</h3>
+            <h3 class="font-bold text-slate-900 dark:text-white text-base mb-2">响应时间</h3>
             <p class="text-xs md:text-sm text-slate-500 dark:text-slate-400 leading-relaxed font-normal">
-              工作日内通常在 <strong class="text-primary font-black">24小时</strong> 内回复电子邮件。QQ与微信咨询则多在 <strong class="text-primary font-black">2小时</strong> 内快速答复。
+              工作日内通常在 <strong class="text-blue-600 dark:text-blue-400 font-bold">24小时</strong> 内回复电子邮件。QQ与微信咨询则多在 <strong class="text-blue-600 dark:text-blue-400 font-bold">2小时</strong> 内快速答复。
             </p>
           </div>
 
           <!-- 服务范围 -->
-          <div class="group bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 md:p-6 hover:shadow-sm hover:border-primary/40 transition-all duration-300">
-            <div class="w-10 h-10 rounded-xl bg-blue-50 text-primary dark:bg-blue-950/30 dark:text-blue-400 flex items-center justify-center mb-4 shrink-0 shadow-sm border border-slate-100 dark:border-slate-800/85">
-              <Icon name="tabler:tools" class="w-5 h-5" />
+          <div class="card-craft p-6 md:p-7">
+            <div class="w-12 h-12 rounded-2xl bg-blue-500/10 text-blue-600 dark:bg-blue-400/15 dark:text-blue-400 flex items-center justify-center mb-4 shrink-0">
+              <Icon name="tabler:tools" class="w-6 h-6" />
             </div>
-            <h3 class="font-bold text-slate-850 dark:text-white text-base mb-2">服务范围</h3>
+            <h3 class="font-bold text-slate-900 dark:text-white text-base mb-2">服务范围</h3>
             <p class="text-xs md:text-sm text-slate-500 dark:text-slate-400 leading-relaxed font-normal">
-              提供日常 <strong class="text-primary font-black">技术支持</strong>、软件Bug反馈、<strong class="text-primary font-black">商务深度合作</strong> 及团队远程刷机/安装定制等服务。
+              提供日常 <strong class="text-blue-600 dark:text-blue-400 font-bold">技术支持</strong>、软件Bug反馈、<strong class="text-blue-600 dark:text-blue-400 font-bold">商务深度合作</strong> 及团队远程刷机/安装定制等服务。
             </p>
           </div>
 
           <!-- 工作时间 -->
-          <div class="group bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 md:p-6 hover:shadow-sm hover:border-primary/40 transition-all duration-300">
-            <div class="w-10 h-10 rounded-xl bg-blue-50 text-primary dark:bg-blue-950/30 dark:text-blue-400 flex items-center justify-center mb-4 shrink-0 shadow-sm border border-slate-100 dark:border-slate-800/85">
-              <Icon name="tabler:calendar" class="w-5 h-5" />
+          <div class="card-craft p-6 md:p-7">
+            <div class="w-12 h-12 rounded-2xl bg-blue-500/10 text-blue-600 dark:bg-blue-400/15 dark:text-blue-400 flex items-center justify-center mb-4 shrink-0">
+              <Icon name="tabler:calendar" class="w-6 h-6" />
             </div>
-            <h3 class="font-bold text-slate-850 dark:text-white text-base mb-2">工作时间</h3>
+            <h3 class="font-bold text-slate-900 dark:text-white text-base mb-2">工作时间</h3>
             <p class="text-xs md:text-sm text-slate-500 dark:text-slate-400 leading-relaxed font-normal">
-              客服及在线答复时段为周一至周日 <strong class="text-primary font-black">9:00-22:00</strong>。非工作时段及法定节假日响应可能会有延迟。
+              客服及在线答复时段为周一至周日 <strong class="text-blue-600 dark:text-blue-400 font-bold">9:00-22:00</strong>。非工作时段及法定节假日响应可能会有延迟。
             </p>
           </div>
         </div>

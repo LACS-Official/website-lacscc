@@ -1,367 +1,180 @@
 ---
 import '@fontsource-variable/inter';
-
-// 'DM Sans'
-// Nunito
-// Dosis
-// Outfit
-// Roboto
-// Literata
-// 'IBM Plex Sans'
-// Karla
-// Poppins
-// 'Fira Sans'
-// 'Libre Franklin'
-// Inconsolata
-// Raleway
-// Oswald
-// 'Space Grotesk'
-// Urbanist
 ---
 
 <style is:inline>
   :root {
-    --aw-font-sans: 'Inter Variable', 'Noto Sans SC', sans-serif;
-    --aw-font-serif: 'Inter Variable', 'Noto Sans SC', serif;
-    --aw-font-heading: 'Inter Variable', 'Noto Sans SC', sans-serif;
+    --aw-font-sans: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+    --aw-font-serif: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'SF Pro Display', serif;
+    --aw-font-heading: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
 
-    /* 领创工作室品牌色彩 */
-    --aw-color-primary: rgb(28 100 242); /* #1C64F2 */
-    --aw-color-secondary: rgb(6 148 162); /* #0694A2 */
-    --aw-color-accent: rgb(243 192 0); /* #F3C000 */
+    /* Apple / Craft 人文极简色彩系统 (浅色) */
+    --aw-color-primary: rgb(0 113 227); /* Apple 官方经典科技蓝 #0071e3 */
+    --aw-color-primary-hover: rgb(0 119 237);
+    --aw-color-secondary: rgb(81 81 84);
+    --aw-color-accent: rgb(0 113 227);
 
-    --aw-color-text-heading: rgb(15 23 42); /* slate-900 */
-    --aw-color-text-default: rgb(71 85 105); /* slate-600 */
-    --aw-color-text-muted: rgb(100 116 139); /* slate-500 */
-    --aw-color-bg-page: rgb(248 250 252); /* slate-50 */
+    --aw-color-text-heading: rgb(29 29 31); /* Apple 炭黑 #1d1d1f，避免生硬纯黑 */
+    --aw-color-text-default: rgb(81 81 84); /* #515154 */
+    --aw-color-text-muted: rgb(134 134 139); /* #86868b */
+    --aw-color-bg-page: rgb(245 245 247); /* Apple 浅灰画布 #f5f5f7 */
+    --aw-color-bg-surface: rgb(255 255 255); /* 纯白容器卡片 */
+    --aw-color-bg-subtle: rgb(240 240 242);
 
-    /* --- 蓝色层次阶梯（在主蓝基础上做深浅/光晕层次，不引入新色相） --- */
-    --aw-color-primary-50: rgb(238 244 255);
-    --aw-color-primary-100: rgb(219 234 254);
-    --aw-color-primary-200: rgb(191 219 254);
-    --aw-color-primary-300: rgb(147 197 253);
-    --aw-color-primary-400: rgb(96 165 250);
-    --aw-color-primary-500: rgb(59 130 246);
-    --aw-color-primary-600: rgb(28 100 242); /* 等同 --aw-color-primary */
-    --aw-color-primary-700: rgb(29 78 216);
-    --aw-color-primary-800: rgb(30 64 175);
-    --aw-color-primary-900: rgb(30 58 138);
+    /* Apple 大曲率连续圆角体系 */
+    --aw-radius-sm: 8px;
+    --aw-radius-md: 14px;
+    --aw-radius-lg: 20px;
+    --aw-radius-xl: 28px;
+    --aw-radius-full: 9999px;
 
-    /* --- 领创精品设计令牌 (Boutique Design Tokens) --- */
-    --shadow-boutique-sm: 0 2px 4px rgba(0, 0, 0, 0.02), 0 1px 2px rgba(0, 0, 0, 0.03);
-    --shadow-boutique-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
-    --shadow-boutique-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.03);
-    --shadow-boutique-xl: 0 20px 50px -12px rgba(0, 0, 0, 0.08);
+    /* 漫反射真实物理软阴影 (Soft Diffused Shadows) */
+    --aw-shadow-card: 0 4px 20px -2px rgba(0, 0, 0, 0.04), 0 2px 6px -1px rgba(0, 0, 0, 0.02);
+    --aw-shadow-card-hover: 0 20px 40px -12px rgba(0, 0, 0, 0.08), 0 8px 16px -4px rgba(0, 0, 0, 0.03);
+    --aw-shadow-float: 0 12px 32px rgba(0, 0, 0, 0.08);
 
-    --glass-blur: 12px;
-    --glass-border: rgba(255, 255, 255, 0.5);
-    --glass-bg: rgba(255, 255, 255, 0.6);
-    --glass-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.8);
-
-    /* --- 多层蓝色光晕（克制：默认低强度） --- */
-    --glow-primary: 0 0 24px rgba(28, 100, 242, 0.18);
-    --glow-primary-strong: 0 0 32px rgba(28, 100, 242, 0.35), 0 0 80px rgba(28, 100, 242, 0.15);
-    --glow-secondary: 0 0 24px rgba(6, 148, 162, 0.18);
-
-    /* 蓝色描边光环 / 卡片边缘发光 */
-    --ring-primary: 0 0 0 1px rgba(28, 100, 242, 0.18);
-    --ring-primary-hover: 0 0 0 1px rgba(28, 100, 242, 0.45), 0 8px 24px -8px rgba(28, 100, 242, 0.35);
-
-    /* 蓝色渐变（主→深，避免色相跳出） */
-    --grad-blue: linear-gradient(135deg, rgb(59 130 246) 0%, rgb(28 100 242) 60%, rgb(30 64 175) 100%);
-    --grad-blue-soft: linear-gradient(135deg, rgba(59, 130, 246, 0.12) 0%, rgba(28, 100, 242, 0.08) 100%);
-    --grad-blue-shine: linear-gradient(120deg, #60a5fa 0%, #1c64f2 50%, #1e3a8a 100%);
-
-    /* aurora 背景光斑（替代伪粒子，性能更优） */
-    --aurora-bg:
-      radial-gradient(50% 50% at 50% 0%, rgba(59, 130, 246, 0.18) 0%, transparent 70%),
-      radial-gradient(40% 40% at 80% 30%, rgba(28, 100, 242, 0.12) 0%, transparent 70%),
-      radial-gradient(40% 40% at 20% 70%, rgba(6, 148, 162, 0.1) 0%, transparent 70%);
+    /* 极细柔和边框 */
+    --aw-border-subtle: rgba(0, 0, 0, 0.05);
 
     ::selection {
-      background-color: rgb(28 100 242 / 20%);
+      background-color: rgba(0, 113, 227, 0.18);
+      color: rgb(29 29 31);
     }
-  }
-
-  /* 领创工作室自定义样式 */
-  .gradient-text {
-    background: linear-gradient(135deg, var(--aw-color-primary), var(--aw-color-secondary));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  .shadow-neon-primary {
-    box-shadow: 0 0 20px rgba(28, 100, 242, 0.3);
-  }
-
-  .animate-float {
-    animation: float 6s ease-in-out infinite;
-  }
-
-  @keyframes float {
-    0%,
-    100% {
-      transform: translateY(0px);
-    }
-    50% {
-      transform: translateY(-10px);
-    }
-  }
-
-  .typing-effect {
-    border-right: 2px solid var(--aw-color-primary);
-    animation:
-      typing 3.5s steps(40, end),
-      blink-caret 0.75s step-end infinite;
-    white-space: nowrap;
-    overflow: hidden;
-  }
-
-  @keyframes typing {
-    from {
-      width: 0;
-    }
-    to {
-      width: 100%;
-    }
-  }
-
-  @keyframes blink-caret {
-    from,
-    to {
-      border-color: transparent;
-    }
-    50% {
-      border-color: var(--aw-color-primary);
-    }
-  }
-
-  /* 悬浮按钮动画 */
-  @keyframes bounce-highlight {
-    0%,
-    100% {
-      transform: translateX(-50%) translateY(0);
-    }
-    25% {
-      transform: translateX(-50%) translateY(-5px);
-    }
-    50% {
-      transform: translateX(-50%) translateY(0);
-    }
-    75% {
-      transform: translateX(-50%) translateY(-3px);
-    }
-  }
-
-  .animate-bounce-highlight {
-    animation: bounce-highlight 2s ease-in-out 3;
-  }
-
-  /* 脉冲动画 */
-  @keyframes pulse-slow {
-    0%,
-    100% {
-      opacity: 1;
-    }
-    50% {
-      opacity: 0.7;
-    }
-  }
-
-  .animate-pulse-slow {
-    animation: pulse-slow 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-  }
-
-  /* 项目卡片悬停效果 - 现由 .card-glass:hover 接管，避免双重 transform */
-  .project-card {
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   .dark {
-    --aw-font-sans: 'Inter Variable';
-    --aw-font-serif: 'Inter Variable';
-    --aw-font-heading: 'Inter Variable';
+    --aw-font-sans: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+    --aw-font-serif: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'SF Pro Display', serif;
+    --aw-font-heading: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
 
-    --aw-color-primary: rgb(1 97 239);
-    --aw-color-secondary: rgb(1 84 207);
-    --aw-color-accent: rgb(109 40 217);
+    /* Apple / Craft 人文极简色彩系统 (深色) */
+    --aw-color-primary: rgb(41 151 255); /* Apple 深色 Vivid Blue #2997ff */
+    --aw-color-primary-hover: rgb(82 173 255);
+    --aw-color-secondary: rgb(161 161 166);
+    --aw-color-accent: rgb(41 151 255);
 
-    --aw-color-text-heading: rgb(248 250 252); /* slate-50 */
-    --aw-color-text-default: rgb(203 213 225); /* slate-300 */
-    --aw-color-text-muted: rgb(148 163 184); /* slate-400 */
-    --aw-color-bg-page: rgb(11 15 25); /* Deep dark slate */
+    --aw-color-text-heading: rgb(245 245 247); /* #f5f5f7 */
+    --aw-color-text-default: rgb(161 161 166); /* #a1a1a6 */
+    --aw-color-text-muted: rgb(110 110 115); /* #6e6e73 */
+    --aw-color-bg-page: rgb(0 0 0); /* 深邃纯黑画布 #000000 */
+    --aw-color-bg-surface: rgb(22 22 23); /* 石墨深灰卡片 #161617 */
+    --aw-color-bg-subtle: rgb(29 29 31);
 
-    /* --- 暗色模式精品令牌 --- */
-    --shadow-boutique-sm: 0 2px 4px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.5);
-    --shadow-boutique-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -1px rgba(0, 0, 0, 0.4);
-    --shadow-boutique-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.6), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
-    --shadow-boutique-xl: 0 20px 50px -12px rgba(0, 0, 0, 0.8);
+    /* 深色漫反射阴影 */
+    --aw-shadow-card: 0 4px 20px -2px rgba(0, 0, 0, 0.4);
+    --aw-shadow-card-hover: 0 20px 40px -10px rgba(0, 0, 0, 0.7);
+    --aw-shadow-float: 0 16px 40px rgba(0, 0, 0, 0.8);
 
-    --glass-border: rgba(255, 255, 255, 0.08); /* Very subtle border */
-    --glass-bg: rgba(15, 23, 42, 0.4); /* slate-900 with transparency */
-    --glass-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
-
-    /* 暗色模式蓝色光晕略微增强，让深色背景下能"浮"出来 */
-    --glow-primary: 0 0 24px rgba(59, 130, 246, 0.22);
-    --glow-primary-strong: 0 0 36px rgba(59, 130, 246, 0.4), 0 0 90px rgba(28, 100, 242, 0.18);
-    --ring-primary: 0 0 0 1px rgba(59, 130, 246, 0.25);
-    --ring-primary-hover: 0 0 0 1px rgba(59, 130, 246, 0.55), 0 12px 28px -8px rgba(59, 130, 246, 0.4);
-
-    --grad-blue: linear-gradient(135deg, rgb(96 165 250) 0%, rgb(1 97 239) 60%, rgb(30 64 175) 100%);
-    --grad-blue-soft: linear-gradient(135deg, rgba(59, 130, 246, 0.18) 0%, rgba(1, 97, 239, 0.12) 100%);
-    --grad-blue-shine: linear-gradient(120deg, #93c5fd 0%, #3b82f6 50%, #1e40af 100%);
-
-    --aurora-bg:
-      radial-gradient(50% 50% at 50% 0%, rgba(59, 130, 246, 0.22) 0%, transparent 70%),
-      radial-gradient(40% 40% at 80% 30%, rgba(1, 97, 239, 0.16) 0%, transparent 70%),
-      radial-gradient(40% 40% at 20% 70%, rgba(6, 148, 162, 0.12) 0%, transparent 70%);
+    /* 深色极细微描边 */
+    --aw-border-subtle: rgba(255, 255, 255, 0.08);
 
     ::selection {
-      background-color: rgba(1, 97, 239, 0.4);
-      color: white;
+      background-color: rgba(41, 151, 255, 0.35);
+      color: #ffffff;
     }
   }
 
-  /* 实用类：精品玻璃态 */
-  .boutique-glass,
-  .glass-panel {
-    backdrop-filter: blur(var(--glass-blur));
-    -webkit-backdrop-filter: blur(var(--glass-blur));
-    background: var(--glass-bg);
-    border: 1px solid var(--glass-border);
-    box-shadow: var(--shadow-boutique-md), var(--glass-shadow);
+  /* --- 人文极简核心实用类 --- */
+
+  /* 大曲率漫反射卡片 */
+  .card-craft {
+    background-color: var(--aw-color-bg-surface);
+    border-radius: var(--aw-radius-xl);
+    border: 1px solid var(--aw-border-subtle);
+    box-shadow: var(--aw-shadow-card);
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+  }
+  .card-craft:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--aw-shadow-card-hover);
   }
 
-  /* --- 克制精品风格升级工具类 --- */
-
-  /* 蓝色渐变文字（不流光，保持克制） */
-  .text-gradient-blue {
-    background: var(--grad-blue-shine);
-    background-size: 200% auto;
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    color: transparent;
+  /* 大药丸胶囊主按钮 */
+  .btn-apple-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.875rem 2rem;
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.25;
+    border-radius: var(--aw-radius-full);
+    background-color: var(--aw-color-primary);
+    color: #ffffff;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0, 113, 227, 0.25);
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease, box-shadow 0.2s ease;
+  }
+  .btn-apple-primary:hover {
+    opacity: 0.94;
+    transform: scale(1.02);
+    box-shadow: 0 6px 16px rgba(0, 113, 227, 0.35);
+  }
+  .btn-apple-primary:active {
+    transform: scale(0.98);
   }
 
-  /* 渐变描边数字（用于 Bento 大字水印） */
-  .text-gradient-outline {
-    background: linear-gradient(180deg, rgba(28, 100, 242, 0.25) 0%, rgba(28, 100, 242, 0.05) 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    color: transparent;
+  /* 大药丸胶囊次级按钮 */
+  .btn-apple-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.875rem 2rem;
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.25;
+    border-radius: var(--aw-radius-full);
+    background-color: rgba(0, 0, 0, 0.05);
+    color: var(--aw-color-text-heading);
+    border: none;
+    cursor: pointer;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease;
+  }
+  .dark .btn-apple-secondary {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: var(--aw-color-text-heading);
+  }
+  .btn-apple-secondary:hover {
+    background-color: rgba(0, 0, 0, 0.08);
+    transform: scale(1.02);
+  }
+  .dark .btn-apple-secondary:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+  }
+  .btn-apple-secondary:active {
+    transform: scale(0.98);
   }
 
-  /* 发光按钮：渐变填充 + 内阴影 + 光泽扫过 */
-  .btn-glow {
-    position: relative;
-    overflow: hidden;
-    background: var(--grad-blue);
-    color: #fff;
-    border: 1px solid transparent;
-    box-shadow:
-      0 1px 0 0 rgba(255, 255, 255, 0.25) inset,
-      0 8px 24px -8px rgba(28, 100, 242, 0.45);
-    transition:
-      transform 0.2s ease,
-      box-shadow 0.3s ease,
-      filter 0.3s ease;
+  /* 优雅微标签徽章 */
+  .badge-apple {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border-radius: var(--aw-radius-full);
+    background-color: rgba(0, 113, 227, 0.08);
+    color: var(--aw-color-primary);
   }
-  .btn-glow:hover {
-    filter: brightness(1.06);
-    box-shadow:
-      0 1px 0 0 rgba(255, 255, 255, 0.3) inset,
-      0 12px 32px -10px rgba(28, 100, 242, 0.6);
+  .dark .badge-apple {
+    background-color: rgba(41, 151, 255, 0.15);
   }
-  .btn-glow:active {
-    transform: translateY(1px) scale(0.99);
-  }
-  .btn-glow::after {
-    /* 光泽扫过 */
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -120%;
-    width: 60%;
-    height: 100%;
-    background: linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.35) 50%, transparent 100%);
-    transform: skewX(-20deg);
-    transition: left 0.6s ease;
+
+  /* Bento 极简大字水印 */
+  .watermark-number {
+    color: var(--aw-color-text-muted);
+    opacity: 0.15;
+    user-select: none;
     pointer-events: none;
   }
-  .btn-glow:hover::after {
-    left: 140%;
-  }
 
-  /* 玻璃卡片（白底半透明 + 微发光描边 + 精致阴影） */
-  .card-glass {
-    background: rgba(255, 255, 255, 0.7);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(255, 255, 255, 0.6);
-    box-shadow:
-      0 1px 0 0 rgba(255, 255, 255, 0.7) inset,
-      0 10px 30px -12px rgba(15, 23, 42, 0.1);
-    transition:
-      transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-      box-shadow 0.3s ease,
-      border-color 0.3s ease;
-  }
-  .card-glass:hover {
-    transform: translateY(-4px);
-    border-color: rgba(28, 100, 242, 0.35);
-    box-shadow:
-      0 1px 0 0 rgba(255, 255, 255, 0.8) inset,
-      0 0 0 1px rgba(28, 100, 242, 0.15),
-      0 18px 40px -16px rgba(28, 100, 242, 0.25);
-  }
-  .dark .card-glass {
-    background: rgba(15, 23, 42, 0.5);
-    border-color: rgba(255, 255, 255, 0.08);
-    box-shadow:
-      0 1px 0 0 rgba(255, 255, 255, 0.05) inset,
-      0 12px 32px -16px rgba(0, 0, 0, 0.6);
-  }
-  .dark .card-glass:hover {
-    border-color: rgba(96, 165, 250, 0.4);
-    box-shadow:
-      0 1px 0 0 rgba(255, 255, 255, 0.08) inset,
-      0 0 0 1px rgba(59, 130, 246, 0.25),
-      0 22px 48px -18px rgba(59, 130, 246, 0.35);
-  }
-
-  /* aurora 光斑背景（替代伪粒子） */
-  .aurora-bg {
-    background: var(--aurora-bg);
-    background-repeat: no-repeat;
-  }
-
-  /* 细发线分隔（用于卡片之间/区块之间） */
-  .hairline {
-    height: 1px;
-    background: linear-gradient(90deg, transparent 0%, rgba(28, 100, 242, 0.35) 50%, transparent 100%);
-  }
-  .dark .hairline {
-    background: linear-gradient(90deg, transparent 0%, rgba(96, 165, 250, 0.45) 50%, transparent 100%);
-  }
-
-  /* 发光节点 + 发光连线（用于时间线） */
-  .timeline-node {
-    box-shadow:
-      0 0 0 4px rgba(28, 100, 242, 0.15),
-      0 0 12px rgba(28, 100, 242, 0.55);
-  }
-  .dark .timeline-node {
-    box-shadow:
-      0 0 0 4px rgba(59, 130, 246, 0.18),
-      0 0 16px rgba(59, 130, 246, 0.6);
-  }
-  .timeline-line {
-    background: linear-gradient(90deg, transparent 0%, rgba(28, 100, 242, 0.45) 50%, transparent 100%);
-  }
-  .dark .timeline-line {
-    background: linear-gradient(90deg, transparent 0%, rgba(96, 165, 250, 0.55) 50%, transparent 100%);
+  /* 平滑过度 */
+  body {
+    background-color: var(--aw-color-bg-page);
+    color: var(--aw-color-text-default);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 </style>

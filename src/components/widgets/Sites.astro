@@ -33,12 +33,12 @@ const getBgColorClass = (bgColor: string) => {
       sites.length > 0 ? (
         sites.map((site) => (
           <a href={site.link} target="_blank" rel="noopener noreferrer" class="group flex h-full">
-            <div class="card-glass relative flex flex-col w-full h-full p-5 md:p-6 overflow-hidden rounded-2xl">
+            <div class="card-craft relative flex flex-col w-full h-full p-5 md:p-6 overflow-hidden rounded-3xl">
               <div class="flex items-center justify-between mb-5 relative z-10">
                 <div
-                  class={`flex items-center justify-center w-10 h-10 md:w-12 md:h-12 rounded-xl text-white shadow-sm relative overflow-hidden group-hover:scale-105 transition-all duration-300 shrink-0 before:absolute before:inset-0 before:bg-gradient-to-br ${getBgColorClass(site.bgColor)} before:opacity-100 after:absolute after:inset-0 after:bg-white/10 after:opacity-0 group-hover:after:opacity-100 after:transition-opacity ring-1 ring-white/20 dark:ring-white/10`}
+                  class="flex items-center justify-center w-10 h-10 md:w-12 md:h-12 rounded-2xl bg-blue-500/10 dark:bg-blue-400/15 text-blue-600 dark:text-blue-400 group-hover:scale-105 transition-all duration-300 shrink-0"
                 >
-                  <div class="relative z-10 p-1 md:p-1.5 w-full h-full">
+                  <div class="p-1 md:p-1.5 w-full h-full flex items-center justify-center">
                     {site.logo ? (
                       <img
                         src={site.logo}
@@ -58,7 +58,7 @@ const getBgColorClass = (bgColor: string) => {
                             ? `tabler:${site.iconContent.replace('fa-', '')}`
                             : 'tabler:world'
                         }
-                        class="w-5 h-5 md:w-7 md:h-7 text-white"
+                        class="w-5 h-5 md:w-6 md:h-6 text-blue-600 dark:text-blue-400"
                       />
                     )}
                   </div>
