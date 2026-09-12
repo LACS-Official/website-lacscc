@@ -8,7 +8,6 @@ import Content from '~/components/widgets/Content.astro';
 import Projects from '~/components/widgets/Projects.astro';
 import Sites from '~/components/widgets/Sites.astro';
 import Modal from '~/components/Modal.astro';
-import HonorCarousel from '~/components/widgets/HonorCarousel.astro';
 import type { Project, Site, ApiSiteResponse } from '~/types';
 import { getLangFromUrl, useTranslations } from '~/utils/i18n';
 
@@ -351,8 +350,6 @@ const quickLinks = [
     </Fragment>
     <Fragment slot="image">
       <div class="space-y-6 p-6">
-        <HonorCarousel />
-
         <h3 class="text-xl md:text-2xl font-bold text-slate-800 dark:text-white text-center">功能跳转</h3>
 
         <div class="grid grid-cols-2 lg:grid-cols-1 gap-2.5 md:gap-4">

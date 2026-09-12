@@ -18,9 +18,9 @@ export const getHeaderData = (lang: Lang = 'zh') => {
         icon: 'tabler:apps',
       },
       {
-        text: isEn ? 'Services' : '外包服务',
+        text: isEn ? 'Services' : '软件定制',
         href: `${prefix}/services`,
-        icon: 'tabler:tools',
+        icon: 'tabler:code',
       },
       {
         text: isEn ? 'About' : '关于我们',

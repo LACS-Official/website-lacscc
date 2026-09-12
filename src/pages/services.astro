@@ -2,7 +2,6 @@
 import Layout from '~/layouts/PageLayout.astro';
 import Features2 from '~/components/widgets/Features2.astro';
 import Steps from '~/components/widgets/Steps.astro';
-import Content from '~/components/widgets/Content.astro';
 import FAQs from '~/components/widgets/FAQs.astro';
 import CallToAction from '~/components/widgets/CallToAction.astro';
 import { getLangFromUrl, useTranslations } from '~/utils/i18n';
@@ -16,259 +15,194 @@ const metadata = {
   description: t('services.meta.desc'),
 };
 
+// 4 核心定制服务领域
 const serviceItems = [
   {
-    title: isEn ? 'Desktop App Development' : '桌面端开发',
+    title: isEn ? 'Desktop Applications' : '桌面端应用定制',
     description: isEn
-      ? 'Windows & Cross-platform apps (Python/PySide6, Electron, Tauri), system utilities, automation tools, and UI tools.'
-      : 'Windows桌面应用（Python/PySide6、Electron、Tauri）、系统工具、自动化脚本、桌面管理应用。拥丰富的CSMT、ADMT等工具开发经验。',
+      ? 'Windows & cross-platform apps (Python/PySide6, Electron, Tauri), system utilities, automation tools, and modern desktop GUIs.'
+      : 'Windows 与跨平台桌面应用（Python/PySide6、Electron、Tauri），系统级工具、效率软件与现代化 GUI 工具。拥有丰富的 CSMT、ADMT 等系统级工具实战经验。',
     icon: 'tabler:device-desktop',
   },
   {
-    title: isEn ? 'Mobile Ecosystem Development' : '移动端开发',
+    title: isEn ? 'Mobile & OS Customization' : '移动生态与系统定制',
     description: isEn
-      ? 'Android native apps, Magisk modules, system customization, and device optimization suites.'
-      : 'Android原生应用开发、Magisk模块开发、系统美化工具等。我们在安卓玩机领域拥有深厚的积累。',
+      ? 'Android native apps, Magisk / KernelSU modules, deep system customization, and device optimization suites.'
+      : 'Android 原生应用开发、Magisk / KernelSU 模块研发、系统底层调优与玩机极客工具。深耕安卓底层生态，兼顾高稳定度与极客玩法。',
     icon: 'tabler:device-mobile',
   },
   {
-    title: isEn ? 'Web & Cloud Platforms' : 'Web 开发',
+    title: isEn ? 'Modern Web & Cloud Systems' : '现代 Web 与云端系统',
     description: isEn
-      ? 'Enterprise web apps, high-performance landing pages, dynamic dashboards, and responsive web portals.'
-      : '企业官网建设、个人博客搭建、后台管理系统开发以及响应式网站设计。',
+      ? 'Enterprise web portals, dynamic admin dashboards, microservice architectures, and secure cloud API development.'
+      : '现代化企业官网建设、中后台管理系统、微服务架构与云原生 API 接口研发。追求极致首屏性能、丝滑交互与高可用架构。',
     icon: 'tabler:world',
   },
   {
-    title: isEn ? 'Automation & Scripting' : '定制脚本',
+    title: isEn ? 'Automation & Data Pipelines' : '自动化脚本与数据工具',
     description: isEn
-      ? 'Workflow automation scripts, batch processing tools, and RPA bots to supercharge productivity.'
-      : '自动化办公脚本、数据处理工具、批量操作工具，助您提升工作效率，解放双手。',
-    icon: 'tabler:script',
+      ? 'Intelligent RPA workflows, batch automation tools, crawler data extraction pipelines, and automated reporting.'
+      : '自动化办公流、批量操作脚本、网络数据采集与 BI 报表流水线，助您解放繁杂重复人力，显著提升业务运转效率。',
+    icon: 'tabler:terminal-2',
+  },
+];
+
+// 4 步交付流程
+const workflowSteps = [
+  {
+    title: isEn ? '1. Requirements & Tech Scoping' : '1. 需求梳理与选型',
+    description: isEn
+      ? 'Understand business goals in depth, define precise functional boundaries, and select the optimal technology stack.'
+      : '深入了解您的业务痛点与技术诉求，明确项目功能范围，制定科学的技术选型方案。',
+    icon: 'tabler:message-circle',
   },
   {
-    title: isEn ? 'Backend & API Architecture' : '后端/API 开发',
+    title: isEn ? '2. Architecture & Transparent Quote' : '2. 方案评估与报价',
     description: isEn
-      ? 'High-throughput microservices, RESTful & GraphQL APIs, and secure cloud infrastructure setup.'
-      : '高性能后端服务、RESTful API 接口开发、服务器部署与运维。',
-    icon: 'tabler:server',
+      ? 'Provide a clear architectural blueprint, development milestones, realistic timeline, and transparent pricing.'
+      : '输出详细的技术实施方案与里程碑规划，提供清晰透明的项目报价与交付周期承诺。',
+    icon: 'tabler:file-invoice',
   },
   {
-    title: isEn ? 'Data Engineering & Analytics' : '数据采集与分析',
+    title: isEn ? '3. Agile Build & Live Demos' : '3. 敏捷研发与体验',
     description: isEn
-      ? 'Intelligent web crawlers, data cleansing pipelines, and insightful interactive BI dashboards.'
-      : '网络爬虫、数据清洗、数据可视化报表生成，助您挖掘数据价值。',
-    icon: 'tabler:chart-dots',
+      ? 'Adhere to high-standard coding standards, report progress periodically, and provide test builds for early feedback.'
+      : '严守高质量代码工程标准，定期汇报研发进度，并提供阶段测试版本供您实际体验验证。',
+    icon: 'tabler:code',
+  },
+  {
+    title: isEn ? '4. Delivery & Post-Launch Support' : '4. 验收交付与售后',
+    description: isEn
+      ? 'Deliver complete source code, deployment assets, and thorough documentation with ongoing maintenance support.'
+      : '确认无误后交付全部项目工程与源代码，协助部署上线，并提供约定期的售后维护与技术支持。',
+    icon: 'tabler:circle-check',
+  },
+];
+
+// 4 大品质保障
+const guaranteeItems = [
+  {
+    title: isEn ? 'Full Source Code Ownership' : '源码交付无保留',
+    description: isEn
+      ? 'Complete source code, build scripts, and docs are handed over. No vendor lock-in, granting you total control.'
+      : '项目验收后提供全部工程源码、构建脚本及架构文档，支持完全自主掌控与无障碍二次开发。',
+    icon: 'tabler:code-circle-2',
+  },
+  {
+    title: isEn ? 'Production-Grade Architecture' : '规范架构与工程品质',
+    description: isEn
+      ? 'Strict adherence to modern software engineering standards, modular designs, high cohesion, and maintainability.'
+      : '严格遵循现代软件工程规范与类型约束，杜绝拼凑代码，确保系统高扩展性与极佳代码可读性。',
+    icon: 'tabler:layers-linked',
+  },
+  {
+    title: isEn ? 'Battle-Tested Experience' : '丰富真实实战积淀',
+    description: isEn
+      ? 'Proven record of developing and operating tools with tens of thousands of active users, ensuring robust reliability.'
+      : '团队自主研发并稳定运营多款万级用户体量的工具与平台，在性能调优与高稳定性场景拥有深厚积累。',
+    icon: 'tabler:trophy',
+  },
+  {
+    title: isEn ? 'Dedicated Technical Support' : '专属售后与长期维保',
+    description: isEn
+      ? 'Comprehensive post-delivery warranty for bug fixes and technical consultation, plus long-term upgrade options.'
+      : '交付后提供约定期限内的免费缺陷修复与技术咨询，并支持长期的功能迭代规划与运维协助。',
+    icon: 'tabler:headset',
+  },
+];
+
+// 常见问题
+const faqItems = [
+  {
+    title: isEn ? 'What is the typical development timeline?' : '开发周期通常是多久？',
+    description: isEn
+      ? 'Timelines depend on complexity. Lightweight scripts or automation tools often take 1–3 days, while comprehensive desktop apps or web platforms typically take 1–3 weeks. A concrete schedule is established during assessment.'
+      : '开发周期取决于项目的具体复杂度。简单的自动化脚本或小工具通常在 1-3 天内即可交付；而完整的中大型桌面应用或 Web 系统通常需要 1-3 周。我们会在评估阶段给出明确的里程碑时间表。',
+  },
+  {
+    title: isEn ? 'Will you provide full source code?' : '是否提供完整源代码与工程文档？',
+    description: isEn
+      ? 'Yes. Custom development projects include complete source code, repository structure, dependencies, and deployment instructions so that you have total independence.'
+      : '是的。定制开发默认包含全部源代码交付、依赖配置文件以及必要的部署运行说明，让您拥有项目的绝对控制权。',
+  },
+  {
+    title: isEn ? 'How is post-delivery maintenance handled?' : '交付后如何进行售后维护与 Bug 修复？',
+    description: isEn
+      ? 'We offer a complimentary warranty period after acceptance to resolve any non-scope-changing bugs rapidly. Ongoing technical support contracts are also available for continuous maintenance.'
+      : '交付验收后，我们提供专属的售后维护期，期间出现的非人为需求变更 Bug 均提供免费快速修复。针对长期运营的项目，亦可按需约定持续的技术支持协议。',
+  },
+  {
+    title: isEn ? 'What is the payment structure and process?' : '定制开发的合作流程与付款方式是怎样的？',
+    description: isEn
+      ? 'We adopt a milestone-based payment structure (advance deposit - demo validation - final sign-off). Multiple payment methods including bank transfer, WeChat Pay, and Alipay are supported.'
+      : '我们通常采用标准的分阶段里程碑交付模式（定金 - 阶段成果演示 - 验收结款），支持对公转账、微信支付及支付宝等多种便捷结算渠道。',
   },
 ];
 ---
 
 <Layout metadata={metadata}>
-  <!-- Features2 Widget ************** -->
-
+  <!-- 核心定制领域 (4 核心卡片) -->
   <Features2
     id="services"
     title={t('services.title')}
     subtitle={t('services.subtitle')}
     tagline={t('services.tag')}
+    columns={2}
     items={serviceItems}
   >
     <Fragment slot="tagline">
       <span class="badge-apple">{t('services.tag')}</span>
     </Fragment>
   </Features2>
-      <Fragment slot="bg">
-        <div class="absolute inset-0 bg-white dark:bg-[#0a0a0a]"></div>
-      </Fragment>
-    </Features2>
 
-
-
-    <Features2
-      title="我们的技术栈"
-      subtitle="使用主流且稳定的技术，确保项目的可维护性与高性能"
-      columns={4}
-      items={[
-        {
-          title: 'Python',
-          description: 'PySide6, Tkinter, 自动化脚本, Flask/Django',
-          icon: 'tabler:brand-python',
-        },
-        {
-          title: 'JavaScript / TypeScript',
-          description: 'Electron, Tauri, React, Node.js',
-          icon: 'tabler:brand-javascript',
-        },
-        {
-          title: 'Java',
-          description: 'Android 原生开发, Spring Boot 后端',
-          icon: 'tabler:coffee',
-        },
-        {
-          title: 'Rust',
-          description: '高性能系统工具, Tauri 后端',
-          icon: 'tabler:brand-rust',
-        },
-        {
-          title: 'Android',
-          description: 'Java / Kotlin, Magisk模块, Xposed',
-          icon: 'tabler:brand-android',
-        },
-        {
-          title: '前端技术',
-          description: 'Astro, TailwindCSS, HTML/CSS/JS',
-          icon: 'tabler:brand-html5',
-        },
-        {
-          title: '系统自动化',
-          description: '批处理 (Batch), PowerShell, Shell',
-          icon: 'tabler:terminal',
-        },
-        {
-          title: '设计与体验',
-          description: 'UI/UX 设计, 响应式布局, Figma',
-          icon: 'tabler:palette',
-        },
-      ]}
-    >
-      <Fragment slot="tagline">
-        <span class="text-indigo-500 font-bold tracking-widest uppercase">技术实力</span>
-      </Fragment>
-    </Features2>
-
-
-  <!-- Steps Widget ****************** -->
-
+  <!-- 4 步精简交付流程 -->
   <Steps
-    title="服务流程"
-    subtitle="规范化的开发流程，确保项目按时按质交付"
-    items={[
-      {
-        title: 'Step 1: 需求沟通',
-        description: '深入了解您的业务需求和痛点，确定项目的功能范围和技术要求。',
-        icon: 'tabler:message-circle',
-      },
-      {
-        title: 'Step 2: 评估报价',
-        description: '根据需求文档进行技术评估，提供详细的项目报价和开发周期预估。',
-        icon: 'tabler:file-invoice',
-      },
-      {
-        title: 'Step 3: 签订协议',
-        description: '双方确认合作细节，签订开发合同或协议，保障双方权益。',
-        icon: 'tabler:writing-sign',
-      },
-      {
-        title: 'Step 4: 开发交付',
-        description: '进入开发阶段，定期汇报进度。完成后提交测试版本供您体验。',
-        icon: 'tabler:code',
-      },
-      {
-        title: 'Step 5: 测试验收 & 售后',
-        description: '您确认无误后交付源码或最终产品。提供持续的技术支持和维护服务。',
-        icon: 'tabler:check',
-      },
-    ]}
-    image={{
-      src: 'https://images.unsplash.com/photo-1531403009284-440f080d1e12?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1740&q=80',
-      alt: 'Steps image',
-    }}
-  />
-
-  <Features2
-    title="为什么选择我们？"
-    subtitle="专业、靠谱、高性价比"
-    columns={2}
-    items={[
-      {
-        title: '丰富的开发经验',
-        description: '多年技术积累，拥有多个成功上线和运营的工具类产品。',
-        icon: 'tabler:award',
-      },
-      {
-        title: '多平台覆盖能力',
-        description: '从桌面到移动端，从Web到脚本，我们都能搞定。',
-        icon: 'tabler:devices',
-      },
-      {
-        title: '源码交付 (可选)',
-        description: '支持源码交付，让您拥有项目的完全控制权，无后顾之忧。',
-        icon: 'tabler:code-circle-2',
-      },
-      {
-        title: '持续技术支持',
-        description: '提供完善的售后服务和技术维护，确保持续稳定运行。',
-        icon: 'tabler:headset',
-      },
-    ]}
+    title={t('services.workflow.title')}
+    subtitle={t('services.workflow.subtitle')}
+    tagline={t('services.workflow.tag')}
+    items={workflowSteps}
   >
-    <Fragment slot="bg">
-      <div class="absolute inset-0 bg-white dark:bg-[#0a0a0a]"></div>
+    <Fragment slot="tagline">
+      <span class="badge-apple">{t('services.workflow.tag')}</span>
+    </Fragment>
+  </Steps>
+
+  <!-- 品质保障 -->
+  <Features2
+    title={t('services.why.title')}
+    subtitle={t('services.why.subtitle')}
+    tagline={t('services.why.tag')}
+    columns={2}
+    items={guaranteeItems}
+  >
+    <Fragment slot="tagline">
+      <span class="badge-apple">{t('services.why.tag')}</span>
     </Fragment>
   </Features2>
 
-  <!-- FAQs Widget ******************* -->
-
+  <!-- 常见问题 -->
   <FAQs
-    title="常见问题"
-    subtitle="解答您可能关心的几个问题"
-    items={[
-      {
-        title: '开发周期通常是多久？',
-        description:
-          '开发周期取决于项目的复杂度。简单的脚本可能仅需1-2天，而复杂的应用可能需要几周。我们会在评估阶段给出一个明确的时间表。',
-      },
-      {
-        title: '是否提供源码？',
-        description: '是的，我们支持源码交付。具体取决于我们的合作模式，通常定制开发是包含源码交付的。',
-      },
-      {
-        title: '售后维护怎么算？',
-        description: '我们在交付后通常提供一定期限的免费Bug修复。如需长期的功能更新或运维，可以签订长期的维护协议。',
-      },
-      {
-        title: '如何付款？',
-        description: '我们支持多种支付方式，包括支付宝、微信支付或对公转账。通常采用分阶段付款的方式。',
-      },
-    ]}
+    title={t('services.faq.title')}
+    subtitle={t('services.faq.subtitle')}
+    tagline={t('services.faq.tag')}
+    items={faqItems}
+    columns={2}
   />
 
-  <!-- Create a simple "Cases" section using Content widget for now as a placeholder for "Success Projects" since we don't have a specific Cases widget loaded with data -->
-  <Content
-    isReversed
-    title="经典案例"
-    subtitle="我们在多个领域都有成功的实践案例"
-    items={[
-      {
-        title: '玩机管家',
-        description:
-          '基于 Tauri + React + TypeScript 开发的跨平台桌面应用，集成了设备管理、工具箱等功能。用户量 2000+。',
-      },
-      {
-        title: '澎湃解锁工具箱',
-        description: '基于 Python (PySide6) 开发的 Windows 桌面应用，界面精美，功能强大。累积用户近万人。',
-      },
-      {
-        title: '一键Root工具箱',
-        description: '自动化脚本工具，帮助用户轻松获取设备权限。',
-      },
-    ]}
-    image={{
-      src: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80',
-      alt: 'Project Case',
-    }}
-  />
-
-  <!-- CallToAction Widget *********** -->
-
+  <!-- 预约咨询 CTA -->
   <CallToAction
     id="contact"
-    title="准备好开始了吗？"
-    subtitle="立即联系我们，获取您的专属报价方案。"
+    title={isEn ? 'Ready to Build Your Custom Software?' : '准备好开启您的定制项目了吗？'}
+    subtitle={
+      isEn
+        ? 'From desktop tools to full-stack platforms, our team delivers high-craft digital products for your vision.'
+        : '无论您需要桌面工具、移动方案还是现代化业务系统，我们都能为您提供高质感的工程实现。'
+    }
     actions={[
       {
         variant: 'primary',
-        text: '联系我们 / 获取报价',
-        href: '/contact',
+        text: isEn ? 'Contact Us / Get a Quote' : '预约咨询 / 获取方案',
+        href: isEn ? '/en/contact' : '/contact',
         icon: 'tabler:mail',
       },
     ]}
