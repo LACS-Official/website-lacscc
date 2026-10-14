@@ -1,5 +1,4 @@
 ---
-import { Icon } from 'astro-icon/components';
 import { SITE } from 'astrowind:config';
 import { getHomePermalink } from '~/utils/permalinks';
 
@@ -18,12 +17,12 @@ interface Links {
 export interface Props {
   links: Array<Links>;
   secondaryLinks: Array<Link>;
-  socialLinks: Array<Link>;
+  socialLinks?: Array<Link>;
   footNote?: string;
   theme?: string;
 }
 
-const { socialLinks = [], secondaryLinks = [], links = [], footNote = '', theme = 'light' } = Astro.props;
+const { secondaryLinks = [], links = [], footNote = '', theme = 'light' } = Astro.props;
 ---
 
 <footer
@@ -32,16 +31,17 @@ const { socialLinks = [], secondaryLinks = [], links = [], footNote = '', theme 
     'relative border-t border-black/[0.04] dark:border-white/[0.06] bg-[#f5f5f7] dark:bg-[#111112] not-prose',
   ]}
 >
-  <div
-    class="relative max-w-7xl mx-auto px-4 sm:px-6 dark:text-slate-300"
-  >
+  <div class="relative max-w-7xl mx-auto px-4 sm:px-6 dark:text-slate-300">
     {/* 只有当存在链接内容时才显示上半部分 */}
     {
       (links.length > 0 || secondaryLinks.length > 0) && (
         <div class="grid grid-cols-12 gap-4 gap-y-8 sm:gap-8 py-8 md:py-12">
           <div class="col-span-12 lg:col-span-4">
             <div class="mb-4">
-              <a class="inline-block font-bold text-xl tracking-tight text-slate-900 dark:text-white" href={getHomePermalink()}>
+              <a
+                class="inline-block font-bold text-xl tracking-tight text-slate-900 dark:text-white"
+                href={getHomePermalink()}
+              >
                 {SITE?.name}
               </a>
             </div>

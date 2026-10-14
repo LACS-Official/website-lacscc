@@ -1,4 +1,6 @@
 ---
+export const prerender = true;
+
 import Layout from '~/layouts/PageLayout.astro';
 import Features2 from '~/components/widgets/Features2.astro';
 import Steps from '~/components/widgets/Steps.astro';
@@ -142,62 +144,24 @@ const faqItems = [
 
 <Layout metadata={metadata}>
   <!-- 核心定制领域 (4 核心卡片) -->
-  <Features2
-    id="services"
-    title={t('services.title')}
-    subtitle={t('services.subtitle')}
-    tagline={t('services.tag')}
-    columns={2}
-    items={serviceItems}
-  >
-    <Fragment slot="tagline">
-      <span class="badge-apple">{t('services.tag')}</span>
-    </Fragment>
-  </Features2>
+  <Features2 id="services" title={t('services.title')} columns={2} items={serviceItems} />
 
   <!-- 4 步精简交付流程 -->
-  <Steps
-    title={t('services.workflow.title')}
-    subtitle={t('services.workflow.subtitle')}
-    tagline={t('services.workflow.tag')}
-    items={workflowSteps}
-  >
-    <Fragment slot="tagline">
-      <span class="badge-apple">{t('services.workflow.tag')}</span>
-    </Fragment>
-  </Steps>
+  <Steps title={t('services.workflow.title')} items={workflowSteps} />
 
   <!-- 品质保障 -->
-  <Features2
-    title={t('services.why.title')}
-    subtitle={t('services.why.subtitle')}
-    tagline={t('services.why.tag')}
-    columns={2}
-    items={guaranteeItems}
-  >
-    <Fragment slot="tagline">
-      <span class="badge-apple">{t('services.why.tag')}</span>
-    </Fragment>
-  </Features2>
+  <Features2 title={t('services.why.title')} columns={2} items={guaranteeItems} />
 
   <!-- 常见问题 -->
-  <FAQs
-    title={t('services.faq.title')}
-    subtitle={t('services.faq.subtitle')}
-    tagline={t('services.faq.tag')}
-    items={faqItems}
-    columns={2}
-  />
+  <FAQs title={t('services.faq.title')} items={faqItems} columns={2} />
 
   <!-- 预约咨询 CTA -->
   <CallToAction
     id="contact"
     title={isEn ? 'Ready to Build Your Custom Software?' : '准备好开启您的定制项目了吗？'}
-    subtitle={
-      isEn
-        ? 'From desktop tools to full-stack platforms, our team delivers high-craft digital products for your vision.'
-        : '无论您需要桌面工具、移动方案还是现代化业务系统，我们都能为您提供高质感的工程实现。'
-    }
+    subtitle={isEn
+      ? 'From desktop tools to full-stack platforms, our team delivers high-craft digital products for your vision.'
+      : '无论您需要桌面工具、移动方案还是现代化业务系统，我们都能为您提供高质感的工程实现。'}
     actions={[
       {
         variant: 'primary',

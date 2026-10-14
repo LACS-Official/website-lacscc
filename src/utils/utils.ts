@@ -76,7 +76,10 @@ export async function fetchWithRetry(url: string, options: RequestInit = {}, ret
       return await fetchWithTimeout(url, options);
     } catch (err) {
       if (i === retries) throw err;
-      console.warn(`Fetch failed for ${url}, retrying (${i + 1}/${retries})...`, err instanceof Error ? err.message : '');
+      console.warn(
+        `Fetch failed for ${url}, retrying (${i + 1}/${retries})...`,
+        err instanceof Error ? err.message : ''
+      );
       await new Promise((res) => setTimeout(res, delay));
     }
   }

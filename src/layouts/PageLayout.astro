@@ -20,8 +20,7 @@ const currentFooterData = getFooterData(currentLang);
 ---
 
 <Layout metadata={metadata}>
-  <slot name="announcement">
-  </slot>
+  <slot name="announcement" />
   <slot name="header">
     <Header {...currentHeaderData} showToggleTheme />
   </slot>

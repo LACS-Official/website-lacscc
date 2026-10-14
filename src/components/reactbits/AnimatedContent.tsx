@@ -2,7 +2,7 @@ import React, { useRef, useEffect } from 'react';
 import { gsap } from 'gsap';
 import ST from 'gsap/ScrollTrigger';
 
-const ScrollTrigger = (ST as any).ScrollTrigger || ST;
+const ScrollTrigger = (ST as unknown as { ScrollTrigger?: typeof ST }).ScrollTrigger || ST;
 
 // 为解决某些环境下的 SSR 导入问题，确保 ScrollTrigger 正确注册
 if (typeof window !== 'undefined') {
@@ -70,7 +70,7 @@ const AnimatedContent: React.FC<AnimatedContentProps> = ({
       [axis]: offset,
       scale,
       opacity: animateOpacity ? initialOpacity : 1,
-      visibility: 'visible'
+      visibility: 'visible',
     });
 
     const tl = gsap.timeline({
@@ -86,10 +86,10 @@ const AnimatedContent: React.FC<AnimatedContentProps> = ({
             delay: disappearAfter,
             duration: disappearDuration,
             ease: disappearEase,
-            onComplete: () => onDisappearanceComplete?.()
+            onComplete: () => onDisappearanceComplete?.(),
           });
         }
-      }
+      },
     });
 
     tl.to(el, {
@@ -97,7 +97,7 @@ const AnimatedContent: React.FC<AnimatedContentProps> = ({
       scale: 1,
       opacity: 1,
       duration,
-      ease
+      ease,
     });
 
     const st = ScrollTrigger.create({
@@ -105,7 +105,7 @@ const AnimatedContent: React.FC<AnimatedContentProps> = ({
       scroller: scrollerTarget || window,
       start: `top ${startPct}%`,
       once: true,
-      onEnter: () => tl.play()
+      onEnter: () => tl.play(),
     });
 
     return () => {
@@ -128,7 +128,7 @@ const AnimatedContent: React.FC<AnimatedContentProps> = ({
     disappearDuration,
     disappearEase,
     onComplete,
-    onDisappearanceComplete
+    onDisappearanceComplete,
   ]);
 
   return (

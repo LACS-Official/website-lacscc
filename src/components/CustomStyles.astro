@@ -4,9 +4,11 @@ import '@fontsource-variable/inter';
 
 <style is:inline>
   :root {
-    --aw-font-sans: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+    --aw-font-sans:
+      'Inter Variable', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
     --aw-font-serif: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'SF Pro Display', serif;
-    --aw-font-heading: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+    --aw-font-heading:
+      'Inter Variable', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
 
     /* Apple / Craft 人文极简色彩系统 (浅色) */
     --aw-color-primary: rgb(0 113 227); /* Apple 官方经典科技蓝 #0071e3 */
@@ -92,7 +94,10 @@ import '@fontsource-variable/inter';
     border-radius: var(--aw-radius-xl);
     border: 1px solid var(--aw-border-subtle);
     box-shadow: var(--aw-shadow-card);
-    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+    transition:
+      transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 0.25s ease,
+      border-color 0.25s ease;
   }
   .card-craft:hover {
     transform: translateY(-2px);
@@ -114,7 +119,10 @@ import '@fontsource-variable/inter';
     border: none;
     cursor: pointer;
     box-shadow: 0 2px 8px rgba(0, 113, 227, 0.2);
-    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease, box-shadow 0.2s ease;
+    transition:
+      transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 0.2s ease,
+      box-shadow 0.2s ease;
   }
   .btn-apple-primary:hover {
     opacity: 0.94;
@@ -139,7 +147,9 @@ import '@fontsource-variable/inter';
     color: var(--aw-color-text-heading);
     border: none;
     cursor: pointer;
-    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease;
+    transition:
+      transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 0.2s ease;
   }
   .dark .btn-apple-secondary {
     background-color: rgba(255, 255, 255, 0.1);

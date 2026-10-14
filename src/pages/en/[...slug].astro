@@ -1,6 +1,16 @@
 ---
 // 统一英文路由中转代理：无需为每个页面复制创建重复文件
-import HomePage from '../index.astro';
+export const prerender = true;
+
+export function getStaticPaths() {
+  return [
+    { params: { slug: 'contact' } },
+    { params: { slug: 'services' } },
+    { params: { slug: 'ycsj' } },
+    { params: { slug: 'donate' } },
+  ];
+}
+
 import ContactPage from '../contact.astro';
 import ServicesPage from '../services.astro';
 import YcsjPage from '../ycsj.astro';
@@ -10,15 +20,16 @@ import Error404Page from '../404.astro';
 const { slug } = Astro.params;
 const cleanSlug = (slug || '').replace(/^\/+|\/+$/g, '').toLowerCase();
 
-const routeMap: Record<string, any> = {
-  '': HomePage,
-  contact: ContactPage,
-  services: ServicesPage,
-  ycsj: YcsjPage,
-  donate: DonatePage,
+type AstroComponent = (_props: Record<string, unknown>) => unknown;
+
+const routeMap: Record<string, AstroComponent> = {
+  contact: ContactPage as unknown as AstroComponent,
+  services: ServicesPage as unknown as AstroComponent,
+  ycsj: YcsjPage as unknown as AstroComponent,
+  donate: DonatePage as unknown as AstroComponent,
 };
 
-const PageComponent = routeMap[cleanSlug] || Error404Page;
+const PageComponent = routeMap[cleanSlug] || (Error404Page as unknown as AstroComponent);
 ---
 
 <PageComponent />

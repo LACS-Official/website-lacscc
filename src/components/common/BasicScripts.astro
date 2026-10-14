@@ -56,7 +56,7 @@ import { UI } from 'astrowind:config';
     };
 
     attachEvent('#nav-menu a', 'click', closeMenu);
-    attachEvent('#nav-menu button', 'click', (e, elem) => {
+    attachEvent('#nav-menu button', 'click', (_, elem) => {
       // 如果是下拉按钮，不关闭菜单；否则关闭
       if (!elem.closest('.dropdown')) {
         closeMenu();

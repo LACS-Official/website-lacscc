@@ -1,6 +1,5 @@
 ---
 import type { Projects as Props } from '~/types';
-import Headline from '~/components/ui/Headline.astro';
 import WidgetWrapper from '~/components/ui/WidgetWrapper.astro';
 import { Icon } from 'astro-icon/components';
 import { getLangFromUrl, useTranslations } from '~/utils/i18n';
@@ -8,7 +7,6 @@ import { getLangFromUrl, useTranslations } from '~/utils/i18n';
 const {
   title = await Astro.slots.render('title'),
   subtitle = await Astro.slots.render('subtitle'),
-  tagline,
   projects = [],
   id,
   isDark = false,
@@ -29,113 +27,136 @@ const sortedProjects = [...projects].sort((a, b) => b.id - a.id);
   containerClass={`max-w-7xl mx-auto relative ${classes?.container ?? ''}`}
   bg={bg}
 >
-  <Headline title={title} subtitle={subtitle} tagline={tagline} />
+  <!-- 头部栏：标题与分类筛选胶囊并排布局（大幅提升垂直空间利用率） -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-6 md:mb-8">
+    <div class="flex items-center gap-3">
+      <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-slate-900 dark:text-white">
+        {title || t('section.projects.title')}
+      </h2>
+      <span
+        class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 font-mono"
+      >
+        {sortedProjects.length}
+      </span>
+    </div>
+    {subtitle && <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">{subtitle}</p>}
 
-  <!-- 项目分类筛选按钮 -->
-  <div class="flex flex-wrap justify-center gap-2 md:gap-4 mb-8 md:mb-12" id="project-filters">
-    <button
-      class="filter-btn active text-xs sm:text-sm font-semibold px-4 sm:px-5 py-2 sm:py-2.5 rounded-full border border-black/[0.06] dark:border-white/[0.08] bg-white/70 dark:bg-slate-900/70 backdrop-blur-sm text-slate-600 dark:text-slate-300 transition-all duration-200 cursor-pointer hover:bg-white dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
-      data-category="all"
-    >
-      {t('section.projects.filter.all')}
-    </button>
-    <button
-      class="filter-btn text-xs sm:text-sm font-semibold px-4 sm:px-5 py-2 sm:py-2.5 rounded-full border border-black/[0.06] dark:border-white/[0.08] bg-white/70 dark:bg-slate-900/70 backdrop-blur-sm text-slate-600 dark:text-slate-300 transition-all duration-200 cursor-pointer hover:bg-white dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
-      data-category="project1"
-    >
-      {t('section.projects.filter.tools')}
-    </button>
-    <button
-      class="filter-btn text-xs sm:text-sm font-semibold px-4 sm:px-5 py-2 sm:py-2.5 rounded-full border border-black/[0.06] dark:border-white/[0.08] bg-white/70 dark:bg-slate-900/70 backdrop-blur-sm text-slate-600 dark:text-slate-300 transition-all duration-200 cursor-pointer hover:bg-white dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
-      data-category="project2"
-    >
-      {t('section.projects.filter.magisk')}
-    </button>
-    <button
-      class="filter-btn text-xs sm:text-sm font-semibold px-4 sm:px-5 py-2 sm:py-2.5 rounded-full border border-black/[0.06] dark:border-white/[0.08] bg-white/70 dark:bg-slate-900/70 backdrop-blur-sm text-slate-600 dark:text-slate-300 transition-all duration-200 cursor-pointer hover:bg-white dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
-      data-category="project3"
-    >
-      {t('section.projects.filter.gadgets')}
-    </button>
+    <!-- 项目分类筛选胶囊 -->
+    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2" id="project-filters">
+      <button
+        class="filter-btn active text-xs font-medium px-3.5 py-1.5 rounded-full border border-black/[0.06] dark:border-white/[0.08] bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm text-slate-600 dark:text-slate-300 transition-all duration-200 cursor-pointer hover:bg-white dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
+        data-category="all"
+      >
+        {t('section.projects.filter.all')}
+      </button>
+      <button
+        class="filter-btn text-xs font-medium px-3.5 py-1.5 rounded-full border border-black/[0.06] dark:border-white/[0.08] bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm text-slate-600 dark:text-slate-300 transition-all duration-200 cursor-pointer hover:bg-white dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
+        data-category="project1"
+      >
+        {t('section.projects.filter.tools')}
+      </button>
+      <button
+        class="filter-btn text-xs font-medium px-3.5 py-1.5 rounded-full border border-black/[0.06] dark:border-white/[0.08] bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm text-slate-600 dark:text-slate-300 transition-all duration-200 cursor-pointer hover:bg-white dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
+        data-category="project2"
+      >
+        {t('section.projects.filter.magisk')}
+      </button>
+      <button
+        class="filter-btn text-xs font-medium px-3.5 py-1.5 rounded-full border border-black/[0.06] dark:border-white/[0.08] bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm text-slate-600 dark:text-slate-300 transition-all duration-200 cursor-pointer hover:bg-white dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
+        data-category="project3"
+      >
+        {t('section.projects.filter.gadgets')}
+      </button>
+    </div>
   </div>
 
-  <!-- 项目卡片网格 -->
-  <div class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-6" id="projects-grid">
+  <!-- 高集成紧凑型项目卡片网格 (2列 -> 3列 -> 4列 -> 5列) -->
+  <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4 md:gap-5" id="projects-grid">
     {
       sortedProjects.length > 0 ? (
         sortedProjects.map((project) => (
           <div
-            class="project-card card-craft relative flex flex-col w-full h-full p-5 md:p-6 overflow-hidden rounded-3xl group"
+            class="project-card card-craft relative flex flex-col w-full p-4 sm:p-5 overflow-hidden rounded-2xl group transition-all duration-200 hover:-translate-y-1"
             data-category={project.category}
           >
+            {project.link !== '#' && (
+              <a
+                href={project.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="absolute inset-0 z-20 rounded-2xl cursor-pointer"
+                aria-label={`访问 ${project.title}`}
+              />
+            )}
+
             {project.background && (
               <img
                 src={project.background}
-                alt={`${project.title} background`}
+                alt=""
                 class="absolute inset-0 w-full h-full object-cover opacity-5 dark:opacity-[0.08] group-hover:opacity-10 dark:group-hover:opacity-15 transition-all duration-300 pointer-events-none"
               />
             )}
 
-            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 gap-2 relative z-10">
-              <div class="flex items-center w-full min-w-0">
-                <div class="w-10 h-10 md:w-12 md:h-12 bg-slate-100 dark:bg-slate-800/50 rounded-2xl flex items-center justify-center mr-3 md:mr-4 shrink-0 transition-colors duration-200 group-hover:bg-slate-200 dark:group-hover:bg-slate-800 border border-slate-200/50 dark:border-slate-700/50 overflow-hidden">
-                  {project.icon && (project.icon.startsWith('http') || project.icon.startsWith('/')) ? (
-                    <img
-                      src={project.icon}
-                      alt={project.title}
-                      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                  ) : (
-                    <Icon
-                      name={
-                        project.icon && /^[a-zA-Z0-9-]+$/.test(project.icon.replace('fa-', ''))
-                          ? `tabler:${project.icon.replace('fa-', '')}`
-                          : 'tabler:box'
-                      }
-                      class="w-5 h-5 md:w-6 md:h-6 text-slate-600 dark:text-slate-400 transition-colors duration-200 group-hover:text-slate-900 dark:group-hover:text-white"
-                    />
-                  )}
-                </div>
-                <div class="min-w-0 flex-grow relative overflow-hidden">
-                  <div class="overflow-x-auto no-scrollbar whitespace-nowrap md:whitespace-normal mask-fade-right">
-                    <h3 class="text-sm md:text-base font-bold tracking-tight text-slate-900 dark:text-white mb-0 md:mb-1 inline-block md:block">
-                      {project.title}
-                    </h3>
-                  </div>
-                  <span class="text-[10px] md:text-xs text-slate-500 dark:text-slate-400 font-medium truncate block">
-                    {project.platform}
-                  </span>
-                </div>
+            {/* 顶部图标与右上角跳转微药丸 */}
+            <div class="flex items-start justify-between gap-2 mb-3 relative z-10">
+              <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-slate-100 dark:bg-slate-800/80 p-0.5 border border-black/[0.04] dark:border-white/[0.06] overflow-hidden shrink-0 flex items-center justify-center">
+                {project.icon && (project.icon.startsWith('http') || project.icon.startsWith('/')) ? (
+                  <img
+                    src={project.icon}
+                    alt={project.title}
+                    class="w-full h-full object-cover rounded-xl group-hover:scale-105 transition-transform duration-300"
+                    loading="lazy"
+                  />
+                ) : (
+                  <Icon
+                    name={
+                      project.icon && /^[a-zA-Z0-9-]+$/.test(project.icon.replace('fa-', ''))
+                        ? `tabler:${project.icon.replace('fa-', '')}`
+                        : 'tabler:box'
+                    }
+                    class="w-5 h-5 text-slate-600 dark:text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors"
+                  />
+                )}
               </div>
-              <span class="hidden sm:inline-block text-[10px] text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-full border border-black/[0.04] dark:border-white/[0.06]">
-                {project.updateDate}
-              </span>
-            </div>
 
-            <div class="mb-4 h-12 md:h-16 overflow-y-auto no-scrollbar relative z-10 w-full">
-              <p class="text-slate-600 dark:text-slate-300 text-xs md:text-sm leading-relaxed">
-                {project.description}
-              </p>
-            </div>
-
-            <div class="flex flex-col gap-3 mt-auto relative z-10">
-              <div class="flex flex-wrap gap-1">
-                <span class="text-[10px] md:text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800 px-2.5 md:px-3 py-0.5 md:py-1 rounded-full border border-black/[0.04] dark:border-white/[0.06]">
-                  {project.categoryName}
+              {project.link !== '#' ? (
+                <span class="w-7 h-7 rounded-full bg-black/5 dark:bg-white/10 text-slate-400 dark:text-slate-500 group-hover:bg-[#0071e3] group-hover:text-white flex items-center justify-center transition-all duration-200 shrink-0 shadow-sm">
+                  <Icon
+                    name="tabler:arrow-up-right"
+                    class="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
+                  />
                 </span>
-              </div>
-              {project.link !== '#' && (
-                <a
-                  href={project.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="btn-apple-primary text-xs md:text-sm py-2.5 w-full mt-2"
-                >
-                  <Icon name="tabler:external-link" class="hidden md:block w-4 h-4 mr-2" />
-                  {t('section.projects.view')}
-                </a>
+              ) : (
+                <span class="text-[10px] text-slate-400 dark:text-slate-500 bg-black/5 dark:bg-white/10 px-2 py-0.5 rounded-full font-medium">
+                  维护中
+                </span>
               )}
             </div>
+
+            {/* 标题与类别平台 */}
+            <div class="relative z-10 mb-2">
+              <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                {project.title}
+              </h3>
+              <div class="flex items-center gap-1.5 mt-0.5 text-[11px] text-slate-400 dark:text-slate-500 font-medium">
+                <span class="truncate">{project.platform || '多平台'}</span>
+                <span class="opacity-40">•</span>
+                <span class="truncate text-blue-600 dark:text-blue-400 font-semibold">{project.categoryName}</span>
+              </div>
+            </div>
+
+            {/* 描述（line-clamp-2 紧凑截断，无内部滚动条） */}
+            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-2 mb-3 relative z-10">
+              {project.description}
+            </p>
+
+            {/* 底部：更新日期 */}
+            {project.updateDate && (
+              <div class="mt-auto pt-2 border-t border-black/[0.04] dark:border-white/[0.06] flex items-center justify-between text-[10px] text-slate-400 dark:text-slate-500 font-mono relative z-10">
+                <span>更新</span>
+                <span>{project.updateDate}</span>
+              </div>
+            )}
           </div>
         ))
       ) : (
@@ -172,7 +193,7 @@ const sortedProjects = [...projects].sort((a, b) => b.id - a.id);
           const cardCategory = card.getAttribute('data-category');
           const htmlCard = card as HTMLElement;
           if (category === 'all' || cardCategory === category) {
-            htmlCard.style.display = 'block';
+            htmlCard.style.display = '';
             htmlCard.classList.add('animate-fade-in');
           } else {
             htmlCard.style.display = 'none';
@@ -183,18 +204,20 @@ const sortedProjects = [...projects].sort((a, b) => b.id - a.id);
     });
   };
 
+  initProjectFilters();
   document.addEventListener('astro:page-load', initProjectFilters);
+  document.addEventListener('astro:after-swap', initProjectFilters);
 </script>
 
 <style>
   .animate-fade-in {
-    animation: fadeIn 0.5s ease-in-out;
+    animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   @keyframes fadeIn {
     from {
       opacity: 0;
-      transform: translateY(20px);
+      transform: translateY(8px);
     }
     to {
       opacity: 1;
@@ -202,42 +225,24 @@ const sortedProjects = [...projects].sort((a, b) => b.id - a.id);
     }
   }
 
-  .no-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
-  .no-scrollbar {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
-
-  .mask-fade-right {
-    -webkit-mask-image: linear-gradient(to right, black calc(100% - 20px), transparent 100%);
-    mask-image: linear-gradient(to right, black calc(100% - 20px), transparent 100%);
-  }
-
-  /* 筛选按钮激活态：蓝色渐变 + 内发光 */
+  /* 筛选按钮激活态：Apple 科技蓝渐变 */
   .filter-btn.active {
-    background: var(--grad-blue) !important;
+    background: #0071e3 !important;
     border-color: transparent !important;
     color: #fff !important;
-    box-shadow:
-      0 1px 0 0 rgba(255, 255, 255, 0.25) inset,
-      0 6px 16px -6px rgba(28, 100, 242, 0.45);
+    box-shadow: 0 4px 12px -2px rgba(0, 113, 227, 0.4);
   }
 
   :global(.dark) .filter-btn.active {
-    background: var(--grad-blue) !important;
-    box-shadow:
-      0 1px 0 0 rgba(255, 255, 255, 0.18) inset,
-      0 8px 20px -6px rgba(59, 130, 246, 0.55);
+    background: #0071e3 !important;
+    box-shadow: 0 4px 14px -2px rgba(41, 151, 255, 0.5);
   }
 
   /* 悬浮微动画及按压反馈 */
   .project-card {
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   }
-  /* 由 .card-glass:hover 接管浮起效果，避免双重 transform */
   .project-card:active {
-    transform: translateY(-1px) scale(0.995);
+    transform: translateY(0) scale(0.985);
   }
 </style>

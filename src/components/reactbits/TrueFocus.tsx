@@ -27,7 +27,7 @@ const TrueFocus: React.FC<TrueFocusProps> = ({
   borderColor = 'blue',
   glowColor = 'rgba(59, 130, 246, 0.6)',
   animationDuration = 0.5,
-  pauseBetweenAnimations = 1
+  pauseBetweenAnimations = 1,
 }) => {
   const words = sentence.split(separator);
   const [currentIndex, setCurrentIndex] = useState<number>(0);
@@ -44,7 +44,7 @@ const TrueFocus: React.FC<TrueFocusProps> = ({
     if (!mounted || manualMode) return;
     const interval = setInterval(
       () => {
-        setCurrentIndex(prev => (prev + 1) % words.length);
+        setCurrentIndex((prev) => (prev + 1) % words.length);
       },
       (animationDuration + pauseBetweenAnimations) * 1000
     );
@@ -63,7 +63,7 @@ const TrueFocus: React.FC<TrueFocusProps> = ({
       x: activeRect.left - parentRect.left,
       y: activeRect.top - parentRect.top,
       width: activeRect.width,
-      height: activeRect.height
+      height: activeRect.height,
     });
   }, [currentIndex, words.length, mounted]);
 
@@ -90,7 +90,9 @@ const TrueFocus: React.FC<TrueFocusProps> = ({
         return (
           <span
             key={index}
-            ref={(el) => { wordRefs.current[index] = el; }}
+            ref={(el) => {
+              wordRefs.current[index] = el;
+            }}
             className="relative inline-block cursor-pointer transition-all duration-500"
             suppressHydrationWarning
             style={
@@ -100,7 +102,7 @@ const TrueFocus: React.FC<TrueFocusProps> = ({
                 '--glow-color': glowColor,
                 transition: `filter ${animationDuration}s ease`,
                 outline: 'none',
-                userSelect: 'none'
+                userSelect: 'none',
               } as React.CSSProperties
             }
             onMouseEnter={() => handleMouseEnter(index)}
@@ -119,16 +121,16 @@ const TrueFocus: React.FC<TrueFocusProps> = ({
           y: focusRect?.y || 0,
           width: focusRect?.width || 0,
           height: focusRect?.height || 0,
-          opacity: (currentIndex >= 0 && focusRect) ? 1 : 0
+          opacity: currentIndex >= 0 && focusRect ? 1 : 0,
         }}
         transition={{
           duration: animationDuration,
-          ease: "easeInOut"
+          ease: 'easeInOut',
         }}
         style={
           {
             '--border-color': borderColor,
-            '--glow-color': glowColor
+            '--glow-color': glowColor,
           } as React.CSSProperties
         }
       >
@@ -137,7 +139,7 @@ const TrueFocus: React.FC<TrueFocusProps> = ({
           suppressHydrationWarning
           style={{
             borderColor: 'var(--border-color)',
-            filter: 'drop-shadow(0 0 4px var(--border-color))'
+            filter: 'drop-shadow(0 0 4px var(--border-color))',
           }}
         ></span>
         <span
@@ -145,7 +147,7 @@ const TrueFocus: React.FC<TrueFocusProps> = ({
           suppressHydrationWarning
           style={{
             borderColor: 'var(--border-color)',
-            filter: 'drop-shadow(0 0 4px var(--border-color))'
+            filter: 'drop-shadow(0 0 4px var(--border-color))',
           }}
         ></span>
         <span
@@ -153,7 +155,7 @@ const TrueFocus: React.FC<TrueFocusProps> = ({
           suppressHydrationWarning
           style={{
             borderColor: 'var(--border-color)',
-            filter: 'drop-shadow(0 0 4px var(--border-color))'
+            filter: 'drop-shadow(0 0 4px var(--border-color))',
           }}
         ></span>
         <span
@@ -161,7 +163,7 @@ const TrueFocus: React.FC<TrueFocusProps> = ({
           suppressHydrationWarning
           style={{
             borderColor: 'var(--border-color)',
-            filter: 'drop-shadow(0 0 4px var(--border-color))'
+            filter: 'drop-shadow(0 0 4px var(--border-color))',
           }}
         ></span>
       </motion.div>

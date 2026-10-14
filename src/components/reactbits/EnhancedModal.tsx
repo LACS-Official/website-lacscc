@@ -1,35 +1,46 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import TiltedCard from './TiltedCard';
-import SpotlightCard from './SpotlightCard';
-import ShinyText from './ShinyText';
 
-interface ModalAction {
+export interface ModalAction {
   href?: string;
   target?: string;
   text: string;
   icon?: string;
   className?: string;
+  onClick?: () => void;
+  isPrimary?: boolean;
+}
+
+interface ModalContent {
+  imageUrl: string;
+  title: string;
+  description: string;
+  actions: ModalAction[];
 }
 
 export default function EnhancedModal() {
   const [isOpen, setIsOpen] = useState(false);
-  const [content, setContent] = useState({
+  const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
+  const [content, setContent] = useState<ModalContent>({
     imageUrl: '',
     title: '',
     description: '',
-    actions: [] as ModalAction[]
+    actions: [],
   });
 
   const hideModal = useCallback(() => {
     setIsOpen(false);
+    setCopiedIndex(null);
     if (typeof document !== 'undefined') {
       document.body.style.overflow = '';
     }
   }, []);
 
-  const showModal = useCallback((imageUrl: string, title = '', description = '', actions: ModalAction[] = []) => {
-    setContent({ imageUrl, title, description, actions });
+  const showModal = useCallback((imageUrl: string = '', title = '', description = '', actions: ModalAction[] = []) => {
+    // 过滤掉无效动作（如无 href 也无 onClick 的空链接）
+    const validActions = actions.filter((act) => act.onClick || (act.href && act.href !== '#'));
+    setContent({ imageUrl, title, description, actions: validActions });
+    setCopiedIndex(null);
     setIsOpen(true);
     if (typeof document !== 'undefined') {
       document.body.style.overflow = 'hidden';
@@ -38,112 +49,215 @@ export default function EnhancedModal() {
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      (window as any).showModal = showModal;
-      (window as any).hideModal = hideModal;
+      window.showModal = showModal;
+      window.hideModal = hideModal;
 
       const handleEsc = (e: KeyboardEvent) => {
         if (e.key === 'Escape') hideModal();
       };
       window.addEventListener('keydown', handleEsc);
-      return () => window.removeEventListener('keydown', handleEsc);
+      return () => {
+        window.removeEventListener('keydown', handleEsc);
+        if (typeof document !== 'undefined') {
+          document.body.style.overflow = '';
+        }
+      };
     }
   }, [showModal, hideModal]);
+
+  const handleActionClick = (action: ModalAction, idx: number) => {
+    if (action.onClick) {
+      action.onClick();
+      if (action.text.includes('复制') || action.icon?.includes('copy')) {
+        setCopiedIndex(idx);
+        setTimeout(() => setCopiedIndex(null), 2000);
+      }
+    }
+  };
+
+  const renderIcon = (icon?: string, isCopied = false) => {
+    if (isCopied) {
+      return (
+        <svg
+          className="w-4 h-4 text-emerald-500 mr-1.5 shrink-0"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2.5}
+          viewBox="0 0 24 24"
+        >
+          <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+      );
+    }
+    if (!icon) return null;
+    if (icon.includes('copy')) {
+      return (
+        <svg
+          className="w-4 h-4 mr-1.5 shrink-0 opacity-80"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2}
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
+          />
+        </svg>
+      );
+    }
+    if (icon.includes('download')) {
+      return (
+        <svg
+          className="w-4 h-4 mr-1.5 shrink-0 opacity-80"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2}
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+          />
+        </svg>
+      );
+    }
+    if (icon.includes('arrow') || icon.includes('link') || icon.includes('external')) {
+      return (
+        <svg
+          className="w-4 h-4 mr-1.5 shrink-0 opacity-80"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2}
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+          />
+        </svg>
+      );
+    }
+    return <i className={`${icon} mr-1.5 opacity-80`} />;
+  };
 
   return (
     <AnimatePresence>
       {isOpen && (
-        <div 
-          className="fixed inset-0 z-[999] flex items-center justify-center p-4 sm:p-6"
-          onMouseDown={(e) => {
-            if (e.target === e.currentTarget) hideModal();
-          }}
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="modal-title"
+          className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6"
         >
-          {/* Backdrop */}
+          {/* Apple-style backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 bg-black/60 backdrop-blur-md"
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 bg-black/40 dark:bg-black/70 backdrop-blur-md"
+            onClick={hideModal}
           />
 
-          {/* Modal Card */}
+          {/* Apple-style Squircle Modal Card */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.9, y: 20 }}
+            initial={{ opacity: 0, scale: 0.95, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.9, y: 20 }}
-            transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className="relative w-full max-w-lg z-10"
+            exit={{ opacity: 0, scale: 0.96, y: 6 }}
+            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-[420px] bg-white/95 dark:bg-[#1c1c1e]/95 backdrop-blur-2xl rounded-[28px] border border-black/[0.06] dark:border-white/[0.08] shadow-[0_24px_48px_-12px_rgba(0,0,0,0.18)] dark:shadow-[0_24px_48px_-12px_rgba(0,0,0,0.65)] p-6 sm:p-8 overflow-hidden z-10 flex flex-col items-center text-center"
           >
-            <SpotlightCard 
-              className="bg-white/95 dark:bg-gray-800/95 rounded-[2.5rem] border border-gray-200 dark:border-gray-700 shadow-2xl overflow-hidden p-8 md:p-10"
-              spotlightColor="rgba(59, 130, 246, 0.15)"
+            {/* Top-Right Circular Close Button */}
+            <button
+              type="button"
+              onClick={hideModal}
+              aria-label="关闭弹窗"
+              className="absolute top-4 right-4 w-8 h-8 rounded-full bg-black/5 hover:bg-black/10 dark:bg-white/10 dark:hover:bg-white/15 text-[#86868b] hover:text-[#1d1d1f] dark:text-[#a1a1a6] dark:hover:text-[#f5f5f7] flex items-center justify-center transition-all duration-150 cursor-pointer active:scale-90"
             >
-              {/* Decoration Background */}
-              <div className="absolute inset-0 pointer-events-none opacity-20 dark:opacity-10">
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(59,130,246,0.1),transparent_70%)]"></div>
-              </div>
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
 
-              {/* Close Button */}
-              <button
-                onClick={hideModal}
-                className="absolute top-6 right-6 text-gray-400 hover:text-gray-600 dark:hover:text-white transition-colors z-20 w-10 h-10 flex items-center justify-center rounded-full bg-gray-100 dark:bg-gray-700"
+            {/* Title & Description */}
+            {content.title && (
+              <h3
+                id="modal-title"
+                className="text-xl sm:text-2xl font-bold text-[#1d1d1f] dark:text-[#f5f5f7] tracking-tight mb-1.5 px-6"
               >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
+                {content.title}
+              </h3>
+            )}
+            {content.description && (
+              <p className="text-xs sm:text-sm text-[#86868b] dark:text-[#a1a1a6] leading-relaxed max-w-xs mx-auto mb-5 px-2">
+                {content.description}
+              </p>
+            )}
 
-              <div className="flex flex-col items-center text-center relative z-10">
-                {/* QR Code Container */}
-                <div 
-                  className="mb-8 p-4 bg-white dark:bg-slate-900/50 rounded-3xl shadow-inner border border-slate-100 dark:border-slate-800 overflow-hidden group"
-                >
-                  <TiltedCard
-                    imageSrc={content.imageUrl}
-                    altText={content.title}
-                    containerHeight="240px"
-                    containerWidth="240px"
-                    imageHeight="240px"
-                    imageWidth="240px"
-                    rotateAmplitude={12}
-                    scaleOnHover={1.08}
-                    showTooltip={true}
-                    captionText="扫码操作"
-                  />
-                </div>
-
-                {/* Title and Description */}
-                <div className="mb-8 w-full">
-                  <h3 className="text-3xl font-black mb-3 text-gray-900 dark:text-white tracking-tight">
-                    <ShinyText text={content.title} speed={3} color="#3b82f6" />
-                  </h3>
-                  <p className="text-gray-600 dark:text-gray-300 leading-relaxed px-4 max-w-sm mx-auto">
-                    {content.description}
-                  </p>
-                </div>
-
-                {/* Actions */}
-                <div className="flex flex-col sm:flex-row gap-4 w-full justify-center px-4">
-                  {content.actions.map((action, idx) => (
-                    <a
-                      key={idx}
-                      href={action.href || '#'}
-                      target={action.target || '_self'}
-                      className={`inline-flex items-center justify-center px-8 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-bold transition-all shadow-lg shadow-blue-600/20 active:scale-95 w-full sm:w-auto ${action.className || ''}`}
-                    >
-                       {action.icon && <i className={`${action.icon} mr-2 opacity-80`}></i>}
-                       {action.text}
-                    </a>
-                  ))}
-                  <button
-                    onClick={hideModal}
-                    className="px-8 py-3.5 rounded-2xl bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-200 font-bold hover:bg-gray-200 dark:hover:bg-gray-600 transition-all active:scale-95 w-full sm:w-auto"
-                  >
-                    关闭
-                  </button>
-                </div>
+            {/* Stable High-Contrast QR Code Squircle Container */}
+            {content.imageUrl && (
+              <div className="relative mb-6 p-4 bg-white rounded-2xl shadow-sm border border-black/[0.05] flex items-center justify-center">
+                <img
+                  src={content.imageUrl}
+                  alt={content.title || '二维码'}
+                  className="w-52 h-52 sm:w-56 sm:h-56 object-contain rounded-xl select-none"
+                  loading="eager"
+                  decoding="async"
+                />
               </div>
-            </SpotlightCard>
+            )}
+
+            {/* Apple Pill Action Buttons */}
+            <div className="flex flex-col sm:flex-row gap-2.5 w-full justify-center">
+              {content.actions.map((action, idx) => {
+                const isCopied = copiedIndex === idx;
+                const displayText = isCopied ? '已复制到剪贴板' : action.text;
+
+                return action.onClick ? (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => handleActionClick(action, idx)}
+                    className={`inline-flex items-center justify-center px-6 py-2.5 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 active:scale-[0.97] cursor-pointer ${
+                      action.isPrimary !== false
+                        ? 'bg-[#0071e3] hover:bg-[#0077ed] text-white shadow-sm hover:scale-[1.02]'
+                        : 'bg-black/5 hover:bg-black/10 dark:bg-white/10 dark:hover:bg-white/15 text-[#1d1d1f] dark:text-[#f5f5f7]'
+                    } ${action.className || ''}`}
+                  >
+                    {renderIcon(action.icon, isCopied)}
+                    <span>{displayText}</span>
+                  </button>
+                ) : (
+                  <a
+                    key={idx}
+                    href={action.href || '#'}
+                    target={action.target || '_self'}
+                    rel={action.target === '_blank' ? 'noopener noreferrer' : undefined}
+                    className={`inline-flex items-center justify-center px-6 py-2.5 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 active:scale-[0.97] ${
+                      action.isPrimary !== false
+                        ? 'bg-[#0071e3] hover:bg-[#0077ed] text-white shadow-sm hover:scale-[1.02]'
+                        : 'bg-black/5 hover:bg-black/10 dark:bg-white/10 dark:hover:bg-white/15 text-[#1d1d1f] dark:text-[#f5f5f7]'
+                    } ${action.className || ''}`}
+                  >
+                    {renderIcon(action.icon)}
+                    <span>{displayText}</span>
+                  </a>
+                );
+              })}
+
+              <button
+                type="button"
+                onClick={hideModal}
+                className="inline-flex items-center justify-center px-6 py-2.5 rounded-full bg-black/5 hover:bg-black/10 dark:bg-white/10 dark:hover:bg-white/15 text-[#515154] dark:text-[#a1a1a6] text-xs sm:text-sm font-medium transition-all duration-200 active:scale-[0.97] cursor-pointer"
+              >
+                关闭
+              </button>
+            </div>
           </motion.div>
         </div>
       )}

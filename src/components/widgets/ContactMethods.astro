@@ -13,6 +13,9 @@ interface ContactMethod {
   linkText: string;
   color: string;
   bgColor: string;
+  account?: string;
+  accountLabel?: string;
+  isWechat?: boolean;
 }
 
 interface Props {
@@ -39,92 +42,138 @@ const {
 ---
 
 <WidgetWrapper id={id} isDark={isDark} containerClass={`max-w-7xl mx-auto ${classes?.container ?? ''}`} bg={bg}>
-  <Headline title={title} subtitle={subtitle} tagline={tagline} />
-  
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 mt-12">
-    {contactMethods.length > 0 ? (
-      contactMethods.map((method) => (
-        <div class="contact-method-card card-craft p-6 sm:p-8 text-center rounded-3xl">
-          <!-- 图标和标题 -->
-          <div class={`inline-flex items-center justify-center w-14 h-14 bg-blue-500/10 dark:bg-blue-400/15 text-blue-600 dark:text-blue-400 rounded-2xl mb-5`}>
-            <Icon name={method.icon} class="w-7 h-7" />
-          </div>
-          
-          <h3 class="text-xl font-bold mb-2 tracking-tight text-slate-900 dark:text-white">{method.title}</h3>
-          <p class="text-slate-500 dark:text-slate-400 mb-6 text-sm leading-relaxed">{method.description}</p>
-          
-          <!-- 二维码区域 -->
-          <div class="mb-6">
-            <div
-              class="qr-area bg-black/[0.03] dark:bg-white/[0.05] rounded-2xl p-4 mb-4 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors duration-200 cursor-pointer border border-black/[0.04] dark:border-white/[0.06]"
-              data-qr-code={method.qrCode}
-              data-title={method.title}
-              data-description={method.description}
-              data-link-text={method.linkText}
-              data-link={method.link}
-              tabindex="0"
-              role="button"
-              aria-label={`查看${method.title}二维码`}
-            >
-              <div class="w-32 h-32 mx-auto bg-white rounded-xl flex items-center justify-center border border-black/[0.04] dark:border-white/[0.06] overflow-hidden shadow-sm">
-                {method.qrCode ? (
-                  <img
-                    src={method.qrCode}
-                    alt={`${method.title}二维码`}
-                    class="w-full h-full object-cover rounded-xl"
-                    loading="lazy"
-                  />
-                ) : (
-                  <div class="text-gray-400 text-xs text-center">
-                    <Icon name="tabler:qrcode" class="w-16 h-16 mb-2" />
-                    <p>点击查看二维码</p>
+  <Headline title={title} subtitle={subtitle} tagline={tagline} classes={{ container: 'mb-4 md:mb-6' }} />
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mt-6 md:mt-8">
+    {
+      contactMethods.length > 0
+        ? contactMethods.map((method) => (
+            <div class="contact-method-card card-craft p-5 sm:p-6 text-center rounded-2xl flex flex-col justify-between">
+              <div>
+                {/* 图标和标题 */}
+                <div class="inline-flex items-center justify-center w-14 h-14 bg-blue-500/10 dark:bg-blue-400/15 text-blue-600 dark:text-blue-400 rounded-2xl mb-4">
+                  <Icon name={method.icon} class="w-7 h-7" />
+                </div>
+
+                <h3 class="text-xl font-bold mb-2 tracking-tight text-slate-900 dark:text-white">{method.title}</h3>
+                <p class="text-slate-500 dark:text-slate-400 mb-4 text-sm leading-relaxed">{method.description}</p>
+
+                {/* 微信号醒目标签 */}
+                {method.isWechat && method.account && (
+                  <div class="mb-4 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-500/10 dark:bg-emerald-400/15 text-emerald-700 dark:text-emerald-300 font-mono text-xs font-semibold border border-emerald-500/20">
+                    <Icon name="tabler:brand-wechat" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                    <span>
+                      微信号: <strong class="select-all font-bold">{method.account}</strong>
+                    </span>
                   </div>
+                )}
+
+                {/* 二维码区域 */}
+                <div class="mb-6">
+                  <div
+                    class="qr-area bg-black/[0.03] dark:bg-white/[0.05] rounded-2xl p-4 mb-4 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors duration-200 cursor-pointer border border-black/[0.04] dark:border-white/[0.06]"
+                    data-qr-code={method.qrCode}
+                    data-title={method.title}
+                    data-description={method.description}
+                    data-link-text={method.linkText}
+                    data-link={method.link}
+                    data-account={method.account || ''}
+                    data-is-wechat={method.isWechat ? 'true' : 'false'}
+                    tabindex="0"
+                    role="button"
+                    aria-label={`查看${method.title}二维码`}
+                  >
+                    <div class="w-32 h-32 mx-auto bg-white rounded-xl flex items-center justify-center border border-black/[0.04] dark:border-white/[0.06] overflow-hidden shadow-sm">
+                      {method.qrCode ? (
+                        <img
+                          src={method.qrCode}
+                          alt={`${method.title}二维码`}
+                          class="w-full h-full object-cover rounded-xl"
+                          loading="lazy"
+                        />
+                      ) : (
+                        <div class="text-gray-400 text-xs text-center">
+                          <Icon name="tabler:qrcode" class="w-16 h-16 mb-2" />
+                          <p>点击查看二维码</p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  <p class="text-xs text-slate-400 dark:text-slate-500 font-medium">扫码快速联系 • 点击放大查看</p>
+                </div>
+              </div>
+
+              <div class="space-y-3 mt-auto">
+                {method.isWechat ? (
+                  <>
+                    <button
+                      type="button"
+                      class="view-qr-trigger btn-apple-primary w-full py-2.5 text-sm font-medium flex items-center justify-center gap-1.5 cursor-pointer"
+                      data-qr-code={method.qrCode}
+                      data-title={method.title}
+                      data-description={method.description}
+                      data-account={method.account || ''}
+                    >
+                      <Icon name="tabler:qrcode" class="w-4 h-4 mr-1" />
+                      查看放大二维码
+                    </button>
+
+                    <button
+                      type="button"
+                      class="copy-btn btn-apple-secondary w-full py-2.5 text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer"
+                      data-copy={method.account || ''}
+                      data-type="wechat"
+                      data-title={method.title}
+                    >
+                      <Icon name="tabler:copy" class="w-4 h-4" />
+                      复制微信号 ({method.account})
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <a
+                      href={method.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="btn-apple-primary w-full py-2.5 text-sm font-medium flex items-center justify-center"
+                    >
+                      <Icon name={method.icon} class="w-4 h-4 mr-2" />
+                      {method.linkText}
+                    </a>
+
+                    <button
+                      type="button"
+                      class="copy-btn btn-apple-secondary w-full py-2.5 text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer"
+                      data-copy={method.link}
+                      data-type="link"
+                      data-title={method.title}
+                    >
+                      <Icon name="tabler:copy" class="w-4 h-4" />
+                      复制{method.title}链接
+                    </button>
+                  </>
                 )}
               </div>
             </div>
-            <p class="text-xs text-slate-400 dark:text-slate-500 font-medium">扫码快速联系 • 点击放大查看</p>
-          </div>
-          
-          <div class="space-y-3">
-            <a
-              href={method.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn-apple-primary w-full py-2.5 text-sm font-medium"
-            >
-              <Icon name={method.icon} class="w-4 h-4 mr-2" />
-              {method.linkText}
-            </a>
-            
-            <!-- 复制链接按钮 -->
-            <button
-              class="copy-link-btn btn-apple-secondary w-full py-2.5 text-xs font-medium flex items-center justify-center gap-1.5"
-              data-link={method.link}
-              data-title={method.title}
-            >
-              <Icon name="tabler:copy" class="w-4 h-4" />
-              复制{method.title}链接
-            </button>
-          </div>
-        </div>
-      ))
-    ) : (
-      Array.from({ length: 3 }).map(() => (
-        <div class="contact-method-card bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-6 flex flex-col items-center">
-          <Skeleton class="w-16 h-16 rounded-full mb-4" />
-          <Skeleton class="w-32 h-6 mb-2" />
-          <Skeleton class="w-full h-12 mb-6" />
-          <Skeleton class="w-32 h-32 rounded-lg mb-4" />
-          <Skeleton class="w-full h-10 rounded-full mb-3" />
-          <Skeleton class="w-full h-10 rounded-full" />
-        </div>
-      ))
-    )}
+          ))
+        : Array.from({ length: 3 }).map(() => (
+            <div class="contact-method-card bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-6 flex flex-col items-center">
+              <Skeleton class="w-16 h-16 rounded-full mb-4" />
+              <Skeleton class="w-32 h-6 mb-2" />
+              <Skeleton class="w-full h-12 mb-6" />
+              <Skeleton class="w-32 h-32 rounded-lg mb-4" />
+              <Skeleton class="w-full h-10 rounded-full mb-3" />
+              <Skeleton class="w-full h-10 rounded-full" />
+            </div>
+          ))
+    }
   </div>
-  
+
   <!-- 额外说明 -->
   <div class="mt-12 text-center">
-    <div class="bg-slate-50 dark:bg-slate-900/50 rounded-2xl p-6 md:p-8 max-w-4xl mx-auto border border-slate-100 dark:border-slate-800">
+    <div
+      class="bg-slate-50 dark:bg-slate-900/50 rounded-2xl p-6 md:p-8 max-w-4xl mx-auto border border-slate-100 dark:border-slate-800"
+    >
       <div class="flex items-center justify-center mb-4 text-slate-800 dark:text-slate-200">
         <Icon name="tabler:info-circle" class="w-5 h-5 mr-2" />
         <h4 class="text-lg font-bold">联系说明</h4>
@@ -138,7 +187,6 @@ const {
       </div>
     </div>
   </div>
-
 </WidgetWrapper>
 
 <script>
@@ -147,17 +195,19 @@ const {
   function showToast(message: string) {
     if (!toastContainer) {
       toastContainer = document.createElement('div');
-      toastContainer.className = 'fixed bottom-5 left-1/2 transform -translate-x-1/2 z-[10000] flex flex-col gap-2 pointer-events-none';
+      toastContainer.className =
+        'fixed bottom-5 left-1/2 transform -translate-x-1/2 z-[10000] flex flex-col gap-2 pointer-events-none';
       document.body.appendChild(toastContainer);
     }
 
     const toast = document.createElement('div');
-    toast.className = 'bg-slate-900/90 dark:bg-white/95 text-white dark:text-slate-900 px-6 py-3 rounded-2xl shadow-2xl transition-all duration-300 transform translate-y-2 opacity-0 font-bold text-xs md:text-sm flex items-center gap-1.5 border border-slate-800/10 dark:border-white/10';
+    toast.className =
+      'bg-slate-900/90 dark:bg-white/95 text-white dark:text-slate-900 px-6 py-3 rounded-2xl shadow-2xl transition-all duration-300 transform translate-y-2 opacity-0 font-bold text-xs md:text-sm flex items-center gap-1.5 border border-slate-800/10 dark:border-white/10';
     toast.innerHTML = `<svg class="w-3.5 h-3.5 text-green-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>${message}`;
     toastContainer.appendChild(toast);
 
     // 触发重绘以执行动画
-    toast.offsetHeight;
+    void toast.offsetHeight;
 
     toast.classList.remove('opacity-0', 'translate-y-2');
     toast.classList.add('opacity-100', 'translate-y-0');
@@ -175,51 +225,95 @@ const {
     }, 3000);
   }
 
-  function fallbackCopyTextToClipboard(text: string, title: string) {
-    const textArea = document.createElement("textarea");
+  function fallbackCopyTextToClipboard(text: string, title: string, isWechat = false) {
+    const textArea = document.createElement('textarea');
     textArea.value = text;
-    textArea.style.top = "0";
-    textArea.style.left = "0";
-    textArea.style.position = "fixed";
+    textArea.style.top = '0';
+    textArea.style.left = '0';
+    textArea.style.position = 'fixed';
     document.body.appendChild(textArea);
     textArea.focus();
     textArea.select();
     try {
       document.execCommand('copy');
-      showToast(`${title}链接已复制到剪贴板`);
+      if (isWechat) {
+        showToast(`微信号 ${text} 已成功复制，请打开微信搜索添加`);
+      } else {
+        showToast(`${title}链接已复制到剪贴板`);
+      }
     } catch (_err) {
       console.warn('Fallback copy failed', _err);
-      showToast('复制失败，请手动复制链接');
+      showToast('复制失败，请手动选择复制');
     }
     document.body.removeChild(textArea);
   }
 
-  function copyToClipboard(text: string, title: string) {
+  function copyToClipboard(text: string, title: string, isWechat = false) {
     if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(text).then(() => {
-        showToast(`${title}链接已复制到剪贴板`);
-      }).catch(() => {
-        fallbackCopyTextToClipboard(text, title);
-      });
+      navigator.clipboard
+        .writeText(text)
+        .then(() => {
+          if (isWechat) {
+            showToast(`微信号 ${text} 已成功复制，请打开微信搜索添加`);
+          } else {
+            showToast(`${title}链接已复制到剪贴板`);
+          }
+        })
+        .catch(() => {
+          fallbackCopyTextToClipboard(text, title, isWechat);
+        });
     } else {
-      fallbackCopyTextToClipboard(text, title);
+      fallbackCopyTextToClipboard(text, title, isWechat);
     }
   }
 
   function handleContactMethodsClick(e: MouseEvent) {
     const target = e.target as HTMLElement;
-    
+
     // 处理复制按钮点击
-    const copyBtn = target.closest('.btn-copy') as HTMLElement | null;
+    const copyBtn = target.closest('.copy-btn') as HTMLElement | null;
     if (copyBtn) {
       e.preventDefault();
-      const link = copyBtn.dataset.link || '';
+      const text = copyBtn.dataset.copy || '';
+      const type = copyBtn.dataset.type || '';
       const title = copyBtn.dataset.title || '';
-      copyToClipboard(link, title);
+      copyToClipboard(text, title, type === 'wechat');
       return;
     }
 
-    // 处理二维码点击
+    // 处理查看二维码按钮点击
+    const viewQrBtn = target.closest('.view-qr-trigger') as HTMLElement | null;
+    if (viewQrBtn) {
+      e.preventDefault();
+      const qrCode = viewQrBtn.dataset.qrCode || '';
+      const title = viewQrBtn.dataset.title || '';
+      const description = viewQrBtn.dataset.description || '';
+      const account = viewQrBtn.dataset.account || '';
+
+      if (window.showModal) {
+        window.showModal(
+          qrCode,
+          title,
+          description || (account ? `微信号：${account}（扫码或直接搜索添加）` : ''),
+          account
+            ? [
+                {
+                  text: `复制微信号 (${account})`,
+                  onClick: () => {
+                    navigator.clipboard?.writeText(account);
+                    showToast(`微信号 ${account} 已复制，请打开微信搜索添加`);
+                  },
+                  isPrimary: true,
+                  icon: 'tabler:copy',
+                },
+              ]
+            : []
+        );
+      }
+      return;
+    }
+
+    // 处理二维码区域点击
     const qrArea = target.closest('.qr-area') as HTMLElement | null;
     if (qrArea) {
       e.preventDefault();
@@ -228,18 +322,37 @@ const {
       const description = qrArea.dataset.description || '';
       const linkText = qrArea.dataset.linkText || '';
       const link = qrArea.dataset.link || '';
+      const account = qrArea.dataset.account || '';
+      const isWechat = qrArea.dataset.isWechat === 'true';
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const showModal = (window as any).showModal;
-      if (showModal) {
-        showModal(qrCode, title, description, [
-          {
-            text: linkText,
-            href: link,
-            target: '_blank',
-            icon: 'fas fa-external-link-alt',
-          },
-        ]);
+      if (window.showModal) {
+        window.showModal(
+          qrCode,
+          title,
+          description || (account ? `微信号：${account}（扫码或直接搜索添加）` : ''),
+          isWechat && account
+            ? [
+                {
+                  text: `复制微信号 (${account})`,
+                  onClick: () => {
+                    navigator.clipboard?.writeText(account);
+                    showToast(`微信号 ${account} 已复制，请打开微信搜索添加`);
+                  },
+                  isPrimary: true,
+                  icon: 'tabler:copy',
+                },
+              ]
+            : link
+              ? [
+                  {
+                    text: linkText || '访问链接',
+                    href: link,
+                    target: '_blank',
+                    icon: 'fas fa-external-link-alt',
+                  },
+                ]
+              : []
+        );
       }
     }
   }
@@ -249,7 +362,7 @@ const {
       const qrArea = (e.target as HTMLElement).closest('.qr-area') as HTMLElement | null;
       if (qrArea) {
         e.preventDefault();
-        (qrArea as any).click();
+        qrArea.click();
       }
     }
   }
@@ -257,10 +370,9 @@ const {
   function setupContactMethods() {
     document.removeEventListener('click', handleContactMethodsClick);
     document.removeEventListener('keydown', handleContactMethodsKeydown);
-    
+
     document.addEventListener('click', handleContactMethodsClick);
     document.addEventListener('keydown', handleContactMethodsKeydown);
-    console.log('Contact methods delegation setup completed');
   }
 
   setupContactMethods();
@@ -277,7 +389,6 @@ const {
   .contact-method-card:hover {
     transform: translateY(-5px);
   }
-
 
   /* 按钮悬停效果 */
   .contact-button {

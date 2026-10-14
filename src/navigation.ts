@@ -100,7 +100,7 @@ export const getFooterData = (lang: Lang = 'zh') => {
 
           <!-- 网站地图 -->
           <a
-            href="https://www.lacs.cc/sitemap-0.xml"
+            href="/sitemap-index.xml"
             target="_blank"
             rel="noopener noreferrer"
             class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-black/[0.03] dark:bg-white/[0.06] hover:bg-black/[0.06] dark:hover:bg-white/[0.1] text-slate-600 dark:text-slate-300 transition-all"

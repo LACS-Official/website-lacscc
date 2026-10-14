@@ -44,7 +44,10 @@ const prefix = isEn ? '/en' : '';
       type="button"
       role="menuitem"
     >
-      <Icon name="tabler:external-link" class="w-4 h-4 text-blue-600 dark:text-blue-400 group-hover:text-white shrink-0" />
+      <Icon
+        name="tabler:external-link"
+        class="w-4 h-4 text-blue-600 dark:text-blue-400 group-hover:text-white shrink-0"
+      />
       <span class="truncate">{t('cm.open')}</span>
     </button>
   </div>
@@ -124,7 +127,11 @@ const prefix = isEn ? '/en' : '';
         <Icon name="tabler:language" class="w-4 h-4 text-slate-500 group-hover:text-white shrink-0" />
         <span>{t('cm.lang')}</span>
       </div>
-      <span id="cm-lang-tag" class="text-[10px] opacity-80 text-blue-600 dark:text-blue-400 group-hover:text-white font-bold font-mono">{isEn ? 'English' : '中文'}</span>
+      <span
+        id="cm-lang-tag"
+        class="text-[10px] opacity-80 text-blue-600 dark:text-blue-400 group-hover:text-white font-bold font-mono"
+        >{isEn ? 'English' : '中文'}</span
+      >
     </button>
 
     <!-- 复制网址 -->
@@ -184,7 +191,7 @@ const prefix = isEn ? '/en' : '';
     toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-blue-500"></span>${message}`;
     document.body.appendChild(toast);
 
-    toast.offsetHeight;
+    void toast.offsetHeight;
     toast.classList.remove('opacity-0', 'translate-y-2');
     toast.classList.add('opacity-100', 'translate-y-0');
 
@@ -304,17 +311,21 @@ const prefix = isEn ? '/en' : '';
     if (!window.__appleContextMenuInstalled) {
       window.__appleContextMenuInstalled = true;
 
-      document.addEventListener('contextmenu', (e) => {
-        if (e.shiftKey) return; // Shift+右键保留原生调试
+      document.addEventListener(
+        'contextmenu',
+        (e) => {
+          if (e.shiftKey) return; // Shift+右键保留原生调试
 
-        e.preventDefault();
+          e.preventDefault();
 
-        const target = e.target;
-        const linkEl = target?.closest('a');
-        targetLinkUrl = linkEl?.href || '';
+          const target = e.target;
+          const linkEl = target?.closest('a');
+          targetLinkUrl = linkEl?.href || '';
 
-        showMenu(e.clientX, e.clientY);
-      }, true);
+          showMenu(e.clientX, e.clientY);
+        },
+        true
+      );
 
       document.addEventListener('click', (e) => {
         const menu = getMenu();

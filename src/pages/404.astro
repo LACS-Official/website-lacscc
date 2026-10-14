@@ -11,9 +11,7 @@ const title = isEn ? 'Error 404 - Page Not Found' : 'Error 404 - 页面未找到
 <Layout metadata={{ title }}>
   <section class="flex items-center min-h-[calc(100vh-100px)] p-6 md:p-16 relative overflow-hidden bg-page">
     <div class="container flex flex-col items-center justify-center px-4 mx-auto relative z-10">
-      <div
-        class="max-w-2xl w-full card-craft rounded-3xl p-10 md:p-16 text-center"
-      >
+      <div class="max-w-2xl w-full card-craft rounded-3xl p-10 md:p-16 text-center">
         <h2 class="mb-6 font-black text-7xl md:text-9xl tracking-tight text-slate-900 dark:text-white">
           <span class="sr-only">Error</span>
           <span>404</span>
@@ -21,17 +19,18 @@ const title = isEn ? 'Error 404 - Page Not Found' : 'Error 404 - 页面未找到
         <p class="text-xl md:text-2xl font-bold text-slate-900 dark:text-white mb-4">
           {isEn ? 'Page Not Found' : '页面似乎走丢了'}
         </p>
-        <p class="mb-10 text-sm md:text-base text-slate-500 dark:text-slate-400 font-normal leading-relaxed max-w-md mx-auto">
-          {isEn
-            ? "Sorry, the page you are looking for does not exist. The link might be broken or under maintenance."
-            : "抱歉，我们找不到您请求的页面。可能是链接已失效，或者内容正在进行维护更新。"}
+        <p
+          class="mb-10 text-sm md:text-base text-slate-500 dark:text-slate-400 font-normal leading-relaxed max-w-md mx-auto"
+        >
+          {
+            isEn
+              ? 'Sorry, the page you are looking for does not exist. The link might be broken or under maintenance.'
+              : '抱歉，我们找不到您请求的页面。可能是链接已失效，或者内容正在进行维护更新。'
+          }
         </p>
 
         <div class="flex justify-center">
-          <a
-            href={isEn ? '/en' : '/'}
-            class="btn-apple-primary px-8 py-3 text-base"
-          >
+          <a href={isEn ? '/en' : '/'} class="btn-apple-primary px-8 py-3 text-base">
             {isEn ? 'Back to Home' : '返回首页'}
           </a>
         </div>

@@ -1,34 +1,40 @@
 ---
 import type { Sites as Props } from '~/types';
-import Headline from '~/components/ui/Headline.astro';
 import WidgetWrapper from '~/components/ui/WidgetWrapper.astro';
 import { Icon } from 'astro-icon/components';
+
 const {
   title = await Astro.slots.render('title'),
-  subtitle = await Astro.slots.render('subtitle'),
-  tagline,
   sites = [],
   id,
   isDark = false,
   classes = {},
   bg = await Astro.slots.render('bg'),
 } = Astro.props;
-
-const getBgColorClass = (bgColor: string) => {
-  const colorMap: Record<string, string> = {
-    primary: 'before:from-primary before:to-primary-600',
-    secondary: 'before:from-secondary before:to-secondary-600',
-    accent: 'before:from-accent before:to-yellow-500',
-    dark: 'before:from-gray-800 before:to-gray-900',
-  };
-  return colorMap[bgColor] || 'before:from-primary before:to-primary-600';
-};
 ---
 
-<WidgetWrapper id={id} isDark={isDark} containerClass={`max-w-7xl mx-auto ${classes?.container ?? ''}`} bg={bg}>
-  <Headline title={title} subtitle={subtitle} tagline={tagline} />
+<WidgetWrapper
+  id={id}
+  isDark={isDark}
+  containerClass={`max-w-7xl mx-auto relative ${classes?.container ?? ''}`}
+  bg={bg}
+>
+  <!-- 紧凑头部 -->
+  <div class="flex items-center justify-between mb-6 md:mb-8">
+    <div class="flex items-center gap-3">
+      <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-slate-900 dark:text-white">
+        {title || '我们的分站平台'}
+      </h2>
+      <span
+        class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 font-mono"
+      >
+        {sites.length}
+      </span>
+    </div>
+  </div>
 
-  <div class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-8">
+  <!-- 高集成紧凑网格 -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 md:gap-5">
     {
       sites.length > 0 ? (
         sites.map((site) => (
@@ -36,57 +42,48 @@ const getBgColorClass = (bgColor: string) => {
             href={site.link}
             target="_blank"
             rel="noopener noreferrer"
-            class="card-craft group flex flex-col w-full h-full p-5 md:p-6 overflow-hidden rounded-3xl no-underline"
+            class="card-craft group flex flex-col w-full p-4 sm:p-5 overflow-hidden rounded-2xl no-underline transition-all duration-200 hover:-translate-y-1"
           >
-            <div class="flex items-center justify-between mb-5 relative z-10">
-              <div
-                class="flex items-center justify-center w-10 h-10 md:w-12 md:h-12 rounded-2xl bg-blue-500/10 dark:bg-blue-400/15 text-blue-600 dark:text-blue-400 group-hover:scale-105 transition-all duration-300 shrink-0"
-              >
-                <div class="p-1 md:p-1.5 w-full h-full flex items-center justify-center">
-                  {site.logo ? (
-                    <img
-                      src={site.logo}
-                      alt={site.name}
-                      width="48"
-                      height="48"
-                      class="w-full h-full rounded-md object-contain"
-                    />
-                  ) : site.iconContent && site.iconContent.length === 1 ? (
-                    <div class="flex items-center justify-center w-full h-full text-base md:text-lg font-bold uppercase select-none">
-                      {site.iconContent}
-                    </div>
-                  ) : (
-                    <Icon
-                      name={
-                        site.iconContent && /^[a-zA-Z0-9-]+$/.test(site.iconContent.replace('fa-', ''))
-                          ? `tabler:${site.iconContent.replace('fa-', '')}`
-                          : 'tabler:world'
-                      }
-                      class="w-5 h-5 md:w-6 md:h-6 text-blue-600 dark:text-blue-400"
-                    />
-                  )}
-                </div>
+            <div class="flex items-center justify-between mb-3.5 relative z-10">
+              <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-blue-500/10 dark:bg-blue-400/15 text-blue-600 dark:text-blue-400 p-1 flex items-center justify-center shrink-0 border border-black/[0.04] dark:border-white/[0.06] overflow-hidden">
+                {site.logo ? (
+                  <img
+                    src={site.logo}
+                    alt={site.name}
+                    width="44"
+                    height="44"
+                    class="w-full h-full rounded-xl object-contain group-hover:scale-105 transition-transform duration-300"
+                    loading="lazy"
+                  />
+                ) : site.iconContent && site.iconContent.length === 1 ? (
+                  <span class="text-base font-bold uppercase select-none">{site.iconContent}</span>
+                ) : (
+                  <Icon
+                    name={
+                      site.iconContent && /^[a-zA-Z0-9-]+$/.test(site.iconContent.replace('fa-', ''))
+                        ? `tabler:${site.iconContent.replace('fa-', '')}`
+                        : 'tabler:world'
+                    }
+                    class="w-5 h-5 text-blue-600 dark:text-blue-400"
+                  />
+                )}
               </div>
-              <div class="text-slate-400 dark:text-slate-500 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-all duration-300 transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+              <span class="w-7 h-7 rounded-full bg-black/5 dark:bg-white/10 text-slate-400 dark:text-slate-500 group-hover:bg-[#0071e3] group-hover:text-white flex items-center justify-center transition-all duration-200 shrink-0 shadow-sm">
                 <Icon
                   name="tabler:arrow-up-right"
-                  class="w-5 h-5 md:w-6 md:h-6 transition-transform duration-300 group-hover:rotate-0"
+                  class="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
                 />
-              </div>
+              </span>
             </div>
 
-            <div class="relative z-10 flex-grow flex flex-col mt-2">
-              <div class="overflow-x-auto no-scrollbar whitespace-nowrap md:whitespace-normal mask-fade-right">
-                <h3 class="text-base md:text-lg font-bold text-slate-900 dark:text-white mb-1 tracking-tight">
-                  {site.name}
-                </h3>
-              </div>
+            <div class="relative z-10 flex-grow flex flex-col">
+              <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white mb-1 tracking-tight truncate group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                {site.name}
+              </h3>
 
-              <div class="h-12 md:h-16 overflow-y-auto no-scrollbar w-full mt-1 border-t border-slate-200/40 dark:border-slate-700/40 pt-3">
-                <p class="text-slate-500 dark:text-slate-400 text-xs md:text-sm leading-relaxed font-normal">
-                  {site.description}
-                </p>
-              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-2 mt-1">
+                {site.description}
+              </p>
             </div>
           </a>
         ))
@@ -102,18 +99,3 @@ const getBgColorClass = (bgColor: string) => {
     }
   </div>
 </WidgetWrapper>
-
-<style>
-  .no-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
-  .no-scrollbar {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
-
-  .mask-fade-right {
-    -webkit-mask-image: linear-gradient(to right, black calc(100% - 20px), transparent 100%);
-    mask-image: linear-gradient(to right, black calc(100% - 20px), transparent 100%);
-  }
-</style>

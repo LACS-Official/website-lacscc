@@ -1,4 +1,6 @@
 ---
+export const prerender = true;
+
 import Layout from '~/layouts/PageLayout.astro';
 import Content from '~/components/widgets/Content.astro';
 import Features from '~/components/widgets/Features.astro';
@@ -53,32 +55,44 @@ const serviceFeatures = [
 const flashingSteps = [
   {
     title: isEn ? '1. Inquiry & Assessment' : '咨询预约',
-    description: isEn ? 'Contact customer service with your model and goals for instant quote.' : '联系我们的客服，说明您的设备型号和刷机需求，我们会为您评估可行性和报价。',
+    description: isEn
+      ? 'Contact customer service with your model and goals for instant quote.'
+      : '联系我们的客服，说明您的设备型号和刷机需求，我们会为您评估可行性和报价。',
     icon: 'tabler:message-circle',
   },
   {
     title: isEn ? '2. Remote Diagnosis' : '设备检测',
-    description: isEn ? 'Verify device bootloader status, drivers, and ROM versions via remote assist.' : '通过远程工具检测您的设备状态，确认设备信息和当前系统版本。',
+    description: isEn
+      ? 'Verify device bootloader status, drivers, and ROM versions via remote assist.'
+      : '通过远程工具检测您的设备状态，确认设备信息和当前系统版本。',
     icon: 'tabler:search',
   },
   {
     title: isEn ? '3. Data Backup' : '备份数据',
-    description: isEn ? 'Assist in safely backing up contacts, photos, and crucial application data.' : '协助您备份重要数据，包括联系人、照片、应用等，确保数据安全。',
+    description: isEn
+      ? 'Assist in safely backing up contacts, photos, and crucial application data.'
+      : '协助您备份重要数据，包括联系人、照片、应用等，确保数据安全。',
     icon: 'tabler:database',
   },
   {
     title: isEn ? '4. Execution & Flashing' : '执行刷机',
-    description: isEn ? 'Professional one-click remote flashing with full pipeline monitoring.' : '使用专业工具远程执行刷机操作，全程监控刷机进度，确保成功完成。',
+    description: isEn
+      ? 'Professional one-click remote flashing with full pipeline monitoring.'
+      : '使用专业工具远程执行刷机操作，全程监控刷机进度，确保成功完成。',
     icon: 'tabler:cpu',
   },
   {
     title: isEn ? '5. Optimization' : '系统配置',
-    description: isEn ? 'Initialize root permissions, Magisk modules, and customized preferences.' : '刷机完成后，协助您进行系统初始化配置，恢复必要的应用和数据。',
+    description: isEn
+      ? 'Initialize root permissions, Magisk modules, and customized preferences.'
+      : '刷机完成后，协助您进行系统初始化配置，恢复必要的应用和数据。',
     icon: 'tabler:settings',
   },
   {
     title: isEn ? '6. Verification' : '测试验收',
-    description: isEn ? 'Comprehensive hardware validation and handover.' : '全面测试设备功能，确保系统稳定运行，交付给您使用。',
+    description: isEn
+      ? 'Comprehensive hardware validation and handover.'
+      : '全面测试设备功能，确保系统稳定运行，交付给您使用。',
     icon: 'tabler:check',
   },
 ];
@@ -86,32 +100,42 @@ const flashingSteps = [
 // 联系方式数据
 const contactMethods = [
   {
-    title: '微信咨询',
-    description: '扫码添加微信，获取一对一专业咨询服务，支持语音通话',
+    title: isEn ? 'WeChat Support' : '微信咨询',
+    description: isEn
+      ? 'Add WeChat (lacs177) or scan QR code for 1-on-1 expert consulting.'
+      : '添加微信号 lacs177 或扫描二维码，获取一对一专业技术咨询',
     icon: 'tabler:brand-wechat',
-    qrCode: '/images/qrcodes/qr-wechat.webp', // 需要添加微信二维码图片
-    link: 'https://lacs.cc/wechat', // 微信联系页面
-    linkText: '添加微信',
+    qrCode: '/images/qrcodes/qr-wechat.webp',
+    account: 'lacs177',
+    accountLabel: isEn ? 'WeChat ID: lacs177' : '微信号：lacs177',
+    link: '/images/qrcodes/qr-wechat.webp',
+    linkText: isEn ? 'View QR Code' : '查看/放大二维码',
     color: 'text-green-600',
     bgColor: 'bg-green-50',
+    isWechat: true,
   },
   {
-    title: 'QQ咨询',
-    description: '点击直接跳转QQ聊天，快速获得技术支持和在线答疑',
+    title: isEn ? 'QQ Support' : 'QQ咨询',
+    description: isEn
+      ? 'Direct QQ instant chat for quick answers and guidance.'
+      : '点击直接跳转QQ聊天，快速获得技术支持和在线答疑',
     icon: 'tabler:brand-qq',
-    qrCode: '/images/qrcodes/qq-qr.webp', // 需要添加QQ二维码图片
-    link: 'https://qm.qq.com/q/9myAkzwVY4', // QQ联系页面
-    linkText: '联系QQ',
+    qrCode: '/images/qrcodes/qq-qr.webp',
+    account: '9myAkzwVY4',
+    link: 'https://qm.qq.com/q/9myAkzwVY4',
+    linkText: isEn ? 'Chat on QQ' : '联系QQ',
     color: 'text-blue-600',
     bgColor: 'bg-blue-50',
   },
   {
-    title: '闲鱼店铺',
-    description: '访问我们的闲鱼店铺，查看真实用户评价和服务案例',
+    title: isEn ? 'Xianyu Store' : '闲鱼店铺',
+    description: isEn
+      ? 'Visit our verified Xianyu store for verified reviews and orders.'
+      : '访问我们的闲鱼店铺，查看真实用户评价和服务案例',
     icon: 'tabler:shopping-cart',
-    qrCode: '/images/qrcodes/xianyu.png', // 需要添加闲鱼二维码图片
-    link: 'https://m.tb.cn/h.hoyOrYl?tk=1mnp4TPgpjd', // 闲鱼店铺页面
-    linkText: '访问店铺',
+    qrCode: '/images/qrcodes/xianyu.png',
+    link: 'https://m.tb.cn/h.hoyOrYl?tk=1mnp4TPgpjd',
+    linkText: isEn ? 'Visit Store' : '访问店铺',
     color: 'text-blue-600',
     bgColor: 'bg-blue-50',
   },
@@ -140,53 +164,24 @@ const contactMethods = [
   </script>
   <CustomStyles />
 
+  <ContactMethods id="contact" title="联系我们" contactMethods={contactMethods}>
+    <Fragment slot="bg">
+      <div class="absolute inset-0 bg-slate-50 dark:bg-[#0a0a0a]"></div>
+    </Fragment>
+  </ContactMethods>
 
-
-    <ContactMethods
-      id="contact"
-      title="联系我们"
-      subtitle="多种联系方式，选择最适合您的沟通方式，我们的团队将尽快与您联系。"
-      tagline="联系方式"
-      contactMethods={contactMethods}
-    >
-      <Fragment slot="tagline">
-        <span class="text-blue-500 font-bold tracking-widest uppercase">联系方式</span>
-      </Fragment>
-      <Fragment slot="bg">
-        <div class="absolute inset-0 bg-slate-50 dark:bg-[#0a0a0a]"></div>
-      </Fragment>
-    </ContactMethods>
-
-
-
-    <Features
-      title={t('ycsj.features.title')}
-      subtitle={t('ycsj.features.subtitle')}
-      tagline={t('ycsj.features.tag')}
-      items={serviceFeatures}
-      columns={4}
-    >
-      <Fragment slot="tagline">
-        <span class="badge-apple">{t('ycsj.features.tag')}</span>
-      </Fragment>
-      <Fragment slot="bg">
-        <div class="absolute inset-0 bg-white dark:bg-transparent"></div>
-      </Fragment>
-    </Features>
+  <Features title={t('ycsj.features.title')} items={serviceFeatures} columns={4}>
+    <Fragment slot="bg">
+      <div class="absolute inset-0 bg-white dark:bg-transparent"></div>
+    </Fragment>
+  </Features>
 
   <!-- 刷机流程 -->
-  <Steps
-    id="process"
-    title={t('ycsj.steps.title')}
-    subtitle={t('ycsj.steps.subtitle')}
-    tagline={t('ycsj.steps.tag')}
-    items={flashingSteps}
-  />
+  <Steps id="process" title={t('ycsj.steps.title')} items={flashingSteps} />
 
   <!-- 注意事项 -->
   <Content
     title="刷机前的重要提醒"
-    subtitle="请仔细阅读以下注意事项，确保刷机过程顺利进行"
     items={[
       {
         title: '数据备份',
@@ -210,10 +205,7 @@ const contactMethods = [
       },
     ]}
   >
-    <Fragment slot="content">
-      <h3 class="text-2xl font-bold tracking-tight dark:text-white sm:text-3xl mb-2">刷机须知</h3>
-      刷机是一项技术性操作，虽然我们拥有丰富的经验，但仍需要您的配合和理解。
-    </Fragment>
+    <Fragment slot="content"> 刷机是一项技术性操作，虽然我们拥有丰富的经验，但仍需要您的配合和理解。 </Fragment>
 
     <Fragment slot="bg">
       <div class="absolute inset-0 bg-blue-50 dark:bg-slate-800"></div>

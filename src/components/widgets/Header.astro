@@ -42,7 +42,6 @@ const {
   isDark = false,
   isFullWidth = false,
   showToggleTheme = true,
-  position = 'center',
 } = Astro.props;
 
 // 根据当前页面路径自动判断语言与导航项
@@ -85,7 +84,8 @@ const currentPath = `/${trimSlash(new URL(Astro.url).pathname)}`;
       >
         {
           navLinks.map(({ text, href, links, icon }) => {
-            const isActive = href === currentPath || (href !== '/' && href !== '/en' && currentPath.startsWith(href || ''));
+            const isActive =
+              href === currentPath || (href !== '/' && href !== '/en' && currentPath.startsWith(href || ''));
             return (
               <li class={links?.length ? 'dropdown group/nav relative' : ''}>
                 {links?.length ? (
@@ -189,10 +189,7 @@ const currentPath = `/${trimSlash(new URL(Astro.url).pathname)}`;
         actions?.length ? (
           <span class="ml-1 hidden lg:inline-flex">
             {actions.map((btnProps) => (
-              <Button
-                {...btnProps}
-                class="btn-apple-primary py-1.5 px-4 text-xs font-medium"
-              />
+              <Button {...btnProps} class="btn-apple-primary py-1.5 px-4 text-xs font-medium" />
             ))}
           </span>
         ) : null

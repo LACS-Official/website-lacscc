@@ -192,9 +192,11 @@ const quickLinks = [
         <h1
           class="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-[1.12] tracking-tight mb-4 text-slate-900 dark:text-white lg:text-white"
         >
-          {t('hero.title.pre')}<span class="text-blue-600 dark:text-blue-400 lg:text-blue-300 font-extrabold">{t('hero.title.highlight1')}</span><br
-            class="hidden sm:block lg:hidden"
-          />{t('hero.title.and')}<span class="text-blue-600 dark:text-blue-400 lg:text-blue-300 font-extrabold">{t('hero.title.highlight2')}</span>
+          {t('hero.title.pre')}<span class="text-blue-600 dark:text-blue-400 lg:text-blue-300 font-extrabold"
+            >{t('hero.title.highlight1')}</span
+          ><br class="hidden sm:block lg:hidden" />{t('hero.title.and')}<span
+            class="text-blue-600 dark:text-blue-400 lg:text-blue-300 font-extrabold">{t('hero.title.highlight2')}</span
+          >
         </h1>
 
         <!-- 副标题 - 舒适行距与克制透明度 -->
@@ -206,10 +208,7 @@ const quickLinks = [
 
         <!-- 行动召唤按钮 - 人文平滑大药丸按钮 -->
         <div class="flex flex-col sm:flex-row gap-3.5 justify-center w-full sm:w-auto">
-          <a
-            href={isEn ? '/en#projects' : '#projects'}
-            class="btn-apple-primary text-sm sm:text-base"
-          >
+          <a href={isEn ? '/en#projects' : '#projects'} class="btn-apple-primary text-sm sm:text-base">
             {t('hero.btn.projects')}
           </a>
           <a
@@ -231,23 +230,15 @@ const quickLinks = [
       >
         <div class="w-1 h-1.5 bg-blue-500 rounded-full animate-wheel"></div>
       </div>
-      <span class="text-[10px] tracking-[0.25em] uppercase text-white/70 dark:text-slate-400/70 font-medium">scroll</span
+      <span class="text-[10px] tracking-[0.25em] uppercase text-white/70 dark:text-slate-400/70 font-medium"
+        >scroll</span
       >
     </div>
   </section>
 
   <!-- Projects Widget ****************** -->
 
-  <Projects
-    id="projects"
-    title={t('section.projects.title')}
-    subtitle={t('section.projects.subtitle')}
-    tagline={t('section.projects.tag')}
-    projects={projectsData}
-  >
-    <Fragment slot="tagline">
-      <span class="badge-apple">{t('section.projects.tag')}</span>
-    </Fragment>
+  <Projects id="projects" title={t('section.projects.title')} projects={projectsData}>
     <Fragment slot="bg">
       <div class="absolute inset-0 bg-[#f5f5f7] dark:bg-[#111112]"></div>
     </Fragment>
@@ -255,24 +246,11 @@ const quickLinks = [
 
   <!-- Sites Widget ****************** -->
 
-  <Sites
-    id="sites"
-    title={t('section.sites.title')}
-    subtitle={t('section.sites.subtitle')}
-    tagline={t('section.sites.tag')}
-    sites={sitesData}
-  >
-    <Fragment slot="tagline">
-      <span class="badge-apple">{t('section.sites.tag')}</span>
-    </Fragment>
-  </Sites>
+  <Sites id="sites" title={t('section.sites.title')} sites={sitesData} />
 
   <!-- About Widget ******************* -->
 
-  <Content id="about" title={t('section.about.title')} subtitle={t('section.about.subtitle')} tagline={t('section.about.tag')}>
-    <Fragment slot="tagline">
-      <span class="badge-apple">{t('section.about.tag')}</span>
-    </Fragment>
+  <Content id="about" title={t('section.about.title')}>
     <Fragment slot="content">
       <div class="mb-6 md:mb-12">
         <p class="text-base md:text-lg text-slate-600 dark:text-slate-400 mb-6 md:mb-8 leading-relaxed">
@@ -281,14 +259,9 @@ const quickLinks = [
 
         <!-- Bento 历程展示 (Apple 连续大圆角卡片) -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 relative z-10">
-
           <!-- 2020-2021 -->
           <div class="card-craft p-6 relative overflow-hidden">
-            <div
-              class="text-3xl md:text-4xl font-black watermark-number absolute top-4 right-4"
-            >
-              2020/21
-            </div>
+            <div class="text-3xl md:text-4xl font-black watermark-number absolute top-4 right-4">2020/21</div>
             <h4 class="font-bold text-lg text-blue-600 dark:text-blue-400 mb-2 flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-400"></span> 起步与探索
             </h4>
@@ -299,11 +272,7 @@ const quickLinks = [
 
           <!-- 2022-2023 -->
           <div class="card-craft p-6 relative overflow-hidden">
-            <div
-              class="text-3xl md:text-4xl font-black watermark-number absolute top-4 right-4"
-            >
-              2022/23
-            </div>
+            <div class="text-3xl md:text-4xl font-black watermark-number absolute top-4 right-4">2022/23</div>
             <h4 class="font-bold text-lg text-blue-600 dark:text-blue-400 mb-2 flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-400"></span> 锋芒毕露
             </h4>
@@ -314,11 +283,7 @@ const quickLinks = [
 
           <!-- 2024-2025 -->
           <div class="card-craft p-6 relative overflow-hidden">
-            <div
-              class="text-3xl md:text-4xl font-black watermark-number absolute top-4 right-4"
-            >
-              2024/25
-            </div>
+            <div class="text-3xl md:text-4xl font-black watermark-number absolute top-4 right-4">2024/25</div>
             <h4 class="font-bold text-lg text-blue-600 dark:text-blue-400 mb-2 flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-400"></span> 跨越式发展
             </h4>
@@ -330,11 +295,7 @@ const quickLinks = [
 
           <!-- 未来展望 -->
           <div class="card-craft p-6 relative overflow-hidden">
-            <div
-              class="text-3xl md:text-4xl font-black watermark-number absolute top-4 right-4"
-            >
-              2026+
-            </div>
+            <div class="text-3xl md:text-4xl font-black watermark-number absolute top-4 right-4">2026+</div>
             <h4 class="font-bold text-lg text-blue-600 dark:text-blue-400 mb-2 flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-400"></span> 持续进化
             </h4>

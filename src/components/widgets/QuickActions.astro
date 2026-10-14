@@ -25,27 +25,32 @@ const actions = [
     icon: 'tabler:device-mobile',
     href: `${prefix}/ycsj`,
     iconClass: 'bg-sky-500/10 text-sky-600 dark:bg-sky-400/15 dark:text-sky-400',
-  }
+  },
 ];
 ---
 
-<div class="fixed bottom-6 right-6 z-[99] flex flex-col gap-2.5 items-end pointer-events-none" id="quick-actions-container">
+<div
+  class="fixed bottom-6 right-6 z-[99] flex flex-col gap-2.5 items-end pointer-events-none"
+  id="quick-actions-container"
+>
   <!-- 功能按钮组 (Apple 胶囊岛) -->
   <div id="quick-actions-list" class="flex flex-col gap-2 origin-bottom">
-    {actions.map((action) => (
-      <a
-        href={action.href}
-        class="quick-action-btn group pointer-events-auto flex items-center gap-3 bg-white/90 dark:bg-[#161617]/90 backdrop-blur-2xl border border-black/[0.04] dark:border-white/[0.08] pl-4 pr-2 py-1.5 rounded-full shadow-[0_4px_20px_-2px_rgba(0,0,0,0.06)] hover:shadow-[0_12px_32px_rgba(0,0,0,0.12)] transition-all duration-200 hover:scale-[1.03] active:scale-[0.98]"
-        aria-label={action.label}
-      >
-        <span class="text-xs font-medium text-slate-900 dark:text-slate-100 whitespace-nowrap">
-          {action.label}
-        </span>
-        <div class={`w-8 h-8 rounded-full flex items-center justify-center transition-transform duration-200 group-hover:scale-105 ${action.iconClass}`}>
-          <Icon name={action.icon} class="w-4 h-4" />
-        </div>
-      </a>
-    ))}
+    {
+      actions.map((action) => (
+        <a
+          href={action.href}
+          class="quick-action-btn group pointer-events-auto flex items-center gap-3 bg-white/90 dark:bg-[#161617]/90 backdrop-blur-2xl border border-black/[0.04] dark:border-white/[0.08] pl-4 pr-2 py-1.5 rounded-full shadow-[0_4px_20px_-2px_rgba(0,0,0,0.06)] hover:shadow-[0_12px_32px_rgba(0,0,0,0.12)] transition-all duration-200 hover:scale-[1.03] active:scale-[0.98]"
+          aria-label={action.label}
+        >
+          <span class="text-xs font-medium text-slate-900 dark:text-slate-100 whitespace-nowrap">{action.label}</span>
+          <div
+            class={`w-8 h-8 rounded-full flex items-center justify-center transition-transform duration-200 group-hover:scale-105 ${action.iconClass}`}
+          >
+            <Icon name={action.icon} class="w-4 h-4" />
+          </div>
+        </a>
+      ))
+    }
   </div>
 
   <!-- 控制按钮 (Apple 圆形开关) -->
@@ -68,7 +73,9 @@ const actions = [
 <style>
   /* 列表动画 */
   #quick-actions-list {
-    transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    transition:
+      opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   /* 隐藏状态 */
@@ -83,12 +90,16 @@ const actions = [
 
   /* 图标声明式旋转与显隐平滑过渡 */
   #toggle-icon-close {
-    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+    transition:
+      transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 0.2s ease;
     opacity: 1;
     transform: rotate(0deg) scale(1);
   }
   #toggle-icon-open {
-    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+    transition:
+      transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 0.2s ease;
     opacity: 0;
     transform: rotate(-90deg) scale(0.6);
   }

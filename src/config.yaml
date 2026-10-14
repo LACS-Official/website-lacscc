@@ -11,7 +11,7 @@ metadata:
   title:
     default: 领创工作室 - Lead And Create Studio
     template: '%s — 领创工作室'
-  description: "领创工作室专注于数码科技领域，提供原创软件工具、技术教程和创意内容，涵盖编程、设计、摄影、音乐等多个方面。"
+  description: '领创工作室专注于数码科技领域，提供原创软件工具、技术教程和创意内容，涵盖编程、设计、摄影、音乐等多个方面。'
   robots:
     index: true
     follow: true
@@ -69,7 +69,7 @@ analytics:
       id: null # or "G-XXXXXXXXXX"
     umami:
       websiteId: null # Will be set via UMAMI_WEBSITE_ID environment variable
-      src: "https://umami.lacs.cc/script.js"
+      src: 'https://umami.lacs.cc/script.js'
 
 ui:
   theme: 'system' # Values: "system" | "light" | "dark" | "light:only" | "dark:only"
