@@ -101,3 +101,13 @@ img {
   max-width: 100%;
   height: auto;
 }
+
+/* 隐藏移动端横向滑动条并保障原生顺滑手感 */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}

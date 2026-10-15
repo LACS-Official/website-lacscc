@@ -174,23 +174,23 @@ const quickLinks = [
     </div>
 
     <!-- 主要内容 -->
-    <div class="relative w-full px-6 sm:px-8 lg:px-12 z-20 py-10 md:py-16 lg:py-0 mt-4 md:mt-8 lg:mt-0">
+    <div class="relative w-full px-4 sm:px-8 lg:px-12 z-20 py-8 md:py-16 lg:py-0 mt-2 md:mt-8 lg:mt-0">
       <div class="text-center max-w-3xl mx-auto flex flex-col items-center justify-center">
         <!-- 标语图片 -->
-        <div class="mb-6 lg:mb-8">
+        <div class="mb-5 sm:mb-6 lg:mb-8">
           <img
             src="https://img-g.lacs.cc/file/lacswebsite/1770644464021_工作室背景_baizi.webp"
             alt="领创工作室"
             width="500"
             height="176"
-            class="h-14 sm:h-18 md:h-24 lg:h-32 w-auto mx-auto object-contain drop-shadow-md lg:drop-shadow-xl"
+            class="h-12 sm:h-18 md:h-24 lg:h-32 w-auto mx-auto object-contain drop-shadow-md lg:drop-shadow-xl"
             loading="eager"
           />
         </div>
 
         <!-- 主标题 - Apple 极简纯净大字重 -->
         <h1
-          class="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-[1.12] tracking-tight mb-4 text-slate-900 dark:text-white lg:text-white"
+          class="text-[26px] sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-[1.18] sm:leading-[1.12] tracking-tight mb-3 sm:mb-4 text-slate-900 dark:text-white lg:text-white"
         >
           {t('hero.title.pre')}<span class="text-blue-600 dark:text-blue-400 lg:text-blue-300 font-extrabold"
             >{t('hero.title.highlight1')}</span
@@ -201,19 +201,19 @@ const quickLinks = [
 
         <!-- 副标题 - 舒适行距与克制透明度 -->
         <p
-          class="text-sm sm:text-base lg:text-lg text-slate-600 dark:text-slate-300 lg:text-slate-200 mb-8 max-w-xl mx-auto font-normal leading-relaxed tracking-normal"
+          class="text-xs sm:text-base lg:text-lg text-slate-600 dark:text-slate-300 lg:text-slate-200 mb-6 sm:mb-8 max-w-xl mx-auto font-normal leading-relaxed tracking-normal"
         >
           {t('hero.subtitle')}
         </p>
 
         <!-- 行动召唤按钮 - 人文平滑大药丸按钮 -->
-        <div class="flex flex-col sm:flex-row gap-3.5 justify-center w-full sm:w-auto">
-          <a href={isEn ? '/en#projects' : '#projects'} class="btn-apple-primary text-sm sm:text-base">
+        <div class="flex flex-col sm:flex-row gap-3 sm:gap-3.5 justify-center w-full sm:w-auto">
+          <a href={isEn ? '/en#projects' : '#projects'} class="btn-apple-primary text-xs sm:text-base py-3 sm:py-3.5">
             {t('hero.btn.projects')}
           </a>
           <a
             href={isEn ? '/en#sites' : '#sites'}
-            class="btn-apple-secondary text-sm sm:text-base lg:bg-white/15 lg:text-white lg:hover:bg-white/25"
+            class="btn-apple-secondary text-xs sm:text-base py-3 sm:py-3.5 lg:bg-white/15 lg:text-white lg:hover:bg-white/25"
           >
             {t('hero.btn.sites')}
           </a>
@@ -253,53 +253,77 @@ const quickLinks = [
   <Content id="about" title={t('section.about.title')}>
     <Fragment slot="content">
       <div class="mb-6 md:mb-12">
-        <p class="text-base md:text-lg text-slate-600 dark:text-slate-400 mb-6 md:mb-8 leading-relaxed">
+        <p class="text-sm sm:text-base md:text-lg text-slate-600 dark:text-slate-400 mb-6 md:mb-8 leading-relaxed">
           {t('section.about.desc')}
         </p>
 
         <!-- Bento 历程展示 (Apple 连续大圆角卡片) -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 relative z-10">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 md:gap-6 relative z-10">
           <!-- 2020-2021 -->
-          <div class="card-craft p-6 relative overflow-hidden">
-            <div class="text-3xl md:text-4xl font-black watermark-number absolute top-4 right-4">2020/21</div>
-            <h4 class="font-bold text-lg text-blue-600 dark:text-blue-400 mb-2 flex items-center gap-2">
+          <div class="card-craft p-4 sm:p-6 relative overflow-hidden">
+            <div
+              class="text-2xl sm:text-4xl font-black watermark-number absolute top-3.5 right-3.5 sm:top-4 sm:right-4"
+            >
+              2020/21
+            </div>
+            <h4
+              class="font-bold text-base sm:text-lg text-blue-600 dark:text-blue-400 mb-1.5 sm:mb-2 flex items-center gap-2"
+            >
               <span class="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-400"></span> 起步与探索
             </h4>
-            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
               工作室正式成立。在这两年间，我们从安卓开发起步，并为仙龙阁、智简云等多个品牌提供专业的 Logo 与视觉设计。
             </p>
           </div>
 
           <!-- 2022-2023 -->
-          <div class="card-craft p-6 relative overflow-hidden">
-            <div class="text-3xl md:text-4xl font-black watermark-number absolute top-4 right-4">2022/23</div>
-            <h4 class="font-bold text-lg text-blue-600 dark:text-blue-400 mb-2 flex items-center gap-2">
+          <div class="card-craft p-4 sm:p-6 relative overflow-hidden">
+            <div
+              class="text-2xl sm:text-4xl font-black watermark-number absolute top-3.5 right-3.5 sm:top-4 sm:right-4"
+            >
+              2022/23
+            </div>
+            <h4
+              class="font-bold text-base sm:text-lg text-blue-600 dark:text-blue-400 mb-1.5 sm:mb-2 flex items-center gap-2"
+            >
               <span class="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-400"></span> 锋芒毕露
             </h4>
-            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
               深耕安卓玩机领域，发布多款面具模块与一键 Root 工具箱（用户破千），开启远程刷机服务，服务客户上百位。
             </p>
           </div>
 
           <!-- 2024-2025 -->
-          <div class="card-craft p-6 relative overflow-hidden">
-            <div class="text-3xl md:text-4xl font-black watermark-number absolute top-4 right-4">2024/25</div>
-            <h4 class="font-bold text-lg text-blue-600 dark:text-blue-400 mb-2 flex items-center gap-2">
+          <div class="card-craft p-4 sm:p-6 relative overflow-hidden">
+            <div
+              class="text-2xl sm:text-4xl font-black watermark-number absolute top-3.5 right-3.5 sm:top-4 sm:right-4"
+            >
+              2024/25
+            </div>
+            <h4
+              class="font-bold text-base sm:text-lg text-blue-600 dark:text-blue-400 mb-1.5 sm:mb-2 flex items-center gap-2"
+            >
               <span class="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-400"></span> 跨越式发展
             </h4>
-            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
               **关键年**。澎湃解锁工具箱用户破万，玩机管家发布（22000+设备管理）。B站粉丝突破 1.5W，Csdn
               粉丝破千，哈基创小程序用户突破 2000。
             </p>
           </div>
 
           <!-- 未来展望 -->
-          <div class="card-craft p-6 relative overflow-hidden">
-            <div class="text-3xl md:text-4xl font-black watermark-number absolute top-4 right-4">2026+</div>
-            <h4 class="font-bold text-lg text-blue-600 dark:text-blue-400 mb-2 flex items-center gap-2">
+          <div class="card-craft p-4 sm:p-6 relative overflow-hidden">
+            <div
+              class="text-2xl sm:text-4xl font-black watermark-number absolute top-3.5 right-3.5 sm:top-4 sm:right-4"
+            >
+              2026+
+            </div>
+            <h4
+              class="font-bold text-base sm:text-lg text-blue-600 dark:text-blue-400 mb-1.5 sm:mb-2 flex items-center gap-2"
+            >
               <span class="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-400"></span> 持续进化
             </h4>
-            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed italic">
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed italic">
               持续创新，探索更多可能性。我们将继续深耕玩机领域与内容创作，为用户带来更多极致的工具与体验。
             </p>
           </div>
@@ -310,21 +334,21 @@ const quickLinks = [
       <a href="/contact" class="btn-primary">联系我们</a>
     </Fragment>
     <Fragment slot="image">
-      <div class="space-y-6 p-6">
-        <h3 class="text-xl md:text-2xl font-bold text-slate-800 dark:text-white text-center">功能跳转</h3>
+      <div class="space-y-4 sm:space-y-6 p-2 sm:p-6">
+        <h3 class="text-lg sm:text-xl md:text-2xl font-bold text-slate-800 dark:text-white text-center">功能跳转</h3>
 
-        <div class="grid grid-cols-2 lg:grid-cols-1 gap-2.5 md:gap-4">
+        <div class="grid grid-cols-2 lg:grid-cols-1 gap-2 sm:gap-3 md:gap-4">
           {
             quickLinks.map((link) => (
               <a
                 href={link.href}
-                class="card-craft flex items-center gap-3.5 p-3 md:p-4 rounded-2xl group transition-all"
+                class="card-craft flex items-center gap-2.5 sm:gap-3.5 p-2.5 sm:p-3.5 md:p-4 rounded-2xl group transition-all"
               >
                 <div
-                  class={`w-10 h-10 md:w-12 md:h-12 ${link.iconBgClass} rounded-xl flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105`}
+                  class={`w-9 h-9 sm:w-10 sm:h-10 md:w-12 md:h-12 ${link.iconBgClass} rounded-xl flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105`}
                 >
                   <svg
-                    class={`w-5 h-5 md:w-6 md:h-6 ${link.iconTextClass}`}
+                    class={`w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 ${link.iconTextClass}`}
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -333,11 +357,11 @@ const quickLinks = [
                   </svg>
                 </div>
                 <div class="flex-1 min-w-0">
-                  <h4 class="font-bold text-slate-800 dark:text-slate-100 text-xs md:text-sm truncate">{link.title}</h4>
+                  <h4 class="font-bold text-slate-800 dark:text-slate-100 text-xs sm:text-sm truncate">{link.title}</h4>
                   <p class="hidden md:block text-xs text-slate-500 dark:text-slate-400 truncate">{link.description}</p>
                 </div>
-                <div class="text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-transform duration-200 group-hover:translate-x-0.5">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-transform duration-200 group-hover:translate-x-0.5 shrink-0">
+                  <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                   </svg>
                 </div>

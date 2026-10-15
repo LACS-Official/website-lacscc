@@ -49,16 +49,29 @@ import { UI } from 'astrowind:config';
       document.body.classList.remove('overflow-hidden');
       document.getElementById('header')?.classList.remove('expanded');
       const navMenu = document.getElementById('nav-menu');
+      const backdrop = document.getElementById('nav-menu-backdrop');
       if (navMenu) {
         navMenu.classList.add('translate-x-full', 'invisible');
         navMenu.classList.remove('translate-x-0', 'visible');
       }
+      if (backdrop) {
+        backdrop.classList.add('opacity-0', 'pointer-events-none');
+        backdrop.classList.remove('opacity-100', 'pointer-events-auto');
+      }
     };
 
     attachEvent('#nav-menu a', 'click', closeMenu);
+    attachEvent('#nav-menu-backdrop', 'click', closeMenu);
+    attachEvent('#nav-menu-close', 'click', closeMenu);
     attachEvent('#nav-menu button', 'click', (_, elem) => {
       // 如果是下拉按钮，不关闭菜单；否则关闭
       if (!elem.closest('.dropdown')) {
+        closeMenu();
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
         closeMenu();
       }
     });
@@ -69,14 +82,23 @@ import { UI } from 'astrowind:config';
       document.getElementById('header')?.classList.toggle('expanded');
 
       const navMenu = document.getElementById('nav-menu');
+      const backdrop = document.getElementById('nav-menu-backdrop');
       if (navMenu) {
         const isExpanded = elem.classList.contains('expanded');
         if (isExpanded) {
           navMenu.classList.remove('translate-x-full', 'invisible');
           navMenu.classList.add('translate-x-0', 'visible');
+          if (backdrop) {
+            backdrop.classList.remove('opacity-0', 'pointer-events-none');
+            backdrop.classList.add('opacity-100', 'pointer-events-auto');
+          }
         } else {
           navMenu.classList.add('translate-x-full', 'invisible');
           navMenu.classList.remove('translate-x-0', 'visible');
+          if (backdrop) {
+            backdrop.classList.add('opacity-0', 'pointer-events-none');
+            backdrop.classList.remove('opacity-100', 'pointer-events-auto');
+          }
         }
       }
     });

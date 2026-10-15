@@ -86,13 +86,15 @@ const supporterBenefits = [
         </h1>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 max-w-xl mx-auto">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-6 max-w-xl mx-auto">
         <!-- 微信卡片 -->
-        <div class="card-craft p-5 sm:p-6 flex flex-col items-center text-center h-full rounded-2xl">
-          <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 mb-3">{t('donate.wechat')}</h3>
+        <div class="card-craft p-4 sm:p-6 flex flex-col items-center text-center h-full rounded-2xl">
+          <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 mb-2.5 sm:mb-3">
+            {t('donate.wechat')}
+          </h3>
 
           <div
-            class="relative w-36 h-36 sm:w-40 sm:h-40 mx-auto mb-4 p-2.5 bg-white rounded-xl border border-black/[0.04] dark:border-white/[0.06] shadow-sm transition-all duration-300 cursor-pointer qr-code"
+            class="relative w-32 h-32 sm:w-40 sm:h-40 mx-auto mb-3 sm:mb-4 p-2 bg-white rounded-xl border border-black/[0.04] dark:border-white/[0.06] shadow-sm transition-all duration-300 cursor-pointer qr-code"
             data-image="/images/qrcodes/wx.webp"
             data-title="微信支付"
             data-description="扫码完成捐赠"
@@ -111,11 +113,13 @@ const supporterBenefits = [
         </div>
 
         <!-- 支付宝卡片 -->
-        <div class="card-craft p-5 sm:p-6 flex flex-col items-center text-center h-full rounded-2xl">
-          <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 mb-3">{t('donate.alipay')}</h3>
+        <div class="card-craft p-4 sm:p-6 flex flex-col items-center text-center h-full rounded-2xl">
+          <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 mb-2.5 sm:mb-3">
+            {t('donate.alipay')}
+          </h3>
 
           <div
-            class="relative w-36 h-36 sm:w-40 sm:h-40 mx-auto mb-4 p-2.5 bg-white rounded-xl border border-black/[0.04] dark:border-white/[0.06] shadow-sm transition-all duration-300 cursor-pointer qr-code"
+            class="relative w-32 h-32 sm:w-40 sm:h-40 mx-auto mb-3 sm:mb-4 p-2 bg-white rounded-xl border border-black/[0.04] dark:border-white/[0.06] shadow-sm transition-all duration-300 cursor-pointer qr-code"
             data-image="/images/qrcodes/zfb.webp"
             data-title="支付宝"
             data-description="扫码完成捐赠"
@@ -154,16 +158,18 @@ const supporterBenefits = [
         </h2>
 
         <!-- 统计面板 -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8 text-left">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 mb-6 md:mb-8 text-left">
           <!-- 累计人数 -->
-          <div class="bg-slate-50 dark:bg-slate-900/40 p-5 rounded-2xl border border-slate-100 dark:border-slate-800">
+          <div
+            class="bg-slate-50 dark:bg-slate-900/40 p-4 sm:p-5 rounded-2xl border border-slate-100 dark:border-slate-800"
+          >
             <p class="text-xs text-slate-500 dark:text-slate-400 font-medium uppercase tracking-wider mb-1">
               累计支持人数
             </p>
             <h3 class="text-2xl font-black text-primary" id="stat-count">0 人</h3>
           </div>
           <div
-            class="bg-slate-50 dark:bg-slate-900/40 p-5 rounded-2xl border border-slate-100 dark:border-slate-800 sm:col-span-1"
+            class="bg-slate-50 dark:bg-slate-900/40 p-4 sm:p-5 rounded-2xl border border-slate-100 dark:border-slate-800"
           >
             <p class="text-xs text-slate-500 dark:text-slate-400 font-medium uppercase tracking-wider mb-1">开源动力</p>
             <p class="text-sm font-semibold text-slate-800 dark:text-slate-200 truncate">

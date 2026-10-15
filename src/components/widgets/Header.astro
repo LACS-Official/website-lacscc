@@ -196,40 +196,72 @@ const currentPath = `/${trimSlash(new URL(Astro.url).pathname)}`;
       }
     </div>
 
+    <!-- 移动端全屏毛玻璃半透明遮罩 (Backdrop) -->
+    <div
+      id="nav-menu-backdrop"
+      class="fixed inset-0 bg-black/40 dark:bg-black/60 backdrop-blur-sm z-[95] opacity-0 pointer-events-none transition-opacity duration-300 md:hidden"
+      aria-hidden="true"
+    >
+    </div>
+
     <!-- 移动端侧边抽屉菜单 -->
     <div
-      class="nav-menu-container flex md:hidden fixed right-0 top-0 h-screen w-[75vw] bg-white/95 dark:bg-[#161617]/95 backdrop-blur-2xl border-l border-black/[0.04] dark:border-white/[0.06] translate-x-full transition-transform duration-300 ease-in-out z-[100] shadow-2xl invisible"
+      class="nav-menu-container flex md:hidden fixed right-0 top-0 h-[100dvh] w-[80vw] sm:w-[320px] max-w-[340px] bg-white/95 dark:bg-[#161617]/95 backdrop-blur-2xl border-l border-black/[0.04] dark:border-white/[0.06] translate-x-full transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] z-[100] shadow-[0_0_50px_rgba(0,0,0,0.25)] invisible"
       id="nav-menu"
     >
-      <nav class="w-full h-full px-6 py-8 flex flex-col" aria-label="Mobile navigation">
-        <div class="mb-6 border-b border-black/[0.04] dark:border-white/[0.06] pb-4">
-          <p class="text-xs font-bold uppercase tracking-widest text-blue-600 dark:text-blue-400 mb-1">
-            {isEn ? 'Navigation Menu' : '导航菜单'}
-          </p>
-          <p class="text-[10px] text-muted">Lead And Create Studio</p>
+      <nav
+        class="w-full h-full px-5 py-6 flex flex-col justify-between pt-[calc(1.25rem+env(safe-area-inset-top))] pb-[calc(1.5rem+env(safe-area-inset-bottom))]"
+        aria-label="Mobile navigation"
+      >
+        <div>
+          <div
+            class="flex items-center justify-between mb-5 border-b border-black/[0.04] dark:border-white/[0.06] pb-3.5"
+          >
+            <div>
+              <p class="text-xs font-bold uppercase tracking-widest text-blue-600 dark:text-blue-400 mb-0.5">
+                {isEn ? 'Navigation' : '导航菜单'}
+              </p>
+              <p class="text-[10px] text-muted">Lead And Create Studio</p>
+            </div>
+            <button
+              type="button"
+              id="nav-menu-close"
+              class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+              aria-label="关闭菜单"
+            >
+              <Icon name="tabler:x" class="w-4 h-4" />
+            </button>
+          </div>
+          <ul class="flex flex-col gap-1 text-sm font-medium overflow-y-auto max-h-[calc(100dvh-180px)]">
+            {
+              navLinks.map(({ text, href, icon }) => (
+                <li>
+                  <a
+                    class:list={[
+                      'hover:text-slate-900 dark:hover:text-white px-3.5 py-2.5 flex items-center whitespace-nowrap w-full transition-all rounded-full hover:bg-black/5 dark:hover:bg-white/10',
+                      {
+                        'text-blue-600 dark:text-blue-400 font-semibold bg-blue-500/10 dark:bg-blue-400/15':
+                          href === currentPath,
+                      },
+                    ]}
+                    href={href}
+                  >
+                    {icon && <Icon name={icon} class="w-4 h-4 mr-2.5 text-slate-500 shrink-0" />}
+                    <span class="flex-grow truncate">{text}</span>
+                    <Icon name="tabler:chevron-right" class="w-3.5 h-3.5 ml-auto text-gray-400 opacity-40 shrink-0" />
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
         </div>
-        <ul class="flex flex-col gap-1.5 text-base font-medium flex-grow overflow-y-auto">
-          {
-            navLinks.map(({ text, href, icon }) => (
-              <li>
-                <a
-                  class:list={[
-                    'hover:text-slate-900 dark:hover:text-white px-3.5 py-2.5 flex items-center whitespace-nowrap w-full transition-all rounded-full hover:bg-black/5 dark:hover:bg-white/10',
-                    {
-                      'text-blue-600 dark:text-blue-400 font-semibold bg-blue-500/10 dark:bg-blue-400/15':
-                        href === currentPath,
-                    },
-                  ]}
-                  href={href}
-                >
-                  {icon && <Icon name={icon} class="w-4 h-4 mr-2.5 text-slate-500" />}
-                  <span class="flex-grow">{text}</span>
-                  <Icon name="tabler:chevron-right" class="w-3.5 h-3.5 ml-auto text-gray-400 opacity-40" />
-                </a>
-              </li>
-            ))
-          }
-        </ul>
+
+        <!-- 移动抽屉底部版权 -->
+        <div class="pt-4 border-t border-black/[0.04] dark:border-white/[0.06] text-center">
+          <p class="text-[11px] text-slate-400 dark:text-slate-500">
+            © {new Date().getFullYear()} LACS Studio
+          </p>
+        </div>
       </nav>
     </div>
   </div>
