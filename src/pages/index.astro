@@ -1,6 +1,6 @@
 ---
-// 启用 SSR - 每次请求时动态渲染此页面
-export const prerender = true;
+// 启用 SSR - 每次请求时动态渲染此页面，接口数据实时更新，无需重新部署
+export const prerender = false;
 
 import Layout from '~/layouts/PageLayout.astro';
 
@@ -23,48 +23,74 @@ import { fetchWithRetry } from '~/utils/utils';
 // API 配置
 const API_BASE_URL = 'https://api-g.lacs.cc/api';
 
-// 获取项目数据
-let projectsData: Project[] = [];
-try {
-  const projectsResponse = await fetchWithRetry(`${API_BASE_URL}/info-management/projects`);
-  if (projectsResponse && projectsResponse.ok) {
-    const projectsResult = await projectsResponse.json();
-    if (projectsResult.success && projectsResult.data) {
-      projectsData = projectsResult.data;
-      console.log('成功获取项目数据，共', projectsData.length, '条记录');
-    }
-  }
-} catch (error) {
-  console.error('获取项目数据失败:', error instanceof Error ? error.message : error);
-}
+// 接口字段解析兜底：字段缺失/类型异常时给默认值，避免渲染崩坏
+const normalizeProject = (raw: Record<string, unknown>): Project => {
+  const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
+  return {
+    id: Number(raw.id) || 0,
+    category: str(raw.category) || undefined,
+    categoryName: str(raw.categoryName) || undefined,
+    title: str(raw.title) || '未命名项目',
+    description: str(raw.description),
+    platform: str(raw.platform),
+    updateDate: str(raw.updateDate),
+    link: str(raw.link) || '#',
+    icon: str(raw.icon),
+    background: str(raw.background) || undefined,
+    pLanguage: Array.isArray(raw.pLanguage) ? (raw.pLanguage as string[]) : undefined,
+  };
+};
 
-// 获取站点数据
-let sitesData: Site[] = [];
-try {
-  const sitesResponse = await fetchWithRetry(`${API_BASE_URL}/info-management/sub-sites`);
-  if (sitesResponse && sitesResponse.ok) {
-    const sitesResult = await sitesResponse.json();
-    if (sitesResult.success && sitesResult.data && Array.isArray(sitesResult.data)) {
-      // 过滤只展示 `isShowInAboutUs` 为 true 的站点
-      const visibleSites = sitesResult.data.filter((site: ApiSiteResponse) => site.isShowInAboutUs === true);
-
-      sitesData = visibleSites.map((site: ApiSiteResponse) => ({
-        id: site.id,
-        name: site.name,
-        description: site.description || `访问 ${site.name}`,
-        link: site.domain.startsWith('http') ? site.domain : `https://${site.domain}`,
-        logo: site.logo || '',
-        iconContent: site.logo ? '' : site.name.charAt(0), // 如果没有 logo，使用首字母
-        bgColor: site.category || '#3B82F6', // 默认蓝色
-        analyticsEvent: `visit_${site.name.toLowerCase().replace(/\s+/g, '_')}`,
-        category: site.category || '网站',
-      }));
-      console.log('成功获取站点数据，共', sitesData.length, '条显示记录');
+// 获取项目数据（失败降级为空列表，不阻塞页面渲染）
+const fetchProjects = async (): Promise<Project[]> => {
+  try {
+    const response = await fetchWithRetry(`${API_BASE_URL}/info-management/projects`, {}, 1, 500, 5000);
+    if (response && response.ok) {
+      const result = await response.json();
+      if (result.success && Array.isArray(result.data)) {
+        return result.data.map(normalizeProject);
+      }
     }
+  } catch (error) {
+    console.error('获取项目数据失败:', error instanceof Error ? error.message : error);
   }
-} catch (error) {
-  console.error('获取站点数据失败:', error instanceof Error ? error.message : error);
-}
+  return [];
+};
+
+// 获取站点数据（失败降级为空列表）
+const fetchSites = async (): Promise<Site[]> => {
+  try {
+    const response = await fetchWithRetry(`${API_BASE_URL}/info-management/sub-sites`, {}, 1, 500, 5000);
+    if (response && response.ok) {
+      const result = await response.json();
+      if (result.success && Array.isArray(result.data)) {
+        // 过滤只展示 `isShowInAboutUs` 为 true 的站点
+        return result.data
+          .filter((site: ApiSiteResponse) => site.isShowInAboutUs === true)
+          .map((site: ApiSiteResponse) => {
+            const domain = (site.domain || '').trim();
+            return {
+              id: site.id,
+              name: site.name,
+              description: site.description || `访问 ${site.name}`,
+              link: domain ? (domain.startsWith('http') ? domain : `https://${domain}`) : '#',
+              logo: site.logo || '',
+              iconContent: site.logo ? '' : site.name.charAt(0), // 如果没有 logo，使用首字母
+              bgColor: site.category || '#3B82F6', // 默认蓝色
+              analyticsEvent: `visit_${site.name.toLowerCase().replace(/\s+/g, '_')}`,
+              category: site.category || '网站',
+            };
+          });
+      }
+    }
+  } catch (error) {
+    console.error('获取站点数据失败:', error instanceof Error ? error.message : error);
+  }
+  return [];
+};
+
+// 并行拉取，缩短首屏等待
+const [projectsData, sitesData] = await Promise.all([fetchProjects(), fetchSites()]);
 
 const metadata = {
   title: '领创工作室 - 数码科技与创意内容平台',

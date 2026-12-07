@@ -283,8 +283,8 @@ export interface Contact extends Omit<Headline, 'classes'>, Form, Widget {}
 // 领创工作室自定义类型
 export interface Project {
   id: number;
-  category: string;
-  categoryName: string;
+  category?: string;
+  categoryName?: string;
   title: string;
   description: string;
   platform: string;
@@ -292,7 +292,7 @@ export interface Project {
   link: string;
   icon: string;
   background?: string;
-  p_language?: string[]; // 添加编程语言字段
+  pLanguage?: string[]; // API 返回的编程语言字段
 }
 
 export interface Site {

@@ -70,10 +70,16 @@ export async function fetchWithTimeout(url: string, options: RequestInit = {}, t
 /**
  * 带重试机制的 fetch
  */
-export async function fetchWithRetry(url: string, options: RequestInit = {}, retries = 2, delay = 1000) {
+export async function fetchWithRetry(
+  url: string,
+  options: RequestInit = {},
+  retries = 2,
+  delay = 1000,
+  timeout = 8000
+) {
   for (let i = 0; i <= retries; i++) {
     try {
-      return await fetchWithTimeout(url, options);
+      return await fetchWithTimeout(url, options, timeout);
     } catch (err) {
       if (i === retries) throw err;
       console.warn(

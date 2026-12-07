@@ -19,6 +19,36 @@ const t = useTranslations(currentLang);
 
 // 按ID降序排列项目（最新的项目显示在最前面）
 const sortedProjects = [...projects].sort((a, b) => b.id - a.id);
+
+// 分类 key 归一化：缺省 category 的项目统一归入 other
+const categoryKeyOf = (p: { category?: string }) => (p.category || '').trim() || 'other';
+
+// 英文环境下已知分类名的译文兜底（仅做翻译，不限制分类列表）；
+// 未收录的新分类原样展示接口返回的名称
+const EN_LABEL_MAP: Record<string, string> = {
+  玩机工具: t('section.projects.filter.tools'),
+  面具模块: t('section.projects.filter.magisk'),
+  小工具: t('section.projects.filter.gadgets'),
+};
+
+const labelOf = (key: string, apiName: string) => {
+  const name = (apiName || '').trim();
+  if (!name) return key === 'other' ? (currentLang === 'en' ? 'Other' : '其他') : key;
+  return currentLang === 'en' ? (EN_LABEL_MAP[name] ?? name) : name;
+};
+
+// 从接口数据动态生成分类筛选项（显示名=categoryName）：
+// 接口新增/改名分类后无需改代码，下次请求自动生效。
+// 以显示名归并（接口历史数据中存在不同 category key 同名的情况，合并为一个按钮）
+const categoryLabels = new Set<string>();
+for (const p of sortedProjects) {
+  categoryLabels.add(labelOf(categoryKeyOf(p), p.categoryName || ''));
+}
+const categories = Array.from(categoryLabels);
+
+// 筛选按钮统一样式
+const filterBtnClass =
+  'filter-btn text-xs font-medium px-3.5 py-1.5 rounded-full border border-black/[0.06] dark:border-white/[0.08] bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm text-slate-600 dark:text-slate-300 transition-all duration-200 cursor-pointer hover:bg-white dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white whitespace-nowrap shrink-0';
 ---
 
 <WidgetWrapper
@@ -41,36 +71,24 @@ const sortedProjects = [...projects].sort((a, b) => b.id - a.id);
     </div>
     {subtitle && <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">{subtitle}</p>}
 
-    <!-- 项目分类筛选胶囊 (移动竖屏支持横向单行顺滑轻扫，桌面端自动包裹) -->
-    <div
-      class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar py-1 -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap"
-      id="project-filters"
-    >
-      <button
-        class="filter-btn active text-xs font-medium px-3.5 py-1.5 rounded-full border border-black/[0.06] dark:border-white/[0.08] bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm text-slate-600 dark:text-slate-300 transition-all duration-200 cursor-pointer hover:bg-white dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white whitespace-nowrap shrink-0"
-        data-category="all"
-      >
-        {t('section.projects.filter.all')}
-      </button>
-      <button
-        class="filter-btn text-xs font-medium px-3.5 py-1.5 rounded-full border border-black/[0.06] dark:border-white/[0.08] bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm text-slate-600 dark:text-slate-300 transition-all duration-200 cursor-pointer hover:bg-white dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white whitespace-nowrap shrink-0"
-        data-category="project1"
-      >
-        {t('section.projects.filter.tools')}
-      </button>
-      <button
-        class="filter-btn text-xs font-medium px-3.5 py-1.5 rounded-full border border-black/[0.06] dark:border-white/[0.08] bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm text-slate-600 dark:text-slate-300 transition-all duration-200 cursor-pointer hover:bg-white dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white whitespace-nowrap shrink-0"
-        data-category="project2"
-      >
-        {t('section.projects.filter.magisk')}
-      </button>
-      <button
-        class="filter-btn text-xs font-medium px-3.5 py-1.5 rounded-full border border-black/[0.06] dark:border-white/[0.08] bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm text-slate-600 dark:text-slate-300 transition-all duration-200 cursor-pointer hover:bg-white dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white whitespace-nowrap shrink-0"
-        data-category="project3"
-      >
-        {t('section.projects.filter.gadgets')}
-      </button>
-    </div>
+    <!-- 项目分类筛选胶囊 (分类由接口数据动态生成；移动竖屏支持横向单行顺滑轻扫，桌面端自动包裹) -->
+    {
+      categories.length > 0 && (
+        <div
+          class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar py-1 -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap"
+          id="project-filters"
+        >
+          <button class={`${filterBtnClass} active`} data-category="all">
+            {t('section.projects.filter.all')}
+          </button>
+          {categories.map((label) => (
+            <button class={filterBtnClass} data-category={label}>
+              {label}
+            </button>
+          ))}
+        </div>
+      )
+    }
   </div>
 
   <!-- 高集成紧凑型项目卡片网格 (2列 -> 3列 -> 4列 -> 5列) -->
@@ -83,7 +101,7 @@ const sortedProjects = [...projects].sort((a, b) => b.id - a.id);
         sortedProjects.map((project) => (
           <div
             class="project-card card-craft relative flex flex-col w-full p-3 sm:p-4.5 md:p-5 overflow-hidden rounded-2xl group transition-all duration-200 hover:-translate-y-1"
-            data-category={project.category}
+            data-category={labelOf(categoryKeyOf(project), project.categoryName || '')}
           >
             {project.link !== '#' && (
               <a
@@ -147,7 +165,9 @@ const sortedProjects = [...projects].sort((a, b) => b.id - a.id);
               <div class="flex items-center gap-1 sm:gap-1.5 mt-0.5 text-[10px] sm:text-[11px] text-slate-400 dark:text-slate-500 font-medium">
                 <span class="truncate">{project.platform || '多平台'}</span>
                 <span class="opacity-40">•</span>
-                <span class="truncate text-blue-600 dark:text-blue-400 font-semibold">{project.categoryName}</span>
+                <span class="truncate text-blue-600 dark:text-blue-400 font-semibold"
+                  >{labelOf(categoryKeyOf(project), project.categoryName || '')}</span
+                >
               </div>
             </div>
 
