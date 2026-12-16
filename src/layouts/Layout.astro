@@ -12,6 +12,7 @@ import SiteVerification from '~/components/common/SiteVerification.astro';
 import Analytics from '~/components/common/Analytics.astro';
 import BasicScripts from '~/components/common/BasicScripts.astro';
 import ContextMenu from '~/components/common/ContextMenu.astro';
+import { getLangFromUrl } from '~/utils/i18n';
 
 // Comment the line below to disable View Transitions
 import { ClientRouter } from 'astro:transitions';
@@ -24,10 +25,12 @@ export interface Props {
 
 const { metadata = {} } = Astro.props;
 const { language, textDirection } = I18N;
+// 英文路由（/en、/en/*）输出 en，其余沿用配置中的 zh-CN
+const htmlLang = getLangFromUrl(Astro.url) === 'en' ? 'en' : language;
 ---
 
 <!doctype html>
-<html lang={language} dir={textDirection} class="2xl:text-[20px]">
+<html lang={htmlLang} dir={textDirection} class="2xl:text-[20px]">
   <head>
     <CommonMeta />
     <Favicons />
@@ -36,6 +39,9 @@ const { language, textDirection } = I18N;
     <Metadata {...metadata} />
     <SiteVerification />
     <Analytics />
+
+    <!-- 接收页面注入的 head 内容（如 JSON-LD 结构化数据） -->
+    <slot name="head" />
 
     <!-- Comment the line below to disable View Transitions -->
     <ClientRouter fallback="swap" />

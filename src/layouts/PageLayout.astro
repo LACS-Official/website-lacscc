@@ -20,6 +20,8 @@ const currentFooterData = getFooterData(currentLang);
 ---
 
 <Layout metadata={metadata}>
+  <!-- 将页面的 head 插槽（JSON-LD 等）透传给基础布局 -->
+  <slot name="head" />
   <slot name="announcement" />
   <slot name="header">
     <Header {...currentHeaderData} showToggleTheme />

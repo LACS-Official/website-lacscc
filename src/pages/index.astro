@@ -7,6 +7,7 @@ import Layout from '~/layouts/PageLayout.astro';
 import Content from '~/components/widgets/Content.astro';
 import Projects from '~/components/widgets/Projects.astro';
 import Sites from '~/components/widgets/Sites.astro';
+import FriendlyLinks from '~/components/widgets/FriendlyLinks.astro';
 import Modal from '~/components/Modal.astro';
 import type { Project, Site, ApiSiteResponse } from '~/types';
 import { getLangFromUrl, useTranslations } from '~/utils/i18n';
@@ -64,9 +65,9 @@ const fetchSites = async (): Promise<Site[]> => {
     if (response && response.ok) {
       const result = await response.json();
       if (result.success && Array.isArray(result.data)) {
-        // 过滤只展示 `isShowInAboutUs` 为 true 的站点
+        // 保留全部站点，后续拆分为"分站矩阵"与"友情链接"
         return result.data
-          .filter((site: ApiSiteResponse) => site.isShowInAboutUs === true)
+          .filter((site: ApiSiteResponse) => site.isActive !== false)
           .map((site: ApiSiteResponse) => {
             const domain = (site.domain || '').trim();
             return {
@@ -79,6 +80,7 @@ const fetchSites = async (): Promise<Site[]> => {
               bgColor: site.category || '#3B82F6', // 默认蓝色
               analyticsEvent: `visit_${site.name.toLowerCase().replace(/\s+/g, '_')}`,
               category: site.category || '网站',
+              isShowInAboutUs: site.isShowInAboutUs === true,
             };
           });
       }
@@ -92,6 +94,10 @@ const fetchSites = async (): Promise<Site[]> => {
 // 并行拉取，缩短首屏等待
 const [projectsData, sitesData] = await Promise.all([fetchProjects(), fetchSites()]);
 
+// 分站矩阵只展示标记为 AboutUs 的站点，其余作为友情链接
+const featuredSites = sitesData.filter((site) => site.isShowInAboutUs);
+const friendSites = sitesData.filter((site) => !site.isShowInAboutUs);
+
 const metadata = {
   title: '领创工作室 - 数码科技与创意内容平台',
   ignoreTitleTemplate: true,
@@ -100,45 +106,45 @@ const metadata = {
 // 快捷跳转链接配置
 const quickLinks = [
   {
-    title: '联系我们',
-    description: '商务合作与咨询',
-    href: '/contact',
+    title: t('quick.link.contact.title'),
+    description: t('quick.link.contact.desc'),
+    href: isEn ? '/en/contact' : '/contact',
     icon: 'M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z',
     iconBgClass: 'bg-blue-50 dark:bg-blue-900/10',
     iconTextClass: 'text-blue-600 dark:text-blue-400',
     hoverArrowBgClass: 'group-hover:bg-blue-600',
   },
   {
-    title: '媒体平台',
-    description: 'B站、CSDN等平台',
-    href: '/contact#media-platforms',
+    title: t('quick.link.media.title'),
+    description: t('quick.link.media.desc'),
+    href: isEn ? '/en/contact#media-platforms' : '/contact#media-platforms',
     icon: 'M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z',
     iconBgClass: 'bg-purple-50 dark:bg-purple-900/10',
     iconTextClass: 'text-purple-600 dark:text-purple-400',
     hoverArrowBgClass: 'group-hover:bg-purple-600',
   },
   {
-    title: '社区群聊',
-    description: '加入我们的社区',
-    href: '/contact#qun-group',
+    title: t('quick.link.group.title'),
+    description: t('quick.link.group.desc'),
+    href: isEn ? '/en/contact#qun-group' : '/contact#qun-group',
     icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z',
     iconBgClass: 'bg-green-50 dark:bg-green-900/10',
     iconTextClass: 'text-green-600 dark:text-green-400',
     hoverArrowBgClass: 'group-hover:bg-green-600',
   },
   {
-    title: '远程刷机',
-    description: '专业刷机服务',
-    href: '/ycsj',
+    title: t('quick.link.flash.title'),
+    description: t('quick.link.flash.desc'),
+    href: isEn ? '/en/ycsj' : '/ycsj',
     icon: 'M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z',
     iconBgClass: 'bg-orange-50 dark:bg-orange-900/10',
     iconTextClass: 'text-orange-600 dark:text-orange-400',
     hoverArrowBgClass: 'group-hover:bg-orange-600',
   },
   {
-    title: '我要打赏',
-    description: '支持我们的持续创作',
-    href: '/donate',
+    title: t('quick.link.donate.title'),
+    description: t('quick.link.donate.desc'),
+    href: isEn ? '/en/donate' : '/donate',
     icon: 'M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z',
     iconBgClass: 'bg-red-50 dark:bg-red-900/10',
     iconTextClass: 'text-red-600 dark:text-red-400',
@@ -272,7 +278,11 @@ const quickLinks = [
 
   <!-- Sites Widget ****************** -->
 
-  <Sites id="sites" title={t('section.sites.title')} sites={sitesData} />
+  <Sites id="sites" title={t('section.sites.title')} sites={featuredSites} />
+
+  <!-- Friendly Links Widget ********** -->
+
+  <FriendlyLinks id="friends" sites={friendSites} />
 
   <!-- About Widget ******************* -->
 
@@ -295,10 +305,10 @@ const quickLinks = [
             <h4
               class="font-bold text-base sm:text-lg text-blue-600 dark:text-blue-400 mb-1.5 sm:mb-2 flex items-center gap-2"
             >
-              <span class="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-400"></span> 起步与探索
+              <span class="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-400"></span> {t('about.timeline.1.title')}
             </h4>
             <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-              工作室正式成立。在这两年间，我们从安卓开发起步，并为仙龙阁、智简云等多个品牌提供专业的 Logo 与视觉设计。
+              {t('about.timeline.1.desc')}
             </p>
           </div>
 
@@ -312,10 +322,10 @@ const quickLinks = [
             <h4
               class="font-bold text-base sm:text-lg text-blue-600 dark:text-blue-400 mb-1.5 sm:mb-2 flex items-center gap-2"
             >
-              <span class="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-400"></span> 锋芒毕露
+              <span class="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-400"></span> {t('about.timeline.2.title')}
             </h4>
             <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-              深耕安卓玩机领域，发布多款面具模块与一键 Root 工具箱（用户破千），开启远程刷机服务，服务客户上百位。
+              {t('about.timeline.2.desc')}
             </p>
           </div>
 
@@ -329,11 +339,10 @@ const quickLinks = [
             <h4
               class="font-bold text-base sm:text-lg text-blue-600 dark:text-blue-400 mb-1.5 sm:mb-2 flex items-center gap-2"
             >
-              <span class="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-400"></span> 跨越式发展
+              <span class="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-400"></span> {t('about.timeline.3.title')}
             </h4>
             <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-              **关键年**。澎湃解锁工具箱用户破万，玩机管家发布（22000+设备管理）。B站粉丝突破 1.5W，Csdn
-              粉丝破千，哈基创小程序用户突破 2000。
+              {t('about.timeline.3.desc')}
             </p>
           </div>
 
@@ -347,21 +356,23 @@ const quickLinks = [
             <h4
               class="font-bold text-base sm:text-lg text-blue-600 dark:text-blue-400 mb-1.5 sm:mb-2 flex items-center gap-2"
             >
-              <span class="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-400"></span> 持续进化
+              <span class="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-400"></span> {t('about.timeline.4.title')}
             </h4>
             <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed italic">
-              持续创新，探索更多可能性。我们将继续深耕玩机领域与内容创作，为用户带来更多极致的工具与体验。
+              {t('about.timeline.4.desc')}
             </p>
           </div>
         </div>
       </div>
     </Fragment>
     <Fragment slot="callToAction">
-      <a href="/contact" class="btn-primary">联系我们</a>
+      <a href={isEn ? '/en/contact' : '/contact'} class="btn-primary">{t('nav.contact')}</a>
     </Fragment>
     <Fragment slot="image">
       <div class="space-y-4 sm:space-y-6 p-2 sm:p-6">
-        <h3 class="text-lg sm:text-xl md:text-2xl font-bold text-slate-800 dark:text-white text-center">功能跳转</h3>
+        <h3 class="text-lg sm:text-xl md:text-2xl font-bold text-slate-800 dark:text-white text-center"
+          >{t('section.about.jump')}</h3
+        >
 
         <div class="grid grid-cols-2 lg:grid-cols-1 gap-2 sm:gap-3 md:gap-4">
           {
@@ -398,6 +409,9 @@ const quickLinks = [
       </div>
     </Fragment>
   </Content>
+
+  <!-- 模态框 -->
+  <Modal />
 </Layout>
 
 <style is:global>
@@ -430,6 +444,3 @@ const quickLinks = [
     display: none;
   }
 </style>
-
-<!-- 模态框 -->
-<Modal />

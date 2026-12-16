@@ -1,5 +1,5 @@
 ---
-// 启用 SSR - 每次请求时动态渲染此页面
+// 构建时静态生成（prerender=true）：下方接口数据在构建阶段抓取，更新需重新部署
 export const prerender = true;
 
 import Layout from '~/layouts/PageLayout.astro';
@@ -212,7 +212,7 @@ const metadata = {
                 <div class="flex items-center justify-between gap-2 bg-black/[0.03] dark:bg-white/[0.05] p-2.5 sm:p-3 rounded-2xl border border-black/[0.04] dark:border-white/[0.06] mb-3 sm:mb-4">
                   <div class="truncate text-xs font-semibold text-slate-700 dark:text-slate-300">
                     <span class="text-[9px] sm:text-[10px] text-slate-400 dark:text-slate-500 block font-normal leading-tight">
-                      {method.isWechat ? '微信号' : '账号/地址'}
+                      {method.isWechat ? t('contact.methods.wechatLabel') : t('contact.methods.accountLabel')}
                     </span>
                     <span class="select-all font-mono font-bold text-xs sm:text-sm">{method.info}</span>
                   </div>
@@ -220,7 +220,7 @@ const metadata = {
                     class="btn-copy p-1.5 hover:bg-black/5 dark:hover:bg-white/10 text-slate-400 hover:text-blue-600 rounded-full transition-colors cursor-pointer"
                     data-text={method.info}
                     data-is-wechat={method.isWechat ? 'true' : 'false'}
-                    title={method.isWechat ? '复制微信号' : '复制账号'}
+                    title={method.isWechat ? t('contact.methods.copyWechat') : t('contact.methods.copyAccount')}
                   >
                     <Icon name="tabler:copy" class="w-4 h-4" />
                   </button>
@@ -231,13 +231,12 @@ const metadata = {
                     type="button"
                     class="qr-button btn-apple-primary w-full py-2.5 text-xs font-medium flex items-center justify-center gap-1 cursor-pointer"
                     data-qrcode="/images/qrcodes/qr-wechat.webp"
-                    data-title={isEn ? 'WeChat Support' : '微信扫码添加'}
-                    data-description={
-                      isEn ? 'WeChat ID: lacs177 (Scan or search to add)' : '微信号：lacs177（扫码或直接微信搜索添加）'
-                    }
+                    data-title={t('contact.methods.wechatQrTitle')}
+                    data-wechat-id={method.info}
+                    data-description={`${t('contact.methods.wechatLabel')}: ${method.info}`}
                   >
                     <Icon name="tabler:qrcode" class="w-3.5 h-3.5 mr-1" />
-                    {isEn ? 'View QR Code' : '扫码 / 查看微信名片'}
+                    {t('contact.methods.viewQr')}
                   </button>
                 ) : (
                   <a
@@ -256,7 +255,6 @@ const metadata = {
       </div>
     </div>
   </section>
-</Layout>
 
 <!-- 媒体平台 -->
 <section
@@ -306,12 +304,15 @@ const metadata = {
         mediaPlatformsData.length > 0
           ? mediaPlatformsData.map((platform) => {
               const name = platform.name || '';
+              const lowerName = name.toLowerCase();
               let category = 'social';
               if (
                 name.includes('B站') ||
                 name.includes('哔哩哔哩') ||
-                name.includes('YouTube') ||
-                name.includes('视频')
+                name.includes('视频') ||
+                lowerName.includes('bilibili') ||
+                lowerName.includes('youtube') ||
+                lowerName.includes('video')
               ) {
                 category = 'video';
               } else if (
@@ -319,7 +320,12 @@ const metadata = {
                 name.includes('酷安') ||
                 name.includes('小米') ||
                 name.includes('社区') ||
-                name.includes('GitHub')
+                lowerName.includes('csdn') ||
+                lowerName.includes('coolapk') ||
+                lowerName.includes('xiaomi') ||
+                lowerName.includes('github') ||
+                lowerName.includes('tech') ||
+                lowerName.includes('community')
               ) {
                 category = 'tech';
               }
@@ -357,7 +363,7 @@ const metadata = {
                   </div>
 
                   <div class="flex items-center justify-between mt-2.5 pt-2 border-t border-black/[0.04] dark:border-white/[0.06] relative z-10 text-[9px] sm:text-[10px] text-slate-400">
-                    <span class="truncate">访问主页</span>
+                    <span class="truncate">{t('contact.media.visit')}</span>
                     <div class="flex items-center gap-1 sm:gap-1.5 relative z-30">
                       {hasQrcode && (
                         <button
@@ -365,9 +371,9 @@ const metadata = {
                           class="qr-button w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-black/5 dark:bg-white/10 hover:bg-[#0071e3] hover:text-white text-slate-400 flex items-center justify-center transition-all cursor-pointer"
                           data-qrcode={platform.qrcode}
                           data-title={platform.qrcodeTitle || platform.name}
-                          data-description={platform.qrcodeDesc || '扫码关注官方账号'}
+                          data-description={platform.qrcodeDesc || t('contact.media.qrDesc')}
                           data-link={platform.link}
-                          title="显示二维码"
+                          title={t('contact.media.qrTitle')}
                         >
                           <Icon name="tabler:qrcode" class="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                         </button>
@@ -411,14 +417,14 @@ const metadata = {
     <!-- 头部：标题与安全提示徽章并排 -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 md:mb-8 max-w-4xl mx-auto">
       <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-slate-900 dark:text-white">
-        加入官方社群
+        {t('contact.groups.title')}
       </h2>
 
       <div
         class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/20 text-xs font-medium"
       >
         <Icon name="tabler:shield-check" class="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
-        <span>认准官方群号，客服绝不主动索取密码</span>
+        <span>{t('contact.groups.notice')}</span>
       </div>
     </div>
 
@@ -428,38 +434,39 @@ const metadata = {
           const name = group.name || '';
           let iconName = 'tabler:brand-qq';
           let iconBg = 'bg-blue-50 text-blue-600 dark:bg-blue-950/30 dark:text-blue-400';
-          let usageDesc = '官方合规交流群';
-          let statusText = '推荐加入';
+          let usageDesc = t('contact.groups.usage.default');
+          let statusText = t('contact.groups.status.default');
           let statusClass = 'bg-blue-50 text-blue-600 dark:bg-blue-950/30 dark:text-blue-400';
 
-          if (name.includes('总群') || name.includes('官方群')) {
+          if (name.includes('总群') || name.includes('官方群') || /official|main/i.test(name)) {
             iconName = 'tabler:users-group';
             iconBg = 'bg-blue-50 text-blue-600 dark:bg-blue-950/30 dark:text-blue-400';
-            usageDesc = '日常综合交流，获取最新资源与官方通告的第一入口。';
-            statusText = '推荐首选';
+            usageDesc = t('contact.groups.usage.main');
+            statusText = t('contact.groups.status.main');
             statusClass = 'bg-blue-50 text-blue-600 dark:bg-blue-950/30 dark:text-blue-400';
           } else if (
             name.includes('工具箱') ||
             name.includes('开发') ||
             name.includes('技术') ||
-            name.includes('反馈')
+            name.includes('反馈') ||
+            /toolbox|dev|tech|feedback/i.test(name)
           ) {
             iconName = 'tabler:terminal';
             iconBg = 'bg-indigo-50 text-indigo-600 dark:bg-indigo-950/30 dark:text-indigo-400';
-            usageDesc = '针对领创开发者工具箱及其他开源项目的专项技术反馈与解答。';
-            statusText = '专项支持';
+            usageDesc = t('contact.groups.usage.dev');
+            statusText = t('contact.groups.status.dev');
             statusClass = 'bg-indigo-50 text-indigo-600 dark:bg-indigo-950/30 dark:text-indigo-400';
-          } else if (name.includes('分群') || name.includes('交流') || name.includes('备用')) {
+          } else if (name.includes('分群') || name.includes('交流') || name.includes('备用') || /branch|backup/i.test(name)) {
             iconName = 'tabler:messages';
             iconBg = 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400';
-            usageDesc = '社区分流交流群，适合日常唠嗑与技术吹水。';
-            statusText = '流畅加入';
+            usageDesc = t('contact.groups.usage.branch');
+            statusText = t('contact.groups.status.branch');
             statusClass = 'bg-slate-100 text-slate-600 dark:bg-slate-900 dark:text-slate-400';
-          } else if (name.includes('频道') || name.includes('Channel') || name.includes('论坛')) {
+          } else if (name.includes('频道') || name.includes('论坛') || /channel|forum/i.test(name)) {
             iconName = 'tabler:antenna';
             iconBg = 'bg-purple-50 text-purple-600 dark:bg-purple-950/30 dark:text-purple-400';
-            usageDesc = '领创官方论坛频道，适合沉淀高质量技术交流与讨论。';
-            statusText = '公开中';
+            usageDesc = t('contact.groups.usage.channel');
+            statusText = t('contact.groups.status.channel');
             statusClass = 'bg-purple-50 text-purple-600 dark:bg-purple-950/30 dark:text-purple-400';
           }
 
@@ -480,9 +487,13 @@ const metadata = {
                         {statusText}
                       </span>
                       <button
-                        class="p-1 text-slate-400 hover:text-blue-600 rounded-full hover:bg-black/5 dark:hover:bg-white/10 shrink-0 cursor-pointer"
-                        onclick={`showModal('${group.qrcode}', '${group.name}', '扫码加入群聊', [{text: '直接加入', href: '${group.joinLink}', target: '_blank', icon: 'fas fa-user-plus'}])`}
-                        title="查看二维码"
+                        type="button"
+                        class="qr-button p-1 text-slate-400 hover:text-blue-600 rounded-full hover:bg-black/5 dark:hover:bg-white/10 shrink-0 cursor-pointer"
+                        data-qrcode={group.qrcode}
+                        data-title={group.name}
+                        data-description={t('contact.groups.qrTitle')}
+                        data-link={group.joinLink}
+                        title={t('contact.groups.qrTitle')}
                       >
                         <Icon name="tabler:qrcode" class="w-3.5 h-3.5" />
                       </button>
@@ -492,14 +503,16 @@ const metadata = {
                   <div class="flex flex-col gap-1.5">
                     {group.groupNumber && (
                       <div class="flex items-center gap-1">
-                        <span class="text-[9px] text-slate-400 dark:text-slate-500 font-normal">群号:</span>
+                        <span class="text-[9px] text-slate-400 dark:text-slate-500 font-normal"
+                          >{t('contact.groups.number')}</span
+                        >
                         <span class="text-[10px] md:text-xs font-semibold text-slate-700 dark:text-slate-300 select-all font-mono">
                           {group.groupNumber}
                         </span>
                         <button
                           class="btn-copy p-1 text-slate-400 hover:text-blue-600 rounded-full transition-colors cursor-pointer"
                           data-text={group.groupNumber}
-                          title="复制群号"
+                          title={t('contact.groups.copyNumber')}
                         >
                           <Icon name="tabler:copy" class="w-3 h-3" />
                         </button>
@@ -517,7 +530,7 @@ const metadata = {
                   rel="noopener noreferrer"
                   class="btn-apple-primary text-xs py-2.5 w-full flex items-center justify-center gap-1.5"
                 >
-                  一键加入群聊
+                  {t('contact.groups.join')}
                   <Icon name="tabler:user-plus" class="w-3.5 h-3.5" />
                 </a>
               </div>
@@ -538,7 +551,7 @@ const metadata = {
     <div class="max-w-4xl mx-auto">
       <div class="text-center mb-8">
         <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-slate-900 dark:text-white">
-          服务时间与政策说明
+          {t('contact.hours.title')}
         </h2>
       </div>
 
@@ -550,10 +563,13 @@ const metadata = {
           >
             <Icon name="tabler:clock" class="w-6 h-6" />
           </div>
-          <h3 class="font-bold text-slate-900 dark:text-white text-base mb-2">响应时间</h3>
+          <h3 class="font-bold text-slate-900 dark:text-white text-base mb-2">{t('contact.hours.response.title')}</h3>
           <p class="text-xs md:text-sm text-slate-500 dark:text-slate-400 leading-relaxed font-normal">
-            工作日内通常在 <strong class="text-blue-600 dark:text-blue-400 font-bold">24小时</strong> 内回复电子邮件。QQ与微信咨询则多在
-            <strong class="text-blue-600 dark:text-blue-400 font-bold">2小时</strong> 内快速答复。
+            {t('contact.hours.response.prefix')}
+            <strong class="text-blue-600 dark:text-blue-400 font-bold">{t('contact.hours.response.email')}</strong>
+            {t('contact.hours.response.mid')}
+            <strong class="text-blue-600 dark:text-blue-400 font-bold">{t('contact.hours.response.chat')}</strong>
+            {t('contact.hours.response.suffix')}
           </p>
         </div>
 
@@ -564,11 +580,13 @@ const metadata = {
           >
             <Icon name="tabler:tools" class="w-6 h-6" />
           </div>
-          <h3 class="font-bold text-slate-900 dark:text-white text-base mb-2">服务范围</h3>
+          <h3 class="font-bold text-slate-900 dark:text-white text-base mb-2">{t('contact.hours.scope.title')}</h3>
           <p class="text-xs md:text-sm text-slate-500 dark:text-slate-400 leading-relaxed font-normal">
-            提供日常 <strong class="text-blue-600 dark:text-blue-400 font-bold">技术支持</strong>、软件Bug反馈、<strong
-              class="text-blue-600 dark:text-blue-400 font-bold">商务深度合作</strong
-            > 及团队远程刷机/安装定制等服务。
+            {t('contact.hours.scope.prefix')}
+            <strong class="text-blue-600 dark:text-blue-400 font-bold">{t('contact.hours.scope.support')}</strong>
+            {t('contact.hours.scope.mid')}
+            <strong class="text-blue-600 dark:text-blue-400 font-bold">{t('contact.hours.scope.business')}</strong>
+            {t('contact.hours.scope.suffix')}
           </p>
         </div>
 
@@ -579,10 +597,11 @@ const metadata = {
           >
             <Icon name="tabler:calendar" class="w-6 h-6" />
           </div>
-          <h3 class="font-bold text-slate-900 dark:text-white text-base mb-2">工作时间</h3>
+          <h3 class="font-bold text-slate-900 dark:text-white text-base mb-2">{t('contact.hours.time.title')}</h3>
           <p class="text-xs md:text-sm text-slate-500 dark:text-slate-400 leading-relaxed font-normal">
-            客服及在线答复时段为周一至周日 <strong class="text-blue-600 dark:text-blue-400 font-bold">9:00-22:00</strong
-            >。非工作时段及法定节假日响应可能会有延迟。
+            {t('contact.hours.time.prefix')}
+            <strong class="text-blue-600 dark:text-blue-400 font-bold">{t('contact.hours.time.window')}</strong>
+            {t('contact.hours.time.suffix')}
           </p>
         </div>
       </div>
@@ -595,36 +614,42 @@ const metadata = {
   actions={[
     {
       variant: 'primary',
-      text: '咨询客服',
+      text: t('contact.cta.support'),
       href: '#contact-methods',
       icon: 'tabler:message-circle',
     },
     {
       variant: 'secondary',
-      text: '浏览项目',
-      href: '/#projects',
+      text: t('contact.cta.projects'),
+      href: isEn ? '/en#projects' : '/#projects',
       icon: 'tabler:apps',
     },
     {
       variant: 'secondary',
-      text: '捐赠支持',
-      href: '/donate',
+      text: t('contact.cta.donate'),
+      href: isEn ? '/en/donate' : '/donate',
       icon: 'tabler:heart',
     },
     {
       variant: 'secondary',
-      text: '返回首页',
-      href: '/',
+      text: t('contact.cta.home'),
+      href: isEn ? '/en' : '/',
       icon: 'tabler:home',
     },
   ]}
 >
-  <Fragment slot="title"> 还有其他问题？ </Fragment>
-  <Fragment slot="subtitle"> 欢迎前往各渠道联系客服咨询，或查看项目、捐赠支持以继续前行。 </Fragment>
+  <Fragment slot="title"> {t('contact.cta.title')} </Fragment>
+  <Fragment slot="subtitle"> {t('contact.cta.subtitle')} </Fragment>
 </CallToAction>
 
 <!-- 二维码与交互逻辑处理 -->
 <script>
+  import { ui, getLangFromUrl } from '~/utils/i18n';
+
+  const dict = ui[getLangFromUrl(new URL(window.location.href))];
+  const fmt = (key: keyof typeof dict, vars: Record<string, string> = {}) =>
+    String(dict[key] ?? key).replace(/\{(\w+)\}/g, (_, k: string) => vars[k] ?? '');
+
   // 提示框逻辑
   function showToast(message: string) {
     const toast = document.createElement('div');
@@ -663,14 +688,14 @@ const metadata = {
       .writeText(text)
       .then(() => {
         if (isWechat) {
-          showToast(`微信号 ${text} 已成功复制，请打开微信搜索添加`);
+          showToast(fmt('contact.toast.wechatCopied', { id: text }));
         } else {
-          showToast('已成功复制账号/号码');
+          showToast(fmt('contact.toast.accountCopied'));
         }
       })
       .catch((err) => {
         console.error('复制失败:', err);
-        showToast('复制失败，请手动选择复制');
+        showToast(fmt('contact.toast.copyFailed'));
       });
   }
 
@@ -714,26 +739,25 @@ const metadata = {
     const title = button.dataset.title;
     const description = button.dataset.description;
     const link = button.dataset.link;
-
-    console.log('QR button clicked (delegated):', { qrcode, title, description, link });
+    // 仅"联系我们"的个人微信卡片带此属性；公众号等媒体二维码不应复制个人微信号
+    const wechatId = button.dataset.wechatId;
 
     // 使用增强版弹窗显示二维码
     if (window.showModal) {
-      const isWechat = qrcode?.includes('wechat') || title?.includes('微信') || title?.includes('WeChat');
       const actions: ModalAction[] = [];
-      if (isWechat) {
+      if (wechatId) {
         actions.push({
-          text: '复制微信号 (lacs177)',
+          text: `${fmt('contact.methods.wechatLabel')} (${wechatId})`,
           onClick: () => {
-            navigator.clipboard?.writeText('lacs177');
-            showToast('微信号 lacs177 已成功复制，请打开微信搜索添加');
+            navigator.clipboard?.writeText(wechatId);
+            showToast(fmt('contact.toast.wechatCopied', { id: wechatId }));
           },
           isPrimary: true,
           icon: 'tabler:copy',
         });
       } else if (link) {
         actions.push({
-          text: '访问链接',
+          text: fmt('contact.toast.visitLink'),
           href: link,
           target: '_blank',
           icon: 'fas fa-external-link-alt',
@@ -764,3 +788,5 @@ const metadata = {
   document.addEventListener('astro:page-load', setupInteractivity);
   document.addEventListener('astro:after-swap', setupInteractivity);
 </script>
+
+</Layout>

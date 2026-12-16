@@ -91,6 +91,24 @@ const filterBtnClass =
     }
   </div>
 
+  <!-- 关键词搜索框 -->
+  <div class="mb-4 flex items-center">
+    <div class="relative w-full sm:max-w-sm">
+      <Icon
+        name="tabler:search"
+        class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+      />
+      <input
+        id="project-search"
+        type="search"
+        autocomplete="off"
+        placeholder={t('section.projects.search')}
+        aria-label={t('section.projects.search')}
+        class="w-full text-xs bg-white/80 dark:bg-slate-900/80 border border-black/[0.06] dark:border-white/[0.08] rounded-full pl-9 pr-3 py-2 text-slate-700 dark:text-slate-200 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-[#0071e3] transition-all"
+      />
+    </div>
+  </div>
+
   <!-- 高集成紧凑型项目卡片网格 (2列 -> 3列 -> 4列 -> 5列) -->
   <div
     class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-4 md:gap-5"
@@ -102,6 +120,7 @@ const filterBtnClass =
           <div
             class="project-card card-craft relative flex flex-col w-full p-3 sm:p-4.5 md:p-5 overflow-hidden rounded-2xl group transition-all duration-200 hover:-translate-y-1"
             data-category={labelOf(categoryKeyOf(project), project.categoryName || '')}
+            data-search={`${project.title} ${project.description || ''} ${project.platform || ''}`.toLowerCase()}
           >
             {project.link !== '#' && (
               <a
@@ -196,38 +215,63 @@ const filterBtnClass =
       )
     }
   </div>
+
+  <!-- 无结果提示 -->
+  <p
+    id="project-no-result"
+    class="hidden text-center text-sm text-slate-500 dark:text-slate-400 py-10"
+  >
+    {t('section.projects.noResult')}
+  </p>
 </WidgetWrapper>
 
 <script>
-  // 项目筛选功能
+  // 分类 + 关键词组合筛选；容器与输入框各做一次事件委托 + 防重复绑定
   const initProjectFilters = () => {
-    const filterButtons = document.querySelectorAll('.filter-btn');
-    const projectCards = document.querySelectorAll('.project-card');
+    const container = document.getElementById('project-filters');
+    const searchInput = document.getElementById('project-search') as HTMLInputElement | null;
+    const noResult = document.getElementById('project-no-result');
+    if (!container || container.hasAttribute('data-filter-bound')) return;
+    container.setAttribute('data-filter-bound', 'true');
 
-    filterButtons.forEach((button) => {
-      button.addEventListener('click', () => {
-        const category = button.getAttribute('data-category');
+    let activeCategory = 'all';
+    let keyword = '';
 
-        // 更新按钮状态
-        filterButtons.forEach((btn) => {
-          btn.classList.remove('active');
-        });
-        button.classList.add('active');
+    const applyFilters = () => {
+      const projectCards = document.querySelectorAll<HTMLElement>('.project-card');
+      let visibleCount = 0;
 
-        // 筛选项目卡片
-        projectCards.forEach((card) => {
-          const cardCategory = card.getAttribute('data-category');
-          const htmlCard = card as HTMLElement;
-          if (category === 'all' || cardCategory === category) {
-            htmlCard.style.display = '';
-            htmlCard.classList.add('animate-fade-in');
-          } else {
-            htmlCard.style.display = 'none';
-            htmlCard.classList.remove('animate-fade-in');
-          }
-        });
+      projectCards.forEach((card) => {
+        const cardCategory = card.getAttribute('data-category');
+        const haystack = card.dataset.search || '';
+        const matchCategory = activeCategory === 'all' || cardCategory === activeCategory;
+        const matchKeyword = !keyword || haystack.includes(keyword);
+        const visible = matchCategory && matchKeyword;
+
+        card.style.display = visible ? '' : 'none';
+        card.classList.toggle('animate-fade-in', visible);
+        if (visible) visibleCount++;
       });
+
+      if (noResult) noResult.classList.toggle('hidden', visibleCount !== 0);
+    };
+
+    container.addEventListener('click', (e) => {
+      const button = (e.target as HTMLElement | null)?.closest('.filter-btn') as HTMLElement | null;
+      if (!button) return;
+
+      activeCategory = button.getAttribute('data-category') || 'all';
+      document.querySelectorAll('.filter-btn').forEach((btn) => btn.classList.remove('active'));
+      button.classList.add('active');
+      applyFilters();
     });
+
+    if (searchInput) {
+      searchInput.addEventListener('input', () => {
+        keyword = searchInput.value.trim().toLowerCase();
+        applyFilters();
+      });
+    }
   };
 
   initProjectFilters();

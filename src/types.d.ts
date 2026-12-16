@@ -305,6 +305,7 @@ export interface Site {
   bgColor: string;
   analyticsEvent: string;
   category?: string;
+  isShowInAboutUs?: boolean;
 }
 
 // API 返回的数据类型

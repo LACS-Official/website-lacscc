@@ -1,0 +1,45 @@
+---
+import type { Sites } from '~/types';
+import WidgetWrapper from '~/components/ui/WidgetWrapper.astro';
+import { getLangFromUrl, useTranslations } from '~/utils/i18n';
+
+const { sites = [], id } = Astro.props as Sites;
+const t = useTranslations(getLangFromUrl(Astro.url));
+---
+
+{
+  sites.length > 0 && (
+    <WidgetWrapper id={id} containerClass="max-w-7xl mx-auto relative">
+      <Fragment slot="bg">
+        <div class="absolute inset-0 bg-white/60 dark:bg-[#0a0a0a]/40" />
+      </Fragment>
+
+      <div class="mb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <h2 class="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+          {t('section.friends.title')}
+        </h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">{t('section.friends.desc')}</p>
+      </div>
+
+      <div class="flex flex-wrap gap-2.5">
+        {sites.map((site) => (
+          <a
+            href={site.link}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/80 dark:bg-slate-900/70 border border-black/[0.06] dark:border-white/[0.08] text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-[#0071e3] hover:border-[#0071e3]/40 transition-all"
+          >
+            {site.logo ? (
+              <img src={site.logo} alt="" class="w-4 h-4 rounded object-contain shrink-0" loading="lazy" />
+            ) : (
+              <span class="w-4 h-4 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center text-[9px] font-bold shrink-0">
+                {site.name.charAt(0)}
+              </span>
+            )}
+            <span class="truncate max-w-[160px]">{site.name}</span>
+          </a>
+        ))}
+      </div>
+    </WidgetWrapper>
+  )
+}

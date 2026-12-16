@@ -18,6 +18,23 @@ const metadata = {
   description: t('donate.meta.desc'),
 };
 
+type I18nKey = Parameters<typeof t>[0];
+const donateFaqs: Array<{ q: I18nKey; a: I18nKey }> = [
+  { q: 'donate.faq.q1', a: 'donate.faq.a1' },
+  { q: 'donate.faq.q2', a: 'donate.faq.a2' },
+  { q: 'donate.faq.q3', a: 'donate.faq.a3' },
+];
+
+const donateFaqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: donateFaqs.map((faq) => ({
+    '@type': 'Question',
+    name: t(faq.q),
+    acceptedAnswer: { '@type': 'Answer', text: t(faq.a) },
+  })),
+};
+
 // 捐赠用途
 const donationUsage = [
   {
@@ -72,6 +89,7 @@ const supporterBenefits = [
 ---
 
 <Layout metadata={metadata}>
+  <script type="application/ld+json" is:inline slot="head" set:html={JSON.stringify(donateFaqSchema)}></script>
   <CustomStyles />
 
   <!-- 二维码展示 -->
@@ -96,10 +114,10 @@ const supporterBenefits = [
           <div
             class="relative w-32 h-32 sm:w-40 sm:h-40 mx-auto mb-3 sm:mb-4 p-2 bg-white rounded-xl border border-black/[0.04] dark:border-white/[0.06] shadow-sm transition-all duration-300 cursor-pointer qr-code"
             data-image="/images/qrcodes/wx.webp"
-            data-title="微信支付"
-            data-description="扫码完成捐赠"
+            data-title={t('donate.wechat')}
+            data-description={t('donate.qr.desc')}
           >
-            <img src="/images/qrcodes/wx.webp" alt="微信二维码" class="w-full h-full object-contain rounded-lg" />
+            <img src="/images/qrcodes/wx.webp" alt={t('donate.qr.wechat.alt')} class="w-full h-full object-contain rounded-lg" />
           </div>
 
           <a
@@ -121,10 +139,10 @@ const supporterBenefits = [
           <div
             class="relative w-32 h-32 sm:w-40 sm:h-40 mx-auto mb-3 sm:mb-4 p-2 bg-white rounded-xl border border-black/[0.04] dark:border-white/[0.06] shadow-sm transition-all duration-300 cursor-pointer qr-code"
             data-image="/images/qrcodes/zfb.webp"
-            data-title="支付宝"
-            data-description="扫码完成捐赠"
+            data-title={t('donate.alipay')}
+            data-description={t('donate.qr.desc')}
           >
-            <img src="/images/qrcodes/zfb.webp" alt="支付宝二维码" class="w-full h-full object-contain rounded-lg" />
+            <img src="/images/qrcodes/zfb.webp" alt={t('donate.qr.alipay.alt')} class="w-full h-full object-contain rounded-lg" />
           </div>
 
           <a
@@ -141,10 +159,10 @@ const supporterBenefits = [
       <div
         class="mt-6 text-center text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto leading-relaxed border-t border-black/[0.04] dark:border-white/[0.06] pt-3"
       >
-        温馨提示：支付完成后请截图保存凭证，前往 <a
-          href="/contact"
-          class="text-blue-600 dark:text-blue-400 hover:underline font-semibold">联系我们</a
-        > 登记您的支持者昵称，以便展示在下方芳名录中
+        {t('donate.notice.prefix')} <a
+          href={isEn ? '/en/contact' : '/contact'}
+          class="text-blue-600 dark:text-blue-400 hover:underline font-semibold">{t('donate.notice.link')}</a
+        > {t('donate.notice.suffix')}
       </div>
     </div>
   </section>
@@ -154,7 +172,7 @@ const supporterBenefits = [
     <div class="container mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-4xl mx-auto text-center">
         <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight mb-6 text-slate-900 dark:text-white">
-          支持者芳名录
+          {t('donate.list.title')}
         </h2>
 
         <!-- 统计面板 -->
@@ -164,16 +182,16 @@ const supporterBenefits = [
             class="bg-slate-50 dark:bg-slate-900/40 p-4 sm:p-5 rounded-2xl border border-slate-100 dark:border-slate-800"
           >
             <p class="text-xs text-slate-500 dark:text-slate-400 font-medium uppercase tracking-wider mb-1">
-              累计支持人数
+              {t('donate.stats.count')}
             </p>
-            <h3 class="text-2xl font-black text-primary" id="stat-count">0 人</h3>
+            <h3 class="text-2xl font-black text-primary" id="stat-count">0 {isEn ? '' : '人'}</h3>
           </div>
           <div
             class="bg-slate-50 dark:bg-slate-900/40 p-4 sm:p-5 rounded-2xl border border-slate-100 dark:border-slate-800"
           >
-            <p class="text-xs text-slate-500 dark:text-slate-400 font-medium uppercase tracking-wider mb-1">开源动力</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 font-medium uppercase tracking-wider mb-1">{t('donate.stats.motto')}</p>
             <p class="text-sm font-semibold text-slate-800 dark:text-slate-200 truncate">
-              每一份支持，都是前行的星光 ✨
+              {t('donate.stats.mottoValue')}
             </p>
           </div>
         </div>
@@ -182,13 +200,13 @@ const supporterBenefits = [
         <div class="flex flex-col sm:flex-row items-center justify-between gap-4 mb-6 text-left">
           <!-- 排序选项 -->
           <div class="flex items-center gap-2 w-full sm:w-auto">
-            <span class="text-xs font-semibold text-slate-500">排序：</span>
+            <span class="text-xs font-semibold text-slate-500">{t('donate.list.sort')}</span>
             <select
               id="sort-select"
               class="text-xs font-semibold bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
             >
-              <option value="newest">最新捐赠</option>
-              <option value="oldest">最早捐赠</option>
+              <option value="newest">{t('donate.list.sort.newest')}</option>
+              <option value="oldest">{t('donate.list.sort.oldest')}</option>
             </select>
           </div>
           <!-- 搜索框 -->
@@ -196,7 +214,7 @@ const supporterBenefits = [
             <input
               type="text"
               id="search-input"
-              placeholder="搜索支持者昵称..."
+              placeholder={t('donate.list.search')}
               class="w-full text-xs font-semibold bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 rounded-lg pl-8 pr-4 py-1.5 focus:outline-none focus:ring-1 focus:ring-primary"
             />
             <Icon
@@ -221,7 +239,7 @@ const supporterBenefits = [
               id="load-more-btn"
               class="px-6 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800/80 text-slate-700 dark:text-slate-300 text-xs font-bold rounded-xl border border-slate-200 dark:border-slate-800 transition-all cursor-pointer"
             >
-              加载更多支持者
+              {t('donate.list.loadMore')}
             </button>
           </div>
 
@@ -230,7 +248,7 @@ const supporterBenefits = [
           >
             <p class="text-xs text-slate-500 dark:text-slate-400 font-medium flex items-center justify-center">
               <Icon name="tabler:info-circle" class="w-4 h-4 mr-2 text-slate-400" />
-              支持者名单一般情况在每月月末或月初更新，若未及时更新欢迎大家联系我们
+              {t('donate.list.note')}
             </p>
           </div>
         </div>
@@ -239,6 +257,10 @@ const supporterBenefits = [
   </section>
 
   <script>
+    import { ui, getLangFromUrl } from '~/utils/i18n';
+
+    const dict = ui[getLangFromUrl(new URL(window.location.href))];
+
     function escapeHtml(str: string) {
       if (!str) return '';
       return str
@@ -256,7 +278,6 @@ const supporterBenefits = [
       const searchInput = document.getElementById('search-input') as HTMLInputElement | null;
       const sortSelect = document.getElementById('sort-select') as HTMLSelectElement | null;
       const statCount = document.getElementById('stat-count');
-      const statAmount = document.getElementById('stat-amount');
 
       if (!gridEl) return;
 
@@ -267,7 +288,7 @@ const supporterBenefits = [
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
           </svg>
-          正在安全加载支持者名单...
+          ${dict['donate.list.loading']}
         </div>
       `;
 
@@ -285,11 +306,8 @@ const supporterBenefits = [
       let currentSort = 'newest';
 
       const updateStats = () => {
-        if (statCount) statCount.textContent = `${donors.length} 人`;
-        if (statAmount) {
-          const total = donors.reduce((sum, d: Donor) => sum + (Number(d.amount) || 0), 0);
-          statAmount.textContent = `￥${total.toFixed(2)}`;
-        }
+        // 当前 /api/donors 不返回 amount 字段，仅统计支持人数
+        if (statCount) statCount.textContent = `${donors.length} ${dict['donate.stats.count']}`;
       };
 
       const renderList = () => {
@@ -313,7 +331,7 @@ const supporterBenefits = [
         if (paginated.length === 0) {
           gridEl.innerHTML = `
             <div class="col-span-full text-center py-8 text-slate-500 dark:text-slate-400 text-sm">
-              没有找到匹配的支持者
+              ${dict['donate.list.empty']}
             </div>
           `;
           if (loadMoreContainer) loadMoreContainer.classList.add('hidden');
@@ -324,9 +342,9 @@ const supporterBenefits = [
           .map((supporter) => {
             const rawName = supporter.name
               ? supporter.name === '**'
-                ? '匿名支持者 (**)'
+                ? dict['donate.list.anonymousMasked']
                 : supporter.name
-              : '匿名支持者';
+              : dict['donate.list.anonymous'];
             const displayName = escapeHtml(rawName);
             const amountBadge = supporter.amount
               ? `<span class="text-xs font-bold text-primary bg-primary/10 dark:bg-primary/20 px-2 py-0.5 rounded-md">￥${Number(supporter.amount).toFixed(2)}</span>`
@@ -347,9 +365,9 @@ const supporterBenefits = [
               </div>
               
               <div class="flex items-center justify-between mt-4 text-[11px] text-slate-500 dark:text-slate-400 font-medium z-10 border-t border-slate-100 dark:border-slate-800/60 pt-3">
-                <span>捐赠日期: ${formattedDate}</span>
+                <span>${dict['donate.list.date']} ${formattedDate}</span>
                 <span class="text-[10px] font-bold text-primary dark:text-blue-400 uppercase tracking-widest bg-primary/5 dark:bg-blue-950/30 px-2.5 py-0.5 rounded-full">
-                  支持者
+                  ${dict['donate.list.badge']}
                 </span>
               </div>
             </div>
@@ -427,7 +445,7 @@ const supporterBenefits = [
           console.error('获取捐赠数据失败:', error);
           gridEl.innerHTML = `
             <div class="col-span-full text-center py-8 text-red-500 dark:text-red-400 text-sm">
-              获取支持者数据失败，请稍后刷新重试
+              ${dict['donate.list.fetchError']}
             </div>
           `;
           return;
@@ -448,12 +466,12 @@ const supporterBenefits = [
     <div class="container mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-4xl mx-auto">
         <div class="text-center mb-10">
-          <p class="text-base text-primary dark:text-blue-200 font-bold tracking-wide uppercase">资金用途</p>
+          <p class="text-base text-primary dark:text-blue-200 font-bold tracking-wide uppercase">{t('donate.usage.tag')}</p>
           <h2 class="text-3xl md:text-4xl font-black tracking-tight text-slate-900 dark:text-white mt-1">
-            资金使用透明化
+            {t('donate.usage.title')}
           </h2>
           <p class="text-slate-500 dark:text-slate-400 mt-3 text-sm md:text-base">
-            您的每一分支持都将直接用于以下基础设施与研发投入
+            {t('donate.usage.desc')}
           </p>
         </div>
 
@@ -526,7 +544,7 @@ const supporterBenefits = [
               </svg>
               <!-- 中心文字 -->
               <div class="absolute inset-0 flex flex-col items-center justify-center">
-                <span class="text-[9px] uppercase font-bold tracking-widest text-slate-400">公开透明</span>
+                <span class="text-[9px] uppercase font-bold tracking-widest text-slate-400">{t('donate.usage.open')}</span>
                 <span class="text-base font-black text-slate-800 dark:text-slate-100">100%</span>
               </div>
             </div>
@@ -536,19 +554,19 @@ const supporterBenefits = [
             >
               <div class="flex items-center gap-1.5 justify-center">
                 <span class="w-2.5 h-2.5 rounded-full bg-[#3B82F6] shrink-0"></span>
-                <span>服务器 40%</span>
+                <span>{t('donate.usage.legend.server')} 40%</span>
               </div>
               <div class="flex items-center gap-1.5 justify-center">
                 <span class="w-2.5 h-2.5 rounded-full bg-[#60A5FA] shrink-0"></span>
-                <span>项目开发 35%</span>
+                <span>{t('donate.usage.legend.project')} 35%</span>
               </div>
               <div class="flex items-center gap-1.5 justify-center">
                 <span class="w-2.5 h-2.5 rounded-full bg-[#1D4ED8] shrink-0"></span>
-                <span>技术学习 15%</span>
+                <span>{t('donate.usage.legend.learning')} 15%</span>
               </div>
               <div class="flex items-center gap-1.5 justify-center">
                 <span class="w-2.5 h-2.5 rounded-full bg-[#38BDF8] shrink-0"></span>
-                <span>社区建设 10%</span>
+                <span>{t('donate.usage.legend.community')} 10%</span>
               </div>
             </div>
           </div>
@@ -592,24 +610,21 @@ const supporterBenefits = [
     <div class="container mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-4xl mx-auto">
         <div class="text-center mb-12">
-          <p class="text-base text-primary dark:text-blue-200 font-bold tracking-wide uppercase">专属权益</p>
+          <p class="text-base text-primary dark:text-blue-200 font-bold tracking-wide uppercase">{t('donate.benefits.tag')}</p>
           <h2 class="text-3xl md:text-4xl font-black tracking-tight text-slate-900 dark:text-white mt-1">
-            支持者专属权益
+            {t('donate.benefits.title')}
           </h2>
           <p class="text-slate-500 dark:text-slate-400 mt-3 text-sm md:text-base">
-            感谢您的支持，我们为支持者准备了专属权益
+            {t('donate.benefits.desc')}
           </p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
           <div class="text-left space-y-6">
-            <h3 class="text-2xl font-bold tracking-tight text-slate-950 dark:text-white">成为我们的支持者</h3>
+            <h3 class="text-2xl font-bold tracking-tight text-slate-950 dark:text-white">{t('donate.benefits.ctaTitle')}</h3>
             <div class="text-slate-600 dark:text-slate-400 text-sm md:text-base leading-relaxed space-y-4 font-normal">
-              <p>
-                领创工作室自成立以来，一直致力于为技术社区提供免费、优质的软件工具与创意设计，每一份项目 and
-                代码的迭代都凝聚了我们无数心血。
-              </p>
-              <p>支持金额完全随缘、不限多少，您的每一份心意都是对我们最强有力的肯定与鞭策。</p>
+              <p>{t('donate.benefits.p1')}</p>
+              <p>{t('donate.benefits.p2')}</p>
             </div>
 
             <div class="pt-4 flex flex-col sm:flex-row gap-3">
@@ -618,14 +633,14 @@ const supporterBenefits = [
                 class="px-6 py-3 bg-primary hover:bg-primary/95 text-white text-sm font-semibold rounded-xl transition-all duration-200 shadow-sm shadow-primary/20 flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Icon name="tabler:heart" class="w-4 h-4" />
-                立即支持
+                {t('donate.benefits.action.donate')}
               </a>
               <a
-                href="/contact"
+                href={isEn ? '/en/contact' : '/contact'}
                 class="px-6 py-3 bg-slate-50 hover:bg-slate-100 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 dark:bg-slate-900/60 dark:hover:bg-slate-800 text-sm font-semibold rounded-xl transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Icon name="tabler:message-circle" class="w-4 h-4" />
-                联系我们
+                {t('donate.benefits.action.contact')}
               </a>
             </div>
           </div>
@@ -659,71 +674,34 @@ const supporterBenefits = [
     <div class="container mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-3xl mx-auto">
         <div class="text-center mb-10">
-          <p class="text-base text-primary dark:text-blue-200 font-bold tracking-wide uppercase">常见问题</p>
+          <p class="text-base text-primary dark:text-blue-200 font-bold tracking-wide uppercase">{t('donate.faq.tag')}</p>
           <h2 class="text-3xl md:text-4xl font-black tracking-tight text-slate-900 dark:text-white mt-1">
-            捐赠常见疑问解答
+            {t('donate.faq.title')}
           </h2>
         </div>
 
         <div class="space-y-4 text-left">
-          <details
-            class="group bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 [&_summary::-webkit-details-marker]:hidden cursor-pointer transition-all duration-300 open:shadow-sm"
-          >
-            <summary class="flex items-center justify-between gap-1.5 focus:outline-none select-none">
-              <h3 class="font-bold text-slate-800 dark:text-slate-100 text-sm md:text-base">1. 捐赠完全是自愿的吗？</h3>
-              <span
-                class="relative shrink-0 w-5 h-5 text-slate-400 group-open:rotate-180 transition-transform duration-300"
+          {
+            donateFaqs.map((faq) => (
+              <details
+                class="group bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 [&_summary::-webkit-details-marker]:hidden cursor-pointer transition-all duration-300 open:shadow-sm"
               >
-                <Icon name="tabler:chevron-down" class="w-5 h-5 absolute inset-0" />
-              </span>
-            </summary>
-            <div
-              class="mt-4 text-xs md:text-sm text-slate-500 dark:text-slate-400 leading-relaxed font-normal border-t border-slate-100 dark:border-slate-800/60 pt-3"
-            >
-              是的，领创工作室发布的所有开源项目、设计资源和在线工具均完全免费提供。捐赠是完全基于自愿原则，旨在帮助我们分担服务器租用、网络宽带及日常开发开销。无论是否捐赠，您都可以无限制使用我们的免费项目。
-            </div>
-          </details>
-
-          <details
-            class="group bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 [&_summary::-webkit-details-marker]:hidden cursor-pointer transition-all duration-300 open:shadow-sm"
-          >
-            <summary class="flex items-center justify-between gap-1.5 focus:outline-none select-none">
-              <h3 class="font-bold text-slate-800 dark:text-slate-100 text-sm md:text-base">
-                2. 捐赠完成后，支持者名单多长时间更新？
-              </h3>
-              <span
-                class="relative shrink-0 w-5 h-5 text-slate-400 group-open:rotate-180 transition-transform duration-300"
-              >
-                <Icon name="tabler:chevron-down" class="w-5 h-5 absolute inset-0" />
-              </span>
-            </summary>
-            <div
-              class="mt-4 text-xs md:text-sm text-slate-500 dark:text-slate-400 leading-relaxed font-normal border-t border-slate-100 dark:border-slate-800/60 pt-3"
-            >
-              由于捐赠系统目前未与个人收款接口做自动化对接，因此名单采用手动记录更新方式。我们一般会在收到客服登记后的
-              1-3 个工作日内同步到页面列表中。若您捐赠后超过3天未见显示，随时可以添加客服微信/QQ进行催促。
-            </div>
-          </details>
-
-          <details
-            class="group bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 [&_summary::-webkit-details-marker]:hidden cursor-pointer transition-all duration-300 open:shadow-sm"
-          >
-            <summary class="flex items-center justify-between gap-1.5 focus:outline-none select-none">
-              <h3 class="font-bold text-slate-800 dark:text-slate-100 text-sm md:text-base">
-                3. 我可以隐藏赞助金额或者选择完全匿名吗？
-              </h3>
-              <span
-                class="relative shrink-0 w-5 h-5 text-slate-400 group-open:rotate-180 transition-transform duration-300"
-              >
-                <Icon name="tabler:chevron-down" class="w-5 h-5 absolute inset-0" />
-              </span>
-            </summary>
-            <div
-              class="mt-4 text-xs md:text-sm text-slate-500 dark:text-slate-400 leading-relaxed font-normal border-t border-slate-100 dark:border-slate-800/60 pt-3"
-            >
-              完全可以。您可以联系客服微信或在加好友时直接说明。我们可以帮您隐藏赞助的具体金额，或者将昵称显示为“匿名支持者”，甚至不在列表中展现您的记录。您的隐私和个人意愿会受到绝对尊重。
-            </div>
-          </details>
+                <summary class="flex items-center justify-between gap-1.5 focus:outline-none select-none">
+                  <h3 class="font-bold text-slate-800 dark:text-slate-100 text-sm md:text-base">{t(faq.q)}</h3>
+                  <span
+                    class="relative shrink-0 w-5 h-5 text-slate-400 group-open:rotate-180 transition-transform duration-300"
+                  >
+                    <Icon name="tabler:chevron-down" class="w-5 h-5 absolute inset-0" />
+                  </span>
+                </summary>
+                <div
+                  class="mt-4 text-xs md:text-sm text-slate-500 dark:text-slate-400 leading-relaxed font-normal border-t border-slate-100 dark:border-slate-800/60 pt-3"
+                >
+                  {t(faq.a)}
+                </div>
+              </details>
+            ))
+          }
         </div>
       </div>
     </div>
@@ -734,23 +712,23 @@ const supporterBenefits = [
     actions={[
       {
         variant: 'primary',
-        text: '立即支持',
+        text: t('donate.cta.action.donate'),
         href: '#donation-methods',
         icon: 'tabler:heart',
       },
       {
         variant: 'secondary',
-        text: '联系我们',
-        href: '/contact',
+        text: t('donate.cta.action.contact'),
+        href: isEn ? '/en/contact' : '/contact',
         icon: 'tabler:message-circle',
       },
     ]}
   >
-    <Fragment slot="title"> 感谢您的支持！ </Fragment>
+    <Fragment slot="title"> {t('donate.cta.title')} </Fragment>
 
     <Fragment slot="subtitle">
-      您的每一份支持都将帮助我们做得更好，<br class="hidden md:inline" />
-      为技术社区贡献更多价值。
+      {t('donate.cta.subtitle1')}<br class="hidden md:inline" />
+      {t('donate.cta.subtitle2')}
     </Fragment>
   </CallToAction>
 
@@ -758,6 +736,10 @@ const supporterBenefits = [
   <Modal />
 
   <script>
+    import { ui, getLangFromUrl } from '~/utils/i18n';
+
+    const dict = ui[getLangFromUrl(new URL(window.location.href))];
+
     // 使用委托处理二维码点击
     function handleDonationQRClick(e: MouseEvent) {
       const qrTarget = (e.target as HTMLElement).closest('.qr-code') as HTMLElement | null;
@@ -776,7 +758,7 @@ const supporterBenefits = [
           {
             href: image,
             target: '_blank',
-            text: '下载二维码',
+            text: dict['donate.toast.download'],
             icon: 'fas fa-download',
           },
         ]);
