@@ -272,6 +272,14 @@ export const ui = {
     // 首页项目搜索与友情链接
     'section.projects.search': '搜索项目名称、描述或平台...',
     'section.projects.noResult': '没有找到匹配的项目',
+    'section.projects.filter.allLang': '全部语言',
+    'section.projects.lang': '技术栈',
+    'cmd.trigger': '全站搜索',
+    'section.projects.update': '更新',
+    'section.projects.maintaining': '维护中',
+    'section.projects.multiPlatform': '多平台',
+    'section.projects.empty': '暂无项目数据，请稍后刷新重试',
+    'section.projects.emptyHint': '服务器数据接口可能正在进行维护...',
     'section.friends.title': '友情链接',
     'section.friends.desc': '更多合作伙伴与相关站点',
 
@@ -544,6 +552,14 @@ export const ui = {
     // Homepage project search & friendly links
     'section.projects.search': 'Search projects by name, description, or platform...',
     'section.projects.noResult': 'No matching projects found',
+    'section.projects.filter.allLang': 'All Languages',
+    'section.projects.lang': 'Tech Stack',
+    'cmd.trigger': 'Quick Search',
+    'section.projects.update': 'Updated',
+    'section.projects.maintaining': 'Maintaining',
+    'section.projects.multiPlatform': 'Multi-platform',
+    'section.projects.empty': 'No projects available, please try again later',
+    'section.projects.emptyHint': 'The data service may be under maintenance...',
     'section.friends.title': 'Friendly Links',
     'section.friends.desc': 'More partners and related sites',
 

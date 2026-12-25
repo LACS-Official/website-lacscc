@@ -144,6 +144,18 @@ const currentPath = `/${trimSlash(new URL(Astro.url).pathname)}`;
 
     <!-- 右侧: 功能操作按钮组 -->
     <div class="flex items-center shrink-0 gap-1 sm:gap-1.5">
+      <!-- 全站搜索（⌘K / Ctrl+K） -->
+      <button
+        type="button"
+        data-cmd-open
+        class="text-muted dark:text-gray-400 hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 rounded-full text-xs px-2 sm:px-2.5 py-1.5 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+        aria-label={getLangFromUrl(Astro.url) === 'en' ? 'Quick Search' : '全站搜索'}
+        title={getLangFromUrl(Astro.url) === 'en' ? 'Quick Search (Ctrl+K)' : '全站搜索 (Ctrl+K)'}
+      >
+        <Icon name="tabler:search" class="w-4 h-4 text-blue-600 dark:text-blue-400" />
+        <kbd class="hidden lg:inline text-[10px] font-mono text-slate-400 border border-black/[0.08] dark:border-white/[0.12] rounded px-1 py-0.5">⌘K</kbd>
+      </button>
+
       <!-- 语言切换胶囊按钮 -->
       <button
         type="button"

@@ -46,9 +46,85 @@ for (const p of sortedProjects) {
 }
 const categories = Array.from(categoryLabels);
 
+// 编程语言/技术栈名称规范化：统一常见大小写与别名，未收录的原样展示
+const LANG_NAME_MAP: Record<string, string> = {
+  bat: 'Batch',
+  batch: 'Batch',
+  iapp: 'iApp',
+  java: 'Java',
+  kt: 'Kotlin',
+  kotlin: 'Kotlin',
+  rust: 'Rust',
+  tauri: 'Tauri',
+  lua: 'Lua',
+  python: 'Python',
+  py: 'Python',
+  pyside6: 'PySide6',
+  go: 'Go',
+  golang: 'Go',
+  js: 'JavaScript',
+  javascript: 'JavaScript',
+  ts: 'TypeScript',
+  typescript: 'TypeScript',
+  c: 'C',
+  'c++': 'C++',
+  cpp: 'C++',
+  'c#': 'C#',
+  csharp: 'C#',
+  php: 'PHP',
+  swift: 'Swift',
+  dart: 'Dart',
+  html: 'HTML',
+  css: 'CSS',
+  vue: 'Vue',
+  react: 'React',
+  node: 'Node.js',
+  'node.js': 'Node.js',
+  shell: 'Shell',
+  sh: 'Shell',
+  ps1: 'PowerShell',
+  powershell: 'PowerShell',
+};
+
+const normalizeLang = (raw: string): string => {
+  const key = (raw || '').trim().toLowerCase();
+  if (!key) return '';
+  return LANG_NAME_MAP[key] ?? (raw || '').trim();
+};
+
+// 去重并规范化每个项目的技术栈列表
+const langsOf = (project: { pLanguage?: string[] }): string[] => {
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const raw of project.pLanguage || []) {
+    const name = normalizeLang(raw);
+    if (name && !seen.has(name.toLowerCase())) {
+      seen.add(name.toLowerCase());
+      result.push(name);
+    }
+  }
+  return result;
+};
+
+// 从接口数据动态生成语言筛选项（按出现频次降序，便于优先展示主流技术栈）
+const langCount = new Map<string, { label: string; count: number }>();
+for (const p of sortedProjects) {
+  for (const lang of langsOf(p)) {
+    const key = lang.toLowerCase();
+    const entry = langCount.get(key);
+    if (entry) entry.count += 1;
+    else langCount.set(key, { label: lang, count: 1 });
+  }
+}
+const langs = Array.from(langCount.values())
+  .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
+  .map((e) => e.label);
+
 // 筛选按钮统一样式
 const filterBtnClass =
   'filter-btn text-xs font-medium px-3.5 py-1.5 rounded-full border border-black/[0.06] dark:border-white/[0.08] bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm text-slate-600 dark:text-slate-300 transition-all duration-200 cursor-pointer hover:bg-white dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white whitespace-nowrap shrink-0';
+const langBtnClass =
+  'lang-filter-btn text-[11px] font-medium px-2.5 py-1 rounded-full border border-black/[0.05] dark:border-white/[0.08] bg-slate-100/80 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 transition-all duration-200 cursor-pointer hover:bg-slate-200/80 dark:hover:bg-slate-700 hover:text-slate-800 dark:hover:text-slate-200 whitespace-nowrap shrink-0';
 ---
 
 <WidgetWrapper
@@ -91,9 +167,9 @@ const filterBtnClass =
     }
   </div>
 
-  <!-- 关键词搜索框 -->
-  <div class="mb-4 flex items-center">
-    <div class="relative w-full sm:max-w-sm">
+  <!-- 关键词搜索框 + 技术栈语言筛选 -->
+  <div class="mb-4 flex flex-col sm:flex-row sm:items-center gap-3">
+    <div class="relative w-full sm:max-w-sm shrink-0">
       <Icon
         name="tabler:search"
         class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
@@ -107,6 +183,26 @@ const filterBtnClass =
         class="w-full text-xs bg-white/80 dark:bg-slate-900/80 border border-black/[0.06] dark:border-white/[0.08] rounded-full pl-9 pr-3 py-2 text-slate-700 dark:text-slate-200 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-[#0071e3] transition-all"
       />
     </div>
+    {
+      langs.length > 0 && (
+        <div
+          class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap"
+          id="project-lang-filters"
+        >
+          <span class="text-[11px] font-medium text-slate-400 dark:text-slate-500 shrink-0 mr-0.5">
+            {t('section.projects.lang')}
+          </span>
+          <button class={`${langBtnClass} active`} data-lang="all">
+            {t('section.projects.filter.allLang')}
+          </button>
+          {langs.map((lang) => (
+            <button class={langBtnClass} data-lang={lang.toLowerCase()}>
+              {lang}
+            </button>
+          ))}
+        </div>
+      )
+    }
   </div>
 
   <!-- 高集成紧凑型项目卡片网格 (2列 -> 3列 -> 4列 -> 5列) -->
@@ -116,11 +212,14 @@ const filterBtnClass =
   >
     {
       sortedProjects.length > 0 ? (
-        sortedProjects.map((project) => (
+        sortedProjects.map((project) => {
+          const projectLangs = langsOf(project);
+          return (
           <div
             class="project-card card-craft relative flex flex-col w-full p-3 sm:p-4.5 md:p-5 overflow-hidden rounded-2xl group transition-all duration-200 hover:-translate-y-1"
             data-category={labelOf(categoryKeyOf(project), project.categoryName || '')}
-            data-search={`${project.title} ${project.description || ''} ${project.platform || ''}`.toLowerCase()}
+            data-langs={projectLangs.map((l) => l.toLowerCase()).join(',')}
+            data-search={`${project.title} ${project.description || ''} ${project.platform || ''} ${projectLangs.join(' ')}`.toLowerCase()}
           >
             {project.link !== '#' && (
               <a
@@ -128,7 +227,7 @@ const filterBtnClass =
                 target="_blank"
                 rel="noopener noreferrer"
                 class="absolute inset-0 z-20 rounded-2xl cursor-pointer"
-                aria-label={`访问 ${project.title}`}
+                aria-label={`${t('section.projects.view')} ${project.title}`}
               />
             )}
 
@@ -170,11 +269,11 @@ const filterBtnClass =
                   />
                 </span>
               ) : (
-                <span class="text-[9px] sm:text-[10px] text-slate-400 dark:text-slate-500 bg-black/5 dark:bg-white/10 px-1.5 sm:px-2 py-0.5 rounded-full font-medium">
-                  维护中
-                </span>
-              )}
-            </div>
+                <span class="text-[9px] sm:text-[10px] text-slate-400 dark:text-slate-500 bg-black/5 dark:bg-white/10 px-1.5 sm:px-2 py-0.5 rounded-full font-medium"                  >
+                    {t('section.projects.maintaining')}
+                  </span>
+                )}
+              </div>
 
             {/* 标题与类别平台 */}
             <div class="relative z-10 mb-1.5 sm:mb-2">
@@ -182,7 +281,7 @@ const filterBtnClass =
                 {project.title}
               </h3>
               <div class="flex items-center gap-1 sm:gap-1.5 mt-0.5 text-[10px] sm:text-[11px] text-slate-400 dark:text-slate-500 font-medium">
-                <span class="truncate">{project.platform || '多平台'}</span>
+                <span class="truncate">{project.platform || t('section.projects.multiPlatform')}</span>
                 <span class="opacity-40">•</span>
                 <span class="truncate text-blue-600 dark:text-blue-400 font-semibold"
                   >{labelOf(categoryKeyOf(project), project.categoryName || '')}</span
@@ -191,26 +290,45 @@ const filterBtnClass =
             </div>
 
             {/* 描述（line-clamp-2 紧凑截断，无内部滚动条） */}
-            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-2 mb-2.5 sm:mb-3 relative z-10">
+            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-2 mb-2 sm:mb-2.5 relative z-10">
               {project.description}
             </p>
+
+            {/* 技术栈/语言徽章 */}
+            {projectLangs.length > 0 && (
+              <div class="flex flex-wrap items-center gap-1 mb-2.5 sm:mb-3 relative z-10">
+                {projectLangs.slice(0, 3).map((lang) => (
+                  <span
+                    class="text-[9px] sm:text-[10px] font-mono font-medium px-1.5 py-0.5 rounded-md bg-blue-500/[0.08] dark:bg-blue-400/10 text-blue-600 dark:text-blue-400 border border-blue-500/15 dark:border-blue-400/20"
+                  >
+                    {lang}
+                  </span>
+                ))}
+                {projectLangs.length > 3 && (
+                  <span class="text-[9px] sm:text-[10px] font-mono text-slate-400 dark:text-slate-500">
+                    +{projectLangs.length - 3}
+                  </span>
+                )}
+              </div>
+            )}
 
             {/* 底部：更新日期 */}
             {project.updateDate && (
               <div class="mt-auto pt-2 border-t border-black/[0.04] dark:border-white/[0.06] flex items-center justify-between text-[9px] sm:text-[10px] text-slate-400 dark:text-slate-500 font-mono relative z-10">
-                <span>更新</span>
+                <span>{t('section.projects.update')}</span>
                 <span>{project.updateDate}</span>
               </div>
             )}
           </div>
-        ))
+          );
+        })
       ) : (
         <div class="col-span-full text-center py-12 px-4 bg-white dark:bg-[#0a0a0a] rounded-2xl border border-slate-200 dark:border-slate-850 shadow-sm flex flex-col items-center justify-center">
           <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-50 dark:bg-blue-950/30 text-primary mb-3">
             <Icon name="tabler:info-circle" class="w-6 h-6" />
           </div>
-          <p class="text-sm font-bold text-slate-800 dark:text-slate-200">暂无项目数据，请稍后刷新重试</p>
-          <p class="text-xs text-slate-450 dark:text-slate-400 mt-1">服务器数据接口可能正在进行维护...</p>
+          <p class="text-sm font-bold text-slate-800 dark:text-slate-200">{t('section.projects.empty')}</p>
+          <p class="text-xs text-slate-450 dark:text-slate-400 mt-1">{t('section.projects.emptyHint')}</p>
         </div>
       )
     }
@@ -226,15 +344,17 @@ const filterBtnClass =
 </WidgetWrapper>
 
 <script>
-  // 分类 + 关键词组合筛选；容器与输入框各做一次事件委托 + 防重复绑定
+  // 分类 + 技术栈语言 + 关键词组合筛选；事件委托 + 防重复绑定
   const initProjectFilters = () => {
     const container = document.getElementById('project-filters');
+    const langContainer = document.getElementById('project-lang-filters');
     const searchInput = document.getElementById('project-search') as HTMLInputElement | null;
     const noResult = document.getElementById('project-no-result');
     if (!container || container.hasAttribute('data-filter-bound')) return;
     container.setAttribute('data-filter-bound', 'true');
 
     let activeCategory = 'all';
+    let activeLang = 'all';
     let keyword = '';
 
     const applyFilters = () => {
@@ -243,10 +363,12 @@ const filterBtnClass =
 
       projectCards.forEach((card) => {
         const cardCategory = card.getAttribute('data-category');
+        const cardLangs = (card.getAttribute('data-langs') || '').split(',').filter(Boolean);
         const haystack = card.dataset.search || '';
         const matchCategory = activeCategory === 'all' || cardCategory === activeCategory;
+        const matchLang = activeLang === 'all' || cardLangs.includes(activeLang);
         const matchKeyword = !keyword || haystack.includes(keyword);
-        const visible = matchCategory && matchKeyword;
+        const visible = matchCategory && matchLang && matchKeyword;
 
         card.style.display = visible ? '' : 'none';
         card.classList.toggle('animate-fade-in', visible);
@@ -261,10 +383,22 @@ const filterBtnClass =
       if (!button) return;
 
       activeCategory = button.getAttribute('data-category') || 'all';
-      document.querySelectorAll('.filter-btn').forEach((btn) => btn.classList.remove('active'));
+      container.querySelectorAll('.filter-btn').forEach((btn) => btn.classList.remove('active'));
       button.classList.add('active');
       applyFilters();
     });
+
+    if (langContainer) {
+      langContainer.addEventListener('click', (e) => {
+        const button = (e.target as HTMLElement | null)?.closest('.lang-filter-btn') as HTMLElement | null;
+        if (!button) return;
+
+        activeLang = button.getAttribute('data-lang') || 'all';
+        langContainer.querySelectorAll('.lang-filter-btn').forEach((btn) => btn.classList.remove('active'));
+        button.classList.add('active');
+        applyFilters();
+      });
+    }
 
     if (searchInput) {
       searchInput.addEventListener('input', () => {
@@ -306,6 +440,13 @@ const filterBtnClass =
   :global(.dark) .filter-btn.active {
     background: #0071e3 !important;
     box-shadow: 0 4px 14px -2px rgba(41, 151, 255, 0.5);
+  }
+
+  .lang-filter-btn.active {
+    background: #0071e3 !important;
+    border-color: transparent !important;
+    color: #fff !important;
+    box-shadow: 0 2px 8px -2px rgba(0, 113, 227, 0.4);
   }
 
   /* 悬浮微动画及按压反馈 */

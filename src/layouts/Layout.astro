@@ -12,6 +12,7 @@ import SiteVerification from '~/components/common/SiteVerification.astro';
 import Analytics from '~/components/common/Analytics.astro';
 import BasicScripts from '~/components/common/BasicScripts.astro';
 import ContextMenu from '~/components/common/ContextMenu.astro';
+import CommandPalette from '~/components/common/CommandPalette.astro';
 import { getLangFromUrl } from '~/utils/i18n';
 
 // Comment the line below to disable View Transitions
@@ -51,6 +52,7 @@ const htmlLang = getLangFromUrl(Astro.url) === 'en' ? 'en' : language;
     <slot />
 
     <ContextMenu />
+    <CommandPalette />
     <BasicScripts />
   </body>
 </html>

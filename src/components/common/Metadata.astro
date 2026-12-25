@@ -7,6 +7,7 @@ import type { Props as AstroSeoProps } from '@astrolib/seo';
 import { SITE, METADATA, I18N } from 'astrowind:config';
 import type { MetaData } from '~/types';
 import { getCanonical } from '~/utils/permalinks';
+import { getLangFromUrl } from '~/utils/i18n';
 
 import { adaptOpenGraphImages } from '~/utils/images';
 
@@ -63,6 +64,23 @@ const seoProps: AstroSeoProps = merge(
     twitter: twitter,
   }
 );
+
+// 页面未显式指定分享图时，自动生成带该页标题/描述的动态 OG 图（中英双语）
+if (!openGraph?.images?.length) {
+  const lang = getLangFromUrl(Astro.url);
+  const ogTitle = String(seoProps.title || METADATA?.title?.default || '');
+  const ogDesc = String(seoProps.description || METADATA?.description || '');
+  const params = new URLSearchParams({ title: ogTitle, lang });
+  if (ogDesc) params.set('desc', ogDesc);
+  seoProps.openGraph = {
+    ...seoProps.openGraph,
+    locale: lang === 'en' ? 'en_US' : 'zh_CN',
+    images: [{ url: `/og?${params.toString()}`, width: 1200, height: 630 }],
+  };
+  seoProps.twitter = { ...seoProps.twitter, cardType: 'summary_large_image' };
+}
+
+const adaptedOpenGraph = await adaptOpenGraphImages(seoProps?.openGraph, Astro.site);
 ---
 
-<AstroSeo {...{ ...seoProps, openGraph: await adaptOpenGraphImages(seoProps?.openGraph, Astro.site) }} />
+<AstroSeo {...{ ...seoProps, openGraph: adaptedOpenGraph }} />

@@ -64,6 +64,10 @@ export const adaptOpenGraphImages = async (
   const adaptedImages = await Promise.all(
     images.map(async (image) => {
       if (image?.url) {
+        // 动态 OG 图端点：直接拼绝对地址并透传，不做静态图片优化
+        if (image.url.startsWith('/og')) {
+          return { ...image, url: new URL(image.url, astroSite).href };
+        }
         const resolvedImage = (await findImage(image.url)) as ImageMetadata | string | undefined;
         if (!resolvedImage) {
           return {
