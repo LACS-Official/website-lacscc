@@ -1,0 +1,25 @@
+{
+  "updatedAt": "2027-01-01",
+  "articles": [
+    {
+      "id": "demo-website-2-0",
+      "title": "领创工作室官网 2.0 正式上线",
+      "digest": "全新 Astro 5 架构、中英双语、全站搜索与动态 OG 分享图已就绪，欢迎体验与反馈。",
+      "cover": "https://img-g.lacs.cc/file/lacswebsite/1770644464021_工作室背景_baizi.webp",
+      "url": "https://mp.weixin.qq.com/s/example-website-2-0",
+      "date": "2026-12-25",
+      "top": true,
+      "source": "微信公众号"
+    },
+    {
+      "id": "demo-year-review",
+      "title": "2026 年度回顾：工具、内容与社区",
+      "digest": "从玩机工具到全栈定制服务，一起回顾这一年的重要节点。",
+      "cover": "https://img-g.lacs.cc/file/lacswebsite/1770644464021_工作室背景_baizi.webp",
+      "url": "https://mp.weixin.qq.com/s/example-year-review",
+      "date": "2026-12-20",
+      "top": false,
+      "source": "微信公众号"
+    }
+  ]
+}

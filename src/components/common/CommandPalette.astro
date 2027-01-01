@@ -10,6 +10,7 @@ const CMD_I18N = {
     hintClose: '关闭',
     groups: {
       pages: '站内页面',
+      news: '新闻动态',
       projects: '项目作品',
       sites: '分站平台',
       media: '媒体平台',
@@ -17,9 +18,8 @@ const CMD_I18N = {
     },
     fallbackPages: [
       { title: '首页', url: '/', group: 'pages' },
-      { title: '项目展示', url: '/#projects', group: 'pages' },
+      { title: '最新动态', url: '/news', group: 'pages' },
       { title: '分站矩阵', url: '/#sites', group: 'pages' },
-      { title: '关于我们', url: '/#about', group: 'pages' },
       { title: '联系我们', url: '/contact', group: 'pages' },
       { title: '软件定制', url: '/services', group: 'pages' },
       { title: '远程刷机', url: '/ycsj', group: 'pages' },
@@ -35,6 +35,7 @@ const CMD_I18N = {
     hintClose: 'Close',
     groups: {
       pages: 'Pages',
+      news: 'News',
       projects: 'Projects',
       sites: 'Sites',
       media: 'Channels',
@@ -42,9 +43,8 @@ const CMD_I18N = {
     },
     fallbackPages: [
       { title: 'Home', url: '/en', group: 'pages' },
-      { title: 'Projects', url: '/en#projects', group: 'pages' },
+      { title: 'News', url: '/en/news', group: 'pages' },
       { title: 'Sites', url: '/en#sites', group: 'pages' },
-      { title: 'About', url: '/en#about', group: 'pages' },
       { title: 'Contact', url: '/en/contact', group: 'pages' },
       { title: 'Services', url: '/en/services', group: 'pages' },
       { title: 'Flash Tool', url: '/en/ycsj', group: 'pages' },
@@ -115,7 +115,7 @@ const CMD_I18N = {
     const currentLang = () =>
       location.pathname === '/en' || location.pathname.startsWith('/en/') ? 'en' : 'zh';
     const dict = () => CMD_I18N[currentLang()];
-    const groupOrder = ['pages', 'projects', 'sites', 'media', 'groups'];
+    const groupOrder = ['pages', 'news', 'projects', 'sites', 'media', 'groups'];
 
     const applyI18n = () => {
       const d = dict();

@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { fetchWithRetry } from '~/utils/utils';
 import { ui } from '~/utils/i18n';
+import newsData from '../../../public/data/news.json';
 
 export const prerender = false;
 
@@ -10,7 +11,7 @@ interface SearchItem {
   title: string;
   desc?: string;
   url: string;
-  group: 'pages' | 'projects' | 'sites' | 'media' | 'groups';
+  group: 'pages' | 'projects' | 'sites' | 'media' | 'groups' | 'news';
   external?: boolean;
   keywords?: string;
 }
@@ -43,8 +44,8 @@ const buildIndex = async (lang: 'zh' | 'en'): Promise<SearchItem[]> => {
   // 站内页面锚点
   const pages: SearchItem[] = [
     { title: t('nav.home'), url: en ? '/en' : '/', group: 'pages' },
-    { title: t('nav.projects') || t('section.projects.title'), url: `${base}/#projects`, group: 'pages' },
-    { title: t('nav.about'), url: `${base}/#about`, group: 'pages' },
+    { title: t('nav.news') || t('news.title'), url: `${base}/news`, group: 'pages' },
+    { title: t('section.news.title'), url: `${base}/#news`, group: 'pages' },
     { title: t('section.sites.title'), url: `${base}/#sites`, group: 'pages' },
     { title: t('section.friends.title'), url: `${base}/#friends`, group: 'pages' },
     { title: t('nav.contact'), url: `${base}/contact`, group: 'pages' },
@@ -54,6 +55,29 @@ const buildIndex = async (lang: 'zh' | 'en'): Promise<SearchItem[]> => {
     { title: t('nav.ycsj'), url: `${base}/ycsj`, group: 'pages' },
     { title: t('nav.donate'), url: `${base}/donate`, group: 'pages' },
   ];
+
+  // 新闻文章（半自动同步的微信公众号文章）
+  interface NewsArticle {
+    id: string;
+    title: string;
+    digest?: string;
+    url: string;
+    date?: string;
+    top?: boolean;
+  }
+  const rawNews: NewsArticle[] = Array.isArray(newsData)
+    ? (newsData as NewsArticle[])
+    : ((newsData as { articles?: NewsArticle[] })?.articles ?? []);
+  const newsItems: SearchItem[] = rawNews
+    .filter((a) => a.url)
+    .map((a) => ({
+      title: a.title,
+      desc: a.digest || a.date || '',
+      url: a.url,
+      group: 'news' as const,
+      external: true,
+      keywords: `${a.title} ${a.digest || ''} ${a.date || ''}`.toLowerCase(),
+    }));
 
   const [projects, sites, platforms, groups] = await Promise.all([
     fetchJson('projects'),
@@ -125,7 +149,7 @@ const buildIndex = async (lang: 'zh' | 'en'): Promise<SearchItem[]> => {
     };
   });
 
-  return [...pages, ...projectItems, ...siteItems, ...mediaItems, ...groupItems];
+  return [...pages, ...newsItems, ...projectItems, ...siteItems, ...mediaItems, ...groupItems];
 };
 
 export const GET: APIRoute = async ({ url, request }) => {

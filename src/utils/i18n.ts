@@ -36,6 +36,7 @@ export const ui = {
     'nav.contact': '联系我们',
     'nav.ycsj': '远程刷机',
     'nav.donate': '捐赠我们',
+    'nav.news': '最新动态',
     'nav.menu': '导航菜单',
 
     // Hero 首页
@@ -46,6 +47,17 @@ export const ui = {
     'hero.subtitle': '致力于移动设备工具开发与数字内容创作的创新团队，为您提供高质量、纯净、极简的软件体验。',
     'hero.btn.projects': '探索项目',
     'hero.btn.sites': '分站矩阵',
+
+    'hero.btn.news': '最新动态',
+
+    // 首页最新动态版块
+    'section.news.title': '最新动态',
+    'section.news.subtitle': '来自领创工作室微信公众号的最新动态与公告',
+    'section.news.viewAll': '查看全部',
+
+    // Hero 要闻轮播
+    'hero.news.tag': '工作室要闻',
+    'hero.news.read': '阅读原文',
 
     // 区域标题
     'section.projects.title': '我们的项目作品',
@@ -302,6 +314,20 @@ export const ui = {
     'about.timeline.3.desc': '关键年。澎湃解锁工具箱用户破万，玩机管家发布（22000+设备管理）。B站粉丝突破 1.5W，Csdn 粉丝破千，哈基创小程序用户突破 2000。',
     'about.timeline.4.title': '持续进化',
     'about.timeline.4.desc': '持续创新，探索更多可能性。我们将继续深耕玩机领域与内容创作，为用户带来更多极致的工具与体验。',
+
+    // 新闻动态子页面
+    'news.meta.title': '新闻动态 - 领创工作室',
+    'news.meta.desc': '来自领创工作室微信公众号的最新动态、版本发布与官方公告。',
+    'news.title': '新闻动态',
+    'news.subtitle': '来自领创工作室微信公众号的最新动态、版本发布与官方公告。',
+    'news.updated': '最近更新',
+    'news.top': '置顶',
+    'news.read': '阅读原文',
+    'news.empty.title': '暂无新闻',
+    'news.empty.hint': '工作室的最新动态会第一时间发布在微信公众号，欢迎关注。',
+    'news.cta.title': '想第一时间获取动态？',
+    'news.cta.desc': '关注我们的微信公众号与社群，新版本、新文章、新活动不再错过。',
+    'news.cta.btn': '前往媒体平台',
   },
   en: {
     // 导航
@@ -312,6 +338,7 @@ export const ui = {
     'nav.contact': 'Contact',
     'nav.ycsj': 'Flash Tool',
     'nav.donate': 'Donate',
+    'nav.news': 'News',
     'nav.menu': 'Navigation Menu',
 
     // Hero 首页
@@ -323,6 +350,16 @@ export const ui = {
       'An innovative team dedicated to mobile device tool development and digital content creation, delivering refined and minimalist software experiences.',
     'hero.btn.projects': 'Explore Projects',
     'hero.btn.sites': 'Our Platforms',
+    'hero.btn.news': 'Latest Updates',
+
+    // Homepage news section
+    'section.news.title': 'Latest Updates',
+    'section.news.subtitle': 'The latest updates and announcements from our WeChat account',
+    'section.news.viewAll': 'View all',
+
+    // Hero news carousel
+    'hero.news.tag': 'Studio News',
+    'hero.news.read': 'Read Article',
 
     // 区域标题
     'section.projects.title': 'Our Projects',
@@ -582,6 +619,20 @@ export const ui = {
     'about.timeline.3.desc': 'A pivotal year: the HyperOS Unlock Toolbox surpassed 10,000 users, Device Manager launched (22,000+ devices), Bilibili followers exceeded 15K, CSDN followers passed 1,000, and the Hajichuang mini-program reached 2,000 users.',
     'about.timeline.4.title': 'Evolving Forward',
     'about.timeline.4.desc': 'We keep innovating and exploring new possibilities, continuing to push forward in device tooling and content creation to bring users better tools and experiences.',
+
+    // News page
+    'news.meta.title': 'News - LACS',
+    'news.meta.desc': 'The latest updates, releases and announcements from Lead And Create Studio on WeChat.',
+    'news.title': 'News & Updates',
+    'news.subtitle': 'The latest updates, releases and announcements from LACS, synced from our official WeChat account.',
+    'news.updated': 'Last updated',
+    'news.top': 'Pinned',
+    'news.read': 'Read on WeChat',
+    'news.empty.title': 'No news yet',
+    'news.empty.hint': 'Latest updates are published on our WeChat account first. Stay tuned.',
+    'news.cta.title': 'Want updates first?',
+    'news.cta.desc': 'Follow our WeChat account and communities to never miss a release, article or event.',
+    'news.cta.btn': 'Our Media Platforms',
   },
 };
 

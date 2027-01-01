@@ -4,13 +4,33 @@ export const prerender = false;
 
 import Layout from '~/layouts/PageLayout.astro';
 
-import Content from '~/components/widgets/Content.astro';
-import Projects from '~/components/widgets/Projects.astro';
 import Sites from '~/components/widgets/Sites.astro';
 import FriendlyLinks from '~/components/widgets/FriendlyLinks.astro';
 import Modal from '~/components/Modal.astro';
-import type { Project, Site, ApiSiteResponse } from '~/types';
+import type { Site, ApiSiteResponse } from '~/types';
 import { getLangFromUrl, useTranslations } from '~/utils/i18n';
+import newsData from '../../public/data/news.json';
+
+// Hero 轮播要闻：置顶优先 + 日期倒序，最多 5 条
+interface NewsArticle {
+  id: string;
+  title: string;
+  digest?: string;
+  cover?: string;
+  url: string;
+  date?: string;
+  top?: boolean;
+  source?: string;
+}
+const allNews: NewsArticle[] = Array.isArray(newsData)
+  ? (newsData as NewsArticle[])
+  : ((newsData as { articles?: NewsArticle[] })?.articles ?? []);
+const sortedNews: NewsArticle[] = allNews
+  .slice()
+  .sort((a, b) => (b.top ? 1 : 0) - (a.top ? 1 : 0) || (b.date || '').localeCompare(a.date || ''));
+// Hero 轮播最多 5 条；首页"最新动态"版块取前 4 条
+const heroSlides = sortedNews.slice(0, 5);
+const homeNews = sortedNews.slice(0, 4);
 
 // 语言与字典
 const currentLang = getLangFromUrl(Astro.url);
@@ -23,40 +43,6 @@ import { fetchWithRetry } from '~/utils/utils';
 
 // API 配置
 const API_BASE_URL = 'https://api-g.lacs.cc/api';
-
-// 接口字段解析兜底：字段缺失/类型异常时给默认值，避免渲染崩坏
-const normalizeProject = (raw: Record<string, unknown>): Project => {
-  const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
-  return {
-    id: Number(raw.id) || 0,
-    category: str(raw.category) || undefined,
-    categoryName: str(raw.categoryName) || undefined,
-    title: str(raw.title) || '未命名项目',
-    description: str(raw.description),
-    platform: str(raw.platform),
-    updateDate: str(raw.updateDate),
-    link: str(raw.link) || '#',
-    icon: str(raw.icon),
-    background: str(raw.background) || undefined,
-    pLanguage: Array.isArray(raw.pLanguage) ? (raw.pLanguage as string[]) : undefined,
-  };
-};
-
-// 获取项目数据（失败降级为空列表，不阻塞页面渲染）
-const fetchProjects = async (): Promise<Project[]> => {
-  try {
-    const response = await fetchWithRetry(`${API_BASE_URL}/info-management/projects`, {}, 1, 500, 5000);
-    if (response && response.ok) {
-      const result = await response.json();
-      if (result.success && Array.isArray(result.data)) {
-        return result.data.map(normalizeProject);
-      }
-    }
-  } catch (error) {
-    console.error('获取项目数据失败:', error instanceof Error ? error.message : error);
-  }
-  return [];
-};
 
 // 获取站点数据（失败降级为空列表）
 const fetchSites = async (): Promise<Site[]> => {
@@ -91,8 +77,8 @@ const fetchSites = async (): Promise<Site[]> => {
   return [];
 };
 
-// 并行拉取，缩短首屏等待
-const [projectsData, sitesData] = await Promise.all([fetchProjects(), fetchSites()]);
+// 拉取分站数据（失败降级为空列表，不阻塞页面渲染）
+const sitesData = await fetchSites();
 
 // 分站矩阵只展示标记为 AboutUs 的站点，其余作为友情链接
 const featuredSites = sitesData.filter((site) => site.isShowInAboutUs);
@@ -103,54 +89,6 @@ const metadata = {
   ignoreTitleTemplate: true,
 };
 
-// 快捷跳转链接配置
-const quickLinks = [
-  {
-    title: t('quick.link.contact.title'),
-    description: t('quick.link.contact.desc'),
-    href: isEn ? '/en/contact' : '/contact',
-    icon: 'M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z',
-    iconBgClass: 'bg-blue-50 dark:bg-blue-900/10',
-    iconTextClass: 'text-blue-600 dark:text-blue-400',
-    hoverArrowBgClass: 'group-hover:bg-blue-600',
-  },
-  {
-    title: t('quick.link.media.title'),
-    description: t('quick.link.media.desc'),
-    href: isEn ? '/en/contact#media-platforms' : '/contact#media-platforms',
-    icon: 'M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z',
-    iconBgClass: 'bg-purple-50 dark:bg-purple-900/10',
-    iconTextClass: 'text-purple-600 dark:text-purple-400',
-    hoverArrowBgClass: 'group-hover:bg-purple-600',
-  },
-  {
-    title: t('quick.link.group.title'),
-    description: t('quick.link.group.desc'),
-    href: isEn ? '/en/contact#qun-group' : '/contact#qun-group',
-    icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z',
-    iconBgClass: 'bg-green-50 dark:bg-green-900/10',
-    iconTextClass: 'text-green-600 dark:text-green-400',
-    hoverArrowBgClass: 'group-hover:bg-green-600',
-  },
-  {
-    title: t('quick.link.flash.title'),
-    description: t('quick.link.flash.desc'),
-    href: isEn ? '/en/ycsj' : '/ycsj',
-    icon: 'M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z',
-    iconBgClass: 'bg-orange-50 dark:bg-orange-900/10',
-    iconTextClass: 'text-orange-600 dark:text-orange-400',
-    hoverArrowBgClass: 'group-hover:bg-orange-600',
-  },
-  {
-    title: t('quick.link.donate.title'),
-    description: t('quick.link.donate.desc'),
-    href: isEn ? '/en/donate' : '/donate',
-    icon: 'M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z',
-    iconBgClass: 'bg-red-50 dark:bg-red-900/10',
-    iconTextClass: 'text-red-600 dark:text-red-400',
-    hoverArrowBgClass: 'group-hover:bg-red-600',
-  },
-];
 ---
 
 <Layout metadata={metadata}>
@@ -177,12 +115,13 @@ const quickLinks = [
   <section
     class="hero-section relative min-h-[55vh] md:min-h-[70vh] lg:h-screen w-full not-prose overflow-hidden flex items-center justify-center bg-white dark:bg-[#0a0a0a] lg:bg-transparent"
   >
-    <!-- 视频背景（大屏幕） -->
+    <!-- 视频背景（大屏幕）：有要闻时播完自动切轮播，无要闻则循环 -->
     <video
+      id="hero-video"
       autoplay
       muted
       playsinline
-      loop
+      {...(heroSlides.length ? {} : { loop: true })}
       poster="https://img-g.lacs.cc/file/lacswebsite/1770644464021_工作室背景_baizi.webp"
       class="hidden lg:block absolute inset-0 w-full h-full object-cover z-0"
     >
@@ -204,6 +143,80 @@ const quickLinks = [
       class="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_100%,#000_70%,transparent_100%)] pointer-events-none z-[3]"
     >
     </div>
+
+    <!-- 要闻轮播（大屏：工作室动画播完后自动切入，轮完一轮回到动画） -->
+    {
+      heroSlides.length > 0 && (
+        <div
+          id="hero-news"
+          class="hidden lg:flex absolute inset-0 z-30 flex-col items-center justify-center"
+          aria-hidden="true"
+        >
+          {heroSlides.map((slide, i) => (
+            <div
+              class="hero-news-slide absolute inset-0 opacity-0 pointer-events-none transition-opacity duration-700 ease-out flex items-center justify-center"
+              data-index={i}
+            >
+              {slide.cover ? (
+                <img
+                  src={slide.cover}
+                  alt=""
+                  loading="lazy"
+                  class="absolute inset-0 w-full h-full object-cover bg-[#0a0f1e]"
+                />
+              ) : (
+                <div class="absolute inset-0 bg-[linear-gradient(135deg,#0a0f1e_0%,#12224a_60%,#1e3a8a_100%)]" />
+              )}
+              <div class="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,15,40,0.66)_0%,rgba(8,15,40,0.55)_45%,rgba(15,23,42,0.72)_100%)]" />
+
+              <div class="relative max-w-2xl w-full px-8 text-center text-white flex flex-col items-center">
+                <span class="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold tracking-wide px-3.5 py-1.5 rounded-full bg-white/12 border border-white/20 backdrop-blur-sm text-blue-200 mb-5">
+                  <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M2 5a2 2 0 012-2h8a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V5zm14-2a2 2 0 012 2v8a2 2 0 01-2 2V3z" />
+                  </svg>
+                  {t('hero.news.tag')}
+                </span>
+                <h2 class="text-xl sm:text-3xl lg:text-4xl font-bold leading-snug tracking-tight mb-4 drop-shadow-md">
+                  {slide.title}
+                </h2>
+                {slide.digest && (
+                  <p class="text-xs sm:text-sm lg:text-base text-slate-200/90 leading-relaxed line-clamp-3 mb-6 max-w-xl">
+                    {slide.digest}
+                  </p>
+                )}
+                <div class="flex items-center gap-3 sm:gap-4 text-xs sm:text-sm">
+                  {slide.date && (
+                    <span class="text-slate-300/80 font-mono">{slide.date}</span>
+                  )}
+                  <a
+                    href={slide.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="pointer-events-auto inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/15 border border-white/25 backdrop-blur-sm text-white font-medium hover:bg-white/25 transition-all"
+                  >
+                    {t('hero.news.read')}
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                    </svg>
+                  </a>
+                </div>
+              </div>
+            </div>
+          ))}
+
+          <!-- 轮播进度点 -->
+          <div class="absolute bottom-16 lg:bottom-20 left-1/2 -translate-x-1/2 flex items-center gap-2 pointer-events-auto">
+            {heroSlides.map((slide, i) => (
+              <button
+                class="hero-news-dot w-2 h-2 rounded-full bg-white/40 hover:bg-white/70 transition-all cursor-pointer"
+                data-dot={i}
+                aria-label={slide.title}
+              />
+            ))}
+          </div>
+        </div>
+      )
+    }
 
     <!-- 主要内容 -->
     <div class="relative w-full px-4 sm:px-8 lg:px-12 z-20 py-8 md:py-16 lg:py-0 mt-2 md:mt-8 lg:mt-0">
@@ -240,8 +253,8 @@ const quickLinks = [
 
         <!-- 行动召唤按钮 - 人文平滑大药丸按钮 -->
         <div class="flex flex-col sm:flex-row gap-3 sm:gap-3.5 justify-center w-full sm:w-auto">
-          <a href={isEn ? '/en#projects' : '#projects'} class="btn-apple-primary text-xs sm:text-base py-3 sm:py-3.5">
-            {t('hero.btn.projects')}
+          <a href={isEn ? '/en#news' : '#news'} class="btn-apple-primary text-xs sm:text-base py-3 sm:py-3.5">
+            {t('hero.btn.news')}
           </a>
           <a
             href={isEn ? '/en#sites' : '#sites'}
@@ -268,13 +281,85 @@ const quickLinks = [
     </div>
   </section>
 
-  <!-- Projects Widget ****************** -->
+  <!-- Latest News Widget ****************** -->
 
-  <Projects id="projects" title={t('section.projects.title')} projects={projectsData}>
-    <Fragment slot="bg">
-      <div class="absolute inset-0 bg-[#f5f5f7] dark:bg-[#111112]"></div>
-    </Fragment>
-  </Projects>
+  <section id="news" class="relative not-prose py-16 md:py-24 bg-[#f5f5f7] dark:bg-[#111112] overflow-hidden">
+    <div class="relative max-w-5xl mx-auto px-4 sm:px-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 md:mb-10">
+        <div>
+          <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-slate-900 dark:text-white">
+            {t('section.news.title')}
+          </h2>
+          <p class="mt-2 text-xs sm:text-sm text-slate-500 dark:text-slate-400">{t('section.news.subtitle')}</p>
+        </div>
+        <a
+          href={isEn ? '/en/news' : '/news'}
+          class="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors shrink-0"
+        >
+          {t('section.news.viewAll')}
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+          </svg>
+        </a>
+      </div>
+
+      {
+        homeNews.length > 0 ? (
+          <div class="grid gap-3 sm:gap-4 md:grid-cols-2">
+            {homeNews.map((article) => (
+              <article class="card-craft group relative flex gap-3.5 sm:gap-4 p-3.5 sm:p-4 rounded-2xl overflow-hidden">
+                <a
+                  href={article.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="absolute inset-0 z-20 rounded-2xl"
+                  aria-label={article.title}
+                />
+                <div class="w-28 h-20 sm:w-40 sm:h-28 shrink-0 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800/60 relative">
+                  {article.cover ? (
+                    <img
+                      src={article.cover}
+                      alt={article.title}
+                      loading="lazy"
+                      class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  ) : (
+                    <div class="absolute inset-0 bg-[linear-gradient(135deg,#12224a_0%,#1e3a8a_100%)] flex items-center justify-center">
+                      <svg class="w-8 h-8 text-white/40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13h-9a2 2 0 01-2-2v-7a2 2 0 012-2h9a2 2 0 012 2v7a2 2 0 01-2 2z" />
+                      </svg>
+                    </div>
+                  )}
+                </div>
+                <div class="flex-1 min-w-0 flex flex-col justify-center">
+                  <div class="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-slate-400 dark:text-slate-500 font-mono mb-1">
+                    {article.top && (
+                      <span class="text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+                        {t('news.top')}
+                      </span>
+                    )}
+                    {article.date && <span>{article.date}</span>}
+                  </div>
+                  <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug line-clamp-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                    {article.title}
+                  </h3>
+                  {article.digest && (
+                    <p class="hidden sm:block text-xs text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-1 mt-1">
+                      {article.digest}
+                    </p>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div class="card-craft rounded-2xl py-12 text-center text-sm text-slate-500 dark:text-slate-400">
+            {t('news.empty.title')} · {t('news.empty.hint')}
+          </div>
+        )
+      }
+    </div>
+  </section>
 
   <!-- Sites Widget ****************** -->
 
@@ -284,135 +369,93 @@ const quickLinks = [
 
   <FriendlyLinks id="friends" sites={friendSites} />
 
-  <!-- About Widget ******************* -->
-
-  <Content id="about" title={t('section.about.title')}>
-    <Fragment slot="content">
-      <div class="mb-6 md:mb-12">
-        <p class="text-sm sm:text-base md:text-lg text-slate-600 dark:text-slate-400 mb-6 md:mb-8 leading-relaxed">
-          {t('section.about.desc')}
-        </p>
-
-        <!-- Bento 历程展示 (Apple 连续大圆角卡片) -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 md:gap-6 relative z-10">
-          <!-- 2020-2021 -->
-          <div class="card-craft p-4 sm:p-6 relative overflow-hidden">
-            <div
-              class="text-2xl sm:text-4xl font-black watermark-number absolute top-3.5 right-3.5 sm:top-4 sm:right-4"
-            >
-              2020/21
-            </div>
-            <h4
-              class="font-bold text-base sm:text-lg text-blue-600 dark:text-blue-400 mb-1.5 sm:mb-2 flex items-center gap-2"
-            >
-              <span class="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-400"></span> {t('about.timeline.1.title')}
-            </h4>
-            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-              {t('about.timeline.1.desc')}
-            </p>
-          </div>
-
-          <!-- 2022-2023 -->
-          <div class="card-craft p-4 sm:p-6 relative overflow-hidden">
-            <div
-              class="text-2xl sm:text-4xl font-black watermark-number absolute top-3.5 right-3.5 sm:top-4 sm:right-4"
-            >
-              2022/23
-            </div>
-            <h4
-              class="font-bold text-base sm:text-lg text-blue-600 dark:text-blue-400 mb-1.5 sm:mb-2 flex items-center gap-2"
-            >
-              <span class="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-400"></span> {t('about.timeline.2.title')}
-            </h4>
-            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-              {t('about.timeline.2.desc')}
-            </p>
-          </div>
-
-          <!-- 2024-2025 -->
-          <div class="card-craft p-4 sm:p-6 relative overflow-hidden">
-            <div
-              class="text-2xl sm:text-4xl font-black watermark-number absolute top-3.5 right-3.5 sm:top-4 sm:right-4"
-            >
-              2024/25
-            </div>
-            <h4
-              class="font-bold text-base sm:text-lg text-blue-600 dark:text-blue-400 mb-1.5 sm:mb-2 flex items-center gap-2"
-            >
-              <span class="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-400"></span> {t('about.timeline.3.title')}
-            </h4>
-            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-              {t('about.timeline.3.desc')}
-            </p>
-          </div>
-
-          <!-- 未来展望 -->
-          <div class="card-craft p-4 sm:p-6 relative overflow-hidden">
-            <div
-              class="text-2xl sm:text-4xl font-black watermark-number absolute top-3.5 right-3.5 sm:top-4 sm:right-4"
-            >
-              2026+
-            </div>
-            <h4
-              class="font-bold text-base sm:text-lg text-blue-600 dark:text-blue-400 mb-1.5 sm:mb-2 flex items-center gap-2"
-            >
-              <span class="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-400"></span> {t('about.timeline.4.title')}
-            </h4>
-            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed italic">
-              {t('about.timeline.4.desc')}
-            </p>
-          </div>
-        </div>
-      </div>
-    </Fragment>
-    <Fragment slot="callToAction">
-      <a href={isEn ? '/en/contact' : '/contact'} class="btn-primary">{t('nav.contact')}</a>
-    </Fragment>
-    <Fragment slot="image">
-      <div class="space-y-4 sm:space-y-6 p-2 sm:p-6">
-        <h3 class="text-lg sm:text-xl md:text-2xl font-bold text-slate-800 dark:text-white text-center"
-          >{t('section.about.jump')}</h3
-        >
-
-        <div class="grid grid-cols-2 lg:grid-cols-1 gap-2 sm:gap-3 md:gap-4">
-          {
-            quickLinks.map((link) => (
-              <a
-                href={link.href}
-                class="card-craft flex items-center gap-2.5 sm:gap-3.5 p-2.5 sm:p-3.5 md:p-4 rounded-2xl group transition-all"
-              >
-                <div
-                  class={`w-9 h-9 sm:w-10 sm:h-10 md:w-12 md:h-12 ${link.iconBgClass} rounded-xl flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105`}
-                >
-                  <svg
-                    class={`w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 ${link.iconTextClass}`}
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={link.icon} />
-                  </svg>
-                </div>
-                <div class="flex-1 min-w-0">
-                  <h4 class="font-bold text-slate-800 dark:text-slate-100 text-xs sm:text-sm truncate">{link.title}</h4>
-                  <p class="hidden md:block text-xs text-slate-500 dark:text-slate-400 truncate">{link.description}</p>
-                </div>
-                <div class="text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-transform duration-200 group-hover:translate-x-0.5 shrink-0">
-                  <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                  </svg>
-                </div>
-              </a>
-            ))
-          }
-        </div>
-      </div>
-    </Fragment>
-  </Content>
+  
 
   <!-- 模态框 -->
   <Modal />
 </Layout>
+
+<script>
+  // Hero 要闻轮播：工作室动画播完自动切入，轮完一轮回到动画；兼容 View Transitions
+  const initHeroNews = () => {
+    const container = document.getElementById('hero-news');
+    const video = document.getElementById('hero-video') as HTMLVideoElement | null;
+    if (!container || container.hasAttribute('data-bound')) return;
+    container.setAttribute('data-bound', 'true');
+
+    const slides = Array.from(container.querySelectorAll<HTMLElement>('.hero-news-slide'));
+    const dots = Array.from(container.querySelectorAll<HTMLElement>('.hero-news-dot'));
+    if (!slides.length) return;
+
+    const isLg = () => window.matchMedia('(min-width: 1024px)').matches;
+    let idx = 0;
+    let timer: ReturnType<typeof setInterval> | null = null;
+
+    const show = (i: number) => {
+      idx = ((i % slides.length) + slides.length) % slides.length;
+      slides.forEach((s, j) => {
+        s.classList.toggle('opacity-100', j === idx);
+        s.classList.toggle('opacity-0', j !== idx);
+        s.classList.toggle('pointer-events-auto', j === idx);
+      });
+      dots.forEach((d, j) => {
+        d.classList.toggle('w-5', j === idx);
+        d.classList.toggle('bg-white', j === idx);
+        d.classList.toggle('bg-white/40', j !== idx);
+      });
+    };
+
+    const stop = () => {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+    };
+    const finish = () => {
+      stop();
+      container.classList.add('hidden');
+      container.setAttribute('aria-hidden', 'true');
+      if (video) {
+        try {
+          video.currentTime = 0;
+          void video.play();
+        } catch {
+          /* 自动播放失败时保持静默 */
+        }
+      }
+    };
+    const begin = () => {
+      if (!isLg() || !container.classList.contains('hidden')) return;
+      container.classList.remove('hidden');
+      container.setAttribute('aria-hidden', 'false');
+      show(0);
+      stop();
+      timer = setInterval(() => {
+        if (document.hidden) return;
+        show(idx + 1);
+        if (idx === 0) finish(); // 轮完一轮回到工作室动画
+      }, 6000);
+    };
+
+    if (video) {
+      video.addEventListener('ended', begin);
+      video.play().catch(() => {
+        // 自动播放被浏览器拦截：6 秒后直接进入轮播
+        window.setTimeout(begin, 6000);
+      });
+      // 视频长时间未启动的兜底
+      window.setTimeout(() => {
+        if (video.paused && !timer && container.classList.contains('hidden')) begin();
+      }, 9000);
+    }
+    dots.forEach((d) =>
+      d.addEventListener('click', () => show(Number(d.getAttribute('data-dot')) || 0))
+    );
+  };
+
+  initHeroNews();
+  document.addEventListener('astro:page-load', initHeroNews);
+</script>
 
 <style is:global>
   @keyframes wheel {

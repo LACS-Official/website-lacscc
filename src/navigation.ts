@@ -13,19 +13,14 @@ export const getHeaderData = (lang: Lang = 'zh') => {
         icon: 'tabler:home',
       },
       {
-        text: isEn ? 'Projects' : '项目展示',
-        href: isEn ? '/en#projects' : '/#projects',
-        icon: 'tabler:apps',
+        text: isEn ? 'News' : '最新动态',
+        href: `${prefix}/news`,
+        icon: 'tabler:news',
       },
       {
         text: isEn ? 'Services' : '软件定制',
         href: `${prefix}/services`,
         icon: 'tabler:code',
-      },
-      {
-        text: isEn ? 'About' : '关于我们',
-        href: isEn ? '/en#about' : '/#about',
-        icon: 'tabler:info-circle',
       },
       {
         text: isEn ? 'Contact' : '联系我们',

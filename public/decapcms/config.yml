@@ -2,10 +2,42 @@ backend:
   name: git-gateway
   branch: main
 
+# 本地调试：npx decap-server 后访问 /decapcms/，此配置仅本地生效
+local_backend:
+  url: http://localhost:8081/api/v1
+
 media_folder: 'src/assets/images'
 public_folder: '/_astro'
 
 collections:
+  # 前台内容：面向站点前台展示的数据文件
+  - name: 'front-site'
+    label: '前台内容'
+    files:
+      # 动态管理：编辑 public/data/news.json（首页 Hero 轮播与"最新动态"版块、/news 页共用）
+      - name: 'news'
+        label: '动态管理'
+        file: 'public/data/news.json'
+        editor:
+          preview: false
+        fields:
+          - { label: '更新日期', name: 'updatedAt', widget: 'string', hint: '格式 2027-01-01，展示在新闻页顶部' }
+          - label: '动态列表'
+            name: 'articles'
+            widget: 'list'
+            label_singular: '动态'
+            add_to_top: true
+            collapsed: true
+            fields:
+              - { label: '标题', name: 'title', widget: 'string' }
+              - { label: '摘要', name: 'digest', widget: 'text', required: false }
+              - { label: '封面图链接', name: 'cover', widget: 'string', required: false, hint: '微信公众号文章的 og:image 地址' }
+              - { label: '文章链接', name: 'url', widget: 'string', hint: 'mp.weixin.qq.com 文章地址' }
+              - { label: '发布日期', name: 'date', widget: 'string', hint: '格式 2027-01-01' }
+              - { label: '置顶', name: 'top', widget: 'boolean', default: false }
+              - { label: '来源', name: 'source', widget: 'string', default: '微信公众号', required: false }
+              - { label: 'ID', name: 'id', widget: 'string', required: false, hint: '留空将自动生成' }
+
   - name: 'post'
     label: 'Post'
     folder: 'src/data/post'
