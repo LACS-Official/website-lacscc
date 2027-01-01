@@ -1,36 +1,18 @@
 ---
-// 新闻动态：半自动同步微信公众号文章（路线 D，数据源 public/data/news.json）
-// 数据在构建时读取，更新 news.json 并推送后 Vercel 自动重建生效；预渲染以获得 SEO 与 sitemap 收录
+// 新闻动态：数据来自 api-g.lacs.cc 动态接口（honoapi 管理面板"前台内容·动态管理"维护），
+// 接口不可用时降级 public/data/news.json；预渲染以获得 SEO 与 sitemap 收录
 export const prerender = true;
 
 import Layout from '~/layouts/PageLayout.astro';
 import { getLangFromUrl, useTranslations } from '~/utils/i18n';
-import newsData from '../../public/data/news.json';
+import { loadSiteNews, sortNews } from '~/utils/site-news';
 
 const currentLang = getLangFromUrl(Astro.url);
 const isEn = currentLang === 'en';
 const t = useTranslations(currentLang);
 
-interface NewsArticle {
-  id: string;
-  title: string;
-  digest?: string;
-  cover?: string;
-  url: string;
-  date?: string;
-  top?: boolean;
-  source?: string;
-}
-const raw = (Array.isArray(newsData)
-  ? (newsData as NewsArticle[])
-  : ((newsData as { articles?: NewsArticle[] })?.articles ?? [])) as NewsArticle[];
-
-const articles = raw
-  .filter((a) => a.url)
-  .slice()
-  .sort((a, b) => (b.top ? 1 : 0) - (a.top ? 1 : 0) || (b.date || '').localeCompare(a.date || ''));
-
-const updatedAt = (newsData as { updatedAt?: string })?.updatedAt || '';
+const articles = sortNews(await loadSiteNews());
+const updatedAt = articles.reduce((latest, a) => ((a.date || '') > latest ? (a.date || '') : latest), '');
 
 const metadata = {
   title: t('news.meta.title'),

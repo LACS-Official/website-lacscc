@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { fetchWithRetry } from '~/utils/utils';
 import { ui } from '~/utils/i18n';
-import newsData from '../../../public/data/news.json';
+import { loadSiteNews } from '~/utils/site-news';
 
 export const prerender = false;
 
@@ -56,18 +56,8 @@ const buildIndex = async (lang: 'zh' | 'en'): Promise<SearchItem[]> => {
     { title: t('nav.donate'), url: `${base}/donate`, group: 'pages' },
   ];
 
-  // 新闻文章（半自动同步的微信公众号文章）
-  interface NewsArticle {
-    id: string;
-    title: string;
-    digest?: string;
-    url: string;
-    date?: string;
-    top?: boolean;
-  }
-  const rawNews: NewsArticle[] = Array.isArray(newsData)
-    ? (newsData as NewsArticle[])
-    : ((newsData as { articles?: NewsArticle[] })?.articles ?? []);
+  // 新闻文章（api-g.lacs.cc 动态接口，honoapi 管理面板维护）
+  const rawNews = await loadSiteNews();
   const newsItems: SearchItem[] = rawNews
     .filter((a) => a.url)
     .map((a) => ({

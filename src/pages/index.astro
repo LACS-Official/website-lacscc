@@ -9,26 +9,10 @@ import FriendlyLinks from '~/components/widgets/FriendlyLinks.astro';
 import Modal from '~/components/Modal.astro';
 import type { Site, ApiSiteResponse } from '~/types';
 import { getLangFromUrl, useTranslations } from '~/utils/i18n';
-import newsData from '../../public/data/news.json';
+import { loadSiteNews, sortNews, type NewsArticle } from '~/utils/site-news';
 
-// Hero 轮播要闻：置顶优先 + 日期倒序，最多 5 条
-interface NewsArticle {
-  id: string;
-  title: string;
-  digest?: string;
-  cover?: string;
-  url: string;
-  date?: string;
-  top?: boolean;
-  source?: string;
-}
-const allNews: NewsArticle[] = Array.isArray(newsData)
-  ? (newsData as NewsArticle[])
-  : ((newsData as { articles?: NewsArticle[] })?.articles ?? []);
-const sortedNews: NewsArticle[] = allNews
-  .slice()
-  .sort((a, b) => (b.top ? 1 : 0) - (a.top ? 1 : 0) || (b.date || '').localeCompare(a.date || ''));
-// Hero 轮播最多 5 条；首页"最新动态"版块取前 4 条
+// Hero 轮播与"最新动态"版块数据：api-g.lacs.cc 动态接口优先，本地 JSON 降级
+const sortedNews: NewsArticle[] = sortNews(await loadSiteNews());
 const heroSlides = sortedNews.slice(0, 5);
 const homeNews = sortedNews.slice(0, 4);
 

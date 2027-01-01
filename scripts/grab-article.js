@@ -85,7 +85,7 @@ function decode(s) {
     .trim();
 }
 
-function pickDate(html, url) {
+function pickDate(html) {
   const m = html.match(/var\s+createTime\s*=\s*['"]([^'"]+)['"]/);
   if (m) {
     const d = m[1].match(/\d{4}-\d{1,2}-\d{1,2}/);
@@ -124,7 +124,7 @@ async function grab(target) {
   }
 
   const cover = metaOf(html, 'og:image') || metaOf(html, 'twitter:image');
-  const date = pickDate(html, target);
+  const date = pickDate(html);
 
   return {
     id: 'wx-' + (target.match(/[?&]sn=([^&]+)/)?.[1] || Date.now()),
