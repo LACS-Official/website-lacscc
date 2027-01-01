@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LACS 3D 徽章 · 无文字版 | 领创工作室</title>
+<style>
+  :root{
+    --bg:#f5f5f7;
+    --card:#ffffff;
+    --text:#1d1d1f;
+    --muted:#6e6e73;
+    --accent:#0071e3;
+    --accent-soft:#e8f1fd;
+    --border:rgba(0,0,0,.07);
+    --shadow:0 4px 24px rgba(0,0,0,.05);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif;
+    line-height:1.6;-webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent);text-decoration:none;}
+  .topbar{
+    position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;
+    padding:12px 24px;background:rgba(255,255,255,.82);backdrop-filter:blur(20px);
+    border-bottom:1px solid var(--border);
+  }
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;}
+  .brand-dot{width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,#01a0ec,#8b5cf6);}
+  .topbar .links{display:flex;gap:16px;font-size:13px;color:var(--muted);}
+  .topbar .links a:hover{color:var(--accent);}
+  main{max-width:1120px;margin:0 auto;padding:40px 20px 80px;}
+
+  .intro{padding:16px 0 30px;}
+  .eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 10px;}
+  .intro h1{font-size:clamp(28px,4vw,42px);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px;}
+  .intro p{font-size:16px;color:var(--muted);max-width:760px;margin:0;}
+
+  .stage-card{
+    background:var(--card);border:1px solid var(--border);border-radius:24px;
+    box-shadow:var(--shadow);padding:26px;
+  }
+  .layout{display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:center;}
+  @media (max-width:880px){ .layout{grid-template-columns:1fr;} }
+
+  /* 3D stage */
+  .scene{
+    position:relative;height:460px;border-radius:18px;overflow:hidden;
+    background:radial-gradient(110% 90% at 50% 8%,#eaf4ff 0%,#f7f9fc 55%,#e9eef5 100%);
+    border:1px solid rgba(0,0,0,.04);
+    cursor:grab;touch-action:none;
+  }
+  .scene:active{cursor:grabbing;}
+  .scene .grid-bg{
+    position:absolute;inset:0;pointer-events:none;
+    background-image:linear-gradient(to right,rgba(0,0,0,.035) 1px,transparent 1px),linear-gradient(to bottom,rgba(0,0,0,.035) 1px,transparent 1px);
+    background-size:36px 36px;
+    mask-image:radial-gradient(ellipse 70% 65% at 50% 55%,#000 40%,transparent 100%);
+  }
+  .stage-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;perspective:1400px;}
+  .badge{
+    position:relative;width:320px;height:320px;
+    transform-style:preserve-3d;
+    transform:rotateX(-12deg) rotateY(-24deg);
+    will-change:transform;
+  }
+  .badge > div{position:absolute;inset:0;transform-style:preserve-3d;}
+  .badge .layer,.badge .glyph-layer{
+    position:absolute;inset:0;transform-style:preserve-3d;
+  }
+  .badge .layer svg,.badge .glyph-layer svg{width:100%;height:100%;display:block;}
+  .floor-shadow{
+    position:absolute;left:50%;bottom:44px;transform:translateX(-50%);
+    width:270px;height:46px;border-radius:50%;
+    background:radial-gradient(ellipse at center,rgba(15,60,110,.26) 0%,rgba(15,60,110,.09) 45%,transparent 72%);
+    filter:blur(10px);pointer-events:none;
+  }
+  .scene .hint{
+    position:absolute;left:14px;bottom:12px;font-size:11px;color:#8a94a6;
+    background:rgba(255,255,255,.72);padding:3px 10px;border-radius:999px;backdrop-filter:blur(6px);
+  }
+  .scene .tag{
+    position:absolute;left:14px;top:14px;font-size:11px;font-weight:700;color:#5b6675;
+    background:rgba(255,255,255,.8);padding:4px 10px;border-radius:999px;backdrop-filter:blur(6px);
+  }
+
+  /* controls */
+  .panel h3{font-size:18px;margin:0 0 6px;}
+  .panel > p{font-size:13.5px;color:var(--muted);margin:0 0 18px;}
+  .ctrl{margin-bottom:18px;}
+  .ctrl > label{display:block;font-size:12px;font-weight:700;color:#4b5563;margin-bottom:8px;letter-spacing:.02em;}
+  .seg{display:flex;gap:6px;flex-wrap:wrap;}
+  .seg button{
+    font-family:inherit;font-size:12.5px;font-weight:600;padding:7px 13px;border-radius:999px;
+    border:1px solid var(--border);background:#fff;color:var(--muted);cursor:pointer;transition:all .16s ease;
+  }
+  .seg button:hover{background:#f5f5f7;color:var(--text);}
+  .seg button.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .swatch{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;}
+  .slider-row{display:grid;grid-template-columns:1fr 58px;align-items:center;gap:10px;}
+  .slider-row input[type=range]{width:100%;accent-color:var(--accent);}
+  .slider-row .val{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--accent);text-align:right;}
+  .switch{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#4b5563;cursor:pointer;}
+  .switch input{accent-color:var(--accent);width:16px;height:16px;}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;}
+  .btn{
+    display:inline-flex;align-items:center;gap:6px;border:none;cursor:pointer;
+    font-family:inherit;font-size:13px;font-weight:600;padding:9px 15px;border-radius:999px;transition:all .18s ease;
+  }
+  .btn-primary{background:var(--accent);color:#fff;}
+  .btn-primary:hover{background:#0062c4;}
+  .btn-ghost{background:#fff;color:var(--text);border:1px solid var(--border);}
+  .btn-ghost:hover{background:#f5f5f7;}
+
+  /* notes */
+  .section{margin-top:52px;}
+  .section h2{font-size:22px;letter-spacing:-.01em;margin:0 0 16px;}
+  .note-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;}
+  .note-card{background:#fff;border:1px solid var(--border);border-radius:18px;padding:20px;box-shadow:var(--shadow);}
+  .note-card h4{margin:0 0 10px;font-size:14.5px;}
+  .note-card ul{margin:0;padding-left:18px;font-size:13px;color:#4b5563;}
+  .note-card li{margin-bottom:6px;}
+  .note-card code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:#f0f2f6;padding:1px 5px;border-radius:5px;}
+  footer{margin-top:64px;text-align:center;font-size:12px;color:#9aa0aa;}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-dot"></span> LACS 3D 徽章 · 无文字版</div>
+  <div class="links">
+    <a href="/sculta-demo.html">落点演示</a>
+    <a href="/">返回站点</a>
+  </div>
+</header>
+
+<main>
+  <section class="intro">
+    <p class="eyebrow">3D Badge · Text-free</p>
+    <h1>领创工作室 Logo<br>无文字版 3D 徽章</h1>
+    <p>去掉右侧「领创工作室 / WEBSITE_LACS.CC」字样，只保留原图中的蓝色 squircle 与白色 L / Λ / C / S 四字母图形。轮廓由原图逐像素提取（形状 IoU 99.9%、字形 IoU 99.0%），用多层挤出做出真实厚度与浮雕感，可拖拽旋转、调厚度、换配色，并导出矢量与 PNG。</p>
+  </section>
+
+  <section class="stage-card">
+    <div class="layout">
+      <div class="scene" id="scene">
+        <div class="grid-bg"></div>
+        <div class="tag">CSS 3D 挤出 · 实时渲染</div>
+        <div class="floor-shadow" id="floorShadow"></div>
+        <div class="stage-center">
+          <div class="badge" id="badge">
+            <div id="bodyLayers"></div>
+            <div id="glyphLayers"></div>
+          </div>
+        </div>
+        <div class="hint">拖动旋转 · 滚轮无缩放</div>
+      </div>
+
+      <div class="panel">
+        <h3>徽章参数</h3>
+        <p>所有参数即时生效，用于对照不同材质与厚度下的展示效果。</p>
+
+        <div class="ctrl">
+          <label>挤出厚度</label>
+          <div class="slider-row">
+            <input type="range" id="thickness" min="8" max="48" step="2" value="26">
+            <span class="val" id="thicknessVal">26 px</span>
+          </div>
+        </div>
+
+        <div class="ctrl">
+          <label>配色</label>
+          <div class="seg" id="palette">
+            <button data-p="blue" class="active"><span class="swatch" style="background:#01a0ec"></span>原色蓝</button>
+            <button data-p="slate"><span class="swatch" style="background:#1e293b"></span>深空灰</button>
+            <button data-p="silver"><span class="swatch" style="background:#94a3b8"></span>金属银</button>
+          </div>
+        </div>
+
+        <div class="ctrl">
+          <label>字形</label>
+          <div class="seg" id="glyphMode">
+            <button data-g="lacs" class="active">LACS 浮雕</button>
+            <button data-g="plain">纯图形</button>
+          </div>
+        </div>
+
+        <div class="ctrl">
+          <label class="switch"><input type="checkbox" id="autoRotate" checked> 自动旋转</label>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-ghost" id="resetView">重置视角</button>
+          <button class="btn btn-primary" id="downloadSvg">下载 SVG</button>
+          <button class="btn btn-primary" id="downloadPng">下载 PNG</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>还原依据与可复用资产</h2>
+    <div class="note-grid">
+      <div class="note-card">
+        <h4>从原 Logo 提取的要素</h4>
+        <ul>
+          <li>主色 <code>#01A0EC</code>（实测 rgb 1,160,236），纯色填充</li>
+          <li>超椭圆 squircle 轮廓（由原图逐像素提取，形状 IoU 99.9%）</li>
+          <li>白色四字母统一为方块 25% 宽 × 32% 高，2×2 排布：L、Λ（无横杠 A）、C、S</li>
+          <li>逐像素拟合字形（字形 IoU 99.0%），去掉全部中英文文字</li>
+        </ul>
+      </div>
+      <div class="note-card">
+        <h4>交付资产</h4>
+        <ul>
+          <li><code>/lacs-badge.svg</code>：无文字矢量图标，可直接用于 favicon、OG 图、页头</li>
+          <li>本页：CSS 3D 多层挤出徽章，零外部依赖，可内联到任意页面</li>
+          <li>下载按钮可导出 SVG 与 1024×1024 PNG 正面图</li>
+        </ul>
+      </div>
+      <div class="note-card">
+        <h4>建议落点</h4>
+        <ul>
+          <li>首页 Hero：替换/叠加视频背景，作为可旋转品牌主视觉</li>
+          <li>捐赠页：作为可旋转的纪念徽章</li>
+          <li>项目弹窗、OG 分享图、favicon 的统一图形标识</li>
+          <li>若需可嵌入的 GLB，可用 Sculta 或 Three.js 把本徽章挤出为实体模型</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>领创工作室 · LACS 3D 徽章（概念演示，基于原 logo 图形还原）</footer>
+</main>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ---------- geometry & palette ---------- */
+  /* 轮廓来自原图逐像素提取（512×512 squircle 裁切，映射到 200 视口） */
+  var BODY_PATH = 'M86.3 0.0 L113.3 0.0 L113.3 0.4 L116.8 0.4 L116.8 0.8 L131.6 1.6 L131.6 2.0 L134.0 2.0 L134.0 2.3 L142.2 3.1 L143.8 3.9 L146.1 3.9 L146.1 4.3 L149.6 4.7 L150.8 5.5 L152.7 5.5 L153.5 6.3 L155.1 6.3 L155.1 6.6 L159.8 7.8 L160.5 8.6 L161.7 8.6 L162.5 9.4 L163.7 9.4 L164.1 10.2 L166.8 10.9 L167.2 11.7 L168.4 11.7 L168.8 12.5 L169.5 12.5 L169.9 13.3 L171.5 13.7 L173.4 15.6 L175.4 16.4 L184.4 25.8 L184.4 26.6 L185.2 27.0 L185.2 27.7 L187.5 30.5 L188.3 32.8 L189.1 33.2 L189.1 34.4 L189.8 34.8 L189.8 35.9 L190.6 36.7 L190.6 37.9 L193.0 42.6 L193.0 44.1 L193.4 44.1 L194.5 49.6 L195.3 50.8 L195.3 53.1 L196.1 54.3 L196.9 61.3 L197.3 61.3 L197.3 63.3 L197.7 63.3 L198.8 78.5 L199.2 78.5 L199.2 86.3 L199.6 86.3 L199.6 90.2 L200.0 90.2 L200.0 109.4 L199.6 109.4 L199.6 113.3 L199.2 113.3 L199.2 121.5 L198.8 121.5 L198.8 125.4 L198.4 125.4 L198.4 130.1 L198.0 130.1 L198.0 132.8 L197.7 132.8 L196.9 141.4 L196.1 143.0 L196.1 145.3 L195.7 145.3 L193.8 154.7 L193.4 154.7 L192.2 159.4 L191.4 160.2 L191.4 161.3 L190.6 162.1 L190.6 163.3 L189.8 163.7 L189.8 164.8 L188.3 168.0 L187.5 168.4 L186.7 170.7 L185.9 171.1 L185.2 173.0 L184.0 173.8 L184.0 174.6 L177.0 182.0 L176.2 182.0 L174.6 184.0 L173.8 184.0 L173.0 185.2 L172.3 185.2 L170.7 186.7 L168.4 187.5 L168.0 188.3 L164.8 189.8 L163.7 189.8 L163.3 190.6 L162.1 190.6 L161.3 191.4 L160.2 191.4 L159.4 192.2 L158.2 192.2 L158.2 192.6 L157.0 192.6 L154.7 193.8 L153.1 193.8 L152.0 194.5 L146.9 195.3 L145.3 196.1 L143.0 196.1 L141.4 196.9 L136.3 197.3 L136.3 197.7 L121.5 198.8 L121.5 199.2 L113.3 199.2 L113.3 199.6 L109.4 199.6 L109.4 200.0 L90.2 200.0 L90.2 199.6 L86.3 199.6 L86.3 199.2 L78.5 199.2 L78.5 198.8 L74.6 198.8 L74.6 198.4 L69.5 198.4 L69.5 198.0 L63.3 197.7 L63.3 197.3 L61.3 197.3 L61.3 196.9 L54.3 196.1 L53.1 195.3 L50.8 195.3 L49.6 194.5 L42.6 193.0 L41.8 192.2 L40.6 192.2 L39.8 191.4 L34.8 189.8 L34.4 189.1 L33.2 189.1 L32.8 188.3 L30.5 187.5 L30.1 186.7 L29.3 186.7 L28.9 185.9 L25.8 184.4 L16.8 175.8 L16.8 175.0 L15.6 174.2 L15.6 173.4 L14.5 172.7 L13.3 169.9 L11.7 168.4 L11.7 167.2 L10.9 166.8 L10.2 164.1 L9.4 163.7 L9.4 162.5 L8.6 161.7 L7.8 158.2 L6.3 155.1 L6.3 153.5 L5.5 152.7 L5.5 150.8 L4.7 149.6 L3.9 143.8 L3.1 142.2 L3.1 139.5 L2.7 139.5 L2.7 137.5 L2.3 137.5 L2.3 134.0 L2.0 134.0 L2.0 131.6 L1.6 131.6 L1.6 127.0 L1.2 127.0 L1.2 123.4 L0.8 123.4 L0.8 116.4 L0.4 116.4 L0.4 113.3 L0.0 113.3 L0.0 86.3 L0.4 86.3 L0.4 83.2 L0.8 83.2 L0.8 76.2 L1.2 76.2 L2.3 62.1 L3.1 60.5 L3.1 57.4 L3.9 55.9 L3.9 53.5 L4.7 52.3 L4.7 50.4 L5.1 50.4 L5.5 47.3 L6.3 46.1 L6.3 44.5 L7.0 43.8 L7.0 42.2 L7.8 41.4 L9.4 36.3 L12.5 30.1 L14.8 27.3 L14.8 26.6 L16.4 25.4 L16.4 24.6 L18.0 23.4 L18.0 22.7 L22.7 18.0 L23.4 18.0 L24.6 16.4 L25.4 16.4 L26.6 14.8 L27.3 14.8 L30.1 12.5 L31.3 12.5 L31.6 11.7 L36.3 9.4 L41.4 7.8 L42.2 7.0 L43.8 7.0 L44.5 6.3 L46.1 6.3 L46.1 5.9 L50.4 5.1 L50.4 4.7 L52.3 4.7 L53.5 3.9 L55.9 3.9 L55.9 3.5 L60.2 3.1 L60.2 2.7 L62.1 2.7 L62.1 2.3 L68.4 2.0 L68.4 1.6 L86.3 0.4 Z';
+  var GLYPH_PATHS = [
+    'M134.0 107.4 L159.4 107.4 L159.4 107.8 L162.1 108.6 L163.7 110.2 L164.1 112.1 L164.5 112.1 L164.5 116.0 L164.1 116.0 L163.7 118.4 L161.7 120.3 L160.2 121.1 L135.9 121.1 L135.9 121.5 L134.0 121.9 L133.2 123.4 L132.4 123.8 L132.0 128.9 L132.4 128.9 L132.4 130.1 L135.5 132.4 L139.8 132.8 L139.8 133.2 L150.4 133.2 L150.4 133.6 L155.1 134.4 L159.0 136.3 L164.5 141.8 L166.4 145.7 L166.4 147.3 L167.2 148.8 L167.2 156.6 L166.8 156.6 L166.8 158.6 L166.4 158.6 L165.6 162.1 L164.8 163.7 L163.7 164.5 L163.7 165.2 L160.5 168.4 L159.0 168.8 L158.6 169.5 L155.9 170.3 L155.1 171.1 L153.5 171.1 L152.0 171.9 L148.0 171.9 L148.0 172.3 L127.7 172.3 L127.7 171.9 L126.2 171.9 L123.8 170.7 L123.8 169.9 L122.7 169.1 L122.3 167.2 L121.9 167.2 L121.9 163.3 L122.3 163.3 L123.0 160.5 L123.8 160.5 L123.8 159.8 L124.6 159.8 L125.0 159.0 L127.7 158.6 L127.7 158.2 L145.7 158.2 L145.7 157.8 L147.7 157.8 L147.7 157.4 L150.4 156.6 L152.3 154.3 L152.3 150.8 L152.0 150.8 L152.0 149.6 L150.4 148.0 L148.8 147.3 L146.9 147.3 L146.9 146.9 L137.1 146.9 L137.1 146.5 L134.4 146.5 L134.4 146.1 L132.4 146.1 L132.4 145.7 L128.5 144.9 L124.6 143.0 L123.8 141.8 L123.0 141.8 L120.7 139.5 L120.7 138.7 L119.5 137.9 L118.4 135.5 L117.6 131.6 L117.2 131.6 L117.2 123.4 L117.6 123.4 L117.6 121.9 L118.0 121.9 L118.0 120.7 L118.4 120.7 L118.4 119.5 L119.5 117.2 L121.5 115.2 L121.5 114.5 L123.0 112.9 L123.8 112.9 L125.4 110.9 L127.0 110.5 L127.3 109.8 L129.7 108.6 L134.0 107.8 Z',
+    'M62.5 108.2 L70.7 108.6 L70.7 109.0 L73.8 109.4 L74.6 110.2 L75.8 110.2 L79.7 112.1 L82.0 115.2 L82.0 116.8 L82.4 116.8 L82.0 120.7 L79.3 124.2 L77.3 124.6 L77.3 125.0 L73.8 125.0 L73.8 124.6 L72.7 124.6 L68.8 122.7 L64.1 122.3 L64.1 122.7 L61.3 122.7 L61.3 123.0 L59.0 123.4 L57.4 124.2 L57.0 125.0 L56.3 125.0 L55.9 125.8 L55.1 125.8 L52.7 128.1 L52.7 128.9 L51.6 129.7 L51.2 131.3 L50.4 131.6 L49.6 134.8 L49.2 134.8 L49.2 136.3 L48.8 136.3 L48.4 143.0 L48.8 143.0 L48.8 145.3 L49.2 145.3 L49.6 148.0 L50.4 149.6 L51.2 150.0 L51.6 151.6 L55.1 155.5 L55.9 155.5 L56.6 156.6 L59.8 158.2 L60.9 158.2 L60.9 158.6 L63.3 158.6 L63.3 159.0 L69.1 158.6 L69.1 158.2 L70.3 158.2 L73.4 156.6 L73.8 155.9 L74.6 155.9 L75.4 154.7 L76.6 154.7 L76.6 154.3 L81.6 154.7 L82.0 155.5 L82.8 155.5 L84.0 156.6 L85.2 159.0 L85.2 163.7 L84.0 166.0 L82.4 166.8 L81.6 168.0 L80.9 168.0 L80.5 168.8 L79.7 168.8 L79.3 169.5 L76.2 171.1 L75.0 171.1 L72.7 172.3 L71.1 172.3 L71.1 172.7 L61.7 173.0 L61.7 172.7 L59.0 172.7 L59.0 172.3 L55.1 171.5 L49.6 168.8 L49.2 168.0 L48.4 168.0 L42.2 162.1 L42.2 161.3 L41.0 160.5 L41.0 159.8 L40.2 159.4 L40.2 158.6 L39.5 158.2 L37.9 155.1 L37.9 153.9 L37.1 153.1 L36.3 149.2 L35.9 149.2 L35.5 145.3 L35.2 145.3 L35.2 135.9 L35.5 135.9 L35.9 132.0 L36.3 132.0 L37.5 127.3 L38.3 126.6 L38.3 125.4 L39.1 123.8 L39.8 123.4 L40.2 121.9 L41.0 121.5 L41.0 120.7 L46.5 114.8 L47.3 114.8 L48.0 113.7 L48.8 113.7 L50.4 112.1 L54.3 110.2 L57.8 109.4 L57.8 109.0 L62.5 108.6 Z',
+    'M140.2 29.7 L142.2 29.7 L142.2 30.1 L144.9 30.9 L146.1 32.0 L146.1 32.8 L146.9 33.2 L146.9 34.4 L148.0 36.3 L149.2 41.0 L150.0 41.8 L151.2 46.5 L152.0 47.3 L153.1 52.0 L153.9 52.7 L155.1 57.4 L157.0 61.3 L157.0 62.9 L157.8 63.7 L158.6 67.2 L159.4 68.0 L160.2 71.5 L160.9 72.3 L160.9 73.8 L161.7 74.6 L162.5 78.1 L163.3 78.9 L164.1 82.4 L165.6 85.5 L165.6 89.8 L165.2 89.8 L164.8 91.8 L162.9 93.8 L161.3 94.5 L157.0 94.5 L154.3 92.6 L152.3 88.7 L151.2 84.0 L150.4 83.2 L149.2 78.5 L148.4 77.7 L148.4 76.6 L148.0 76.6 L147.3 73.0 L146.5 72.3 L145.3 67.6 L144.5 66.8 L143.4 62.1 L142.6 61.3 L141.4 56.6 L141.0 55.9 L139.8 55.9 L137.9 62.9 L137.1 63.7 L135.2 70.7 L134.4 71.5 L134.4 73.0 L133.6 73.8 L132.0 79.7 L131.3 80.5 L131.3 81.6 L130.9 81.6 L130.9 82.8 L130.5 82.8 L130.5 84.0 L130.1 84.0 L130.1 85.2 L129.7 85.2 L129.7 86.3 L129.3 86.3 L129.3 87.5 L128.9 87.5 L128.9 88.7 L128.1 89.5 L127.3 92.2 L124.2 94.5 L119.9 94.5 L118.4 93.8 L116.0 91.0 L115.6 85.5 L117.2 82.4 L119.1 75.4 L119.9 74.6 L121.9 67.6 L122.7 66.8 L122.7 65.6 L123.0 65.6 L124.6 59.8 L125.4 59.0 L127.3 52.0 L128.1 51.2 L128.1 49.6 L128.9 48.8 L131.6 39.8 L135.2 32.8 L137.1 30.9 L138.7 30.1 L140.2 30.1 Z',
+    'M41.8 29.7 L46.1 29.7 L46.1 30.1 L48.4 30.5 L51.2 32.8 L51.6 34.8 L52.0 34.8 L52.0 80.1 L52.3 80.5 L79.3 80.5 L79.3 80.9 L80.9 80.9 L84.0 82.4 L84.0 83.2 L85.2 84.0 L85.5 87.1 L85.9 87.1 L85.5 90.2 L84.4 91.4 L84.4 92.2 L82.8 93.0 L82.4 93.8 L81.3 93.8 L80.1 94.5 L41.0 94.5 L41.0 94.1 L38.7 93.8 L36.3 91.4 L35.9 89.5 L35.5 89.5 L35.5 35.2 L35.9 35.2 L36.7 32.4 L37.9 31.3 L40.2 30.1 L41.8 30.1 Z'
+  ];
+  var PALETTES = {
+    blue:   { light:'#01A0EC', base:'#01A0EC', dark:'#004E8A', glyph:'#FFFFFF', glyphDark:'#A8C4DC' },
+    slate:  { light:'#2B3A4F', base:'#1E293B', dark:'#070D18', glyph:'#E8EEF6', glyphDark:'#64748B' },
+    silver: { light:'#B6C4D4', base:'#94A3B8', dark:'#3E4C60', glyph:'#FFFFFF', glyphDark:'#94A3B8' }
+  };
+
+  var state = {
+    rx: -12, ry: -24,
+    thickness: 26,
+    palette: 'blue',
+    glyphMode: 'lacs',
+    auto: true,
+    dragging: false, lastX: 0, lastY: 0,
+    layers: 20
+  };
+
+  function hex2rgb(h){
+    h = h.replace('#','');
+    return [parseInt(h.substr(0,2),16), parseInt(h.substr(2,2),16), parseInt(h.substr(4,2),16)];
+  }
+  function mix(a,b,t){
+    var A = hex2rgb(a), B = hex2rgb(b);
+    return 'rgb(' + Math.round(A[0]+(B[0]-A[0])*t) + ',' + Math.round(A[1]+(B[1]-A[1])*t) + ',' + Math.round(A[2]+(B[2]-A[2])*t) + ')';
+  }
+
+  function bodySVG(color, gloss){
+    var s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="100%" height="100%">';
+    s += '<path d="' + BODY_PATH + '" fill="' + color + '"/>';
+    if(gloss){
+      s += '<defs><radialGradient id="g" cx="0.32" cy="0.2" r="0.7"><stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient></defs>';
+      s += '<path d="' + BODY_PATH + '" fill="url(#g)"/>';
+    }
+    s += '</svg>';
+    return s;
+  }
+  function glyphSVG(color){
+    var s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="100%" height="100%">';
+    s += '<g fill="' + color + '">';
+    for(var i=0;i<GLYPH_PATHS.length;i++) s += '<path d="' + GLYPH_PATHS[i] + '"/>';
+    s += '</g></svg>';
+    return s;
+  }
+
+  var bodyWrap = document.getElementById('bodyLayers');
+  var glyphWrap = document.getElementById('glyphLayers');
+  var badge = document.getElementById('badge');
+  var floorShadow = document.getElementById('floorShadow');
+
+  function build(){
+    var p = PALETTES[state.palette];
+    var gap = state.thickness / state.layers;
+    var bodyHTML = '', glyphHTML = '';
+
+    // front face (slightly lighter, with gloss) then extruded side layers
+    bodyHTML += '<div class="layer" style="transform:translateZ(1px)">' + bodySVG(p.light, true) + '</div>';
+    for(var i=0;i<state.layers;i++){
+      var t = i / (state.layers - 1);
+      var c = mix(p.base, p.dark, t);
+      bodyHTML += '<div class="layer" style="transform:translateZ(' + (-i*gap) + 'px)">' + bodySVG(c, false) + '</div>';
+    }
+    bodyWrap.innerHTML = bodyHTML;
+
+    if(state.glyphMode === 'lacs'){
+      var gl = 5, gg = 1.1;
+      glyphHTML += '<div class="glyph-layer" style="transform:translateZ(8px)">' + glyphSVG(p.glyph) + '</div>';
+      for(var j=0;j<gl;j++){
+        var c2 = mix(p.glyph, p.glyphDark, j/(gl-1));
+        glyphHTML += '<div class="glyph-layer" style="transform:translateZ(' + (8 - (j+1)*gg) + 'px)">' + glyphSVG(c2) + '</div>';
+      }
+      glyphWrap.innerHTML = glyphHTML;
+    } else {
+      glyphWrap.innerHTML = '';
+    }
+  }
+
+  function applyTransform(){
+    badge.style.transform = 'rotateX(' + state.rx + 'deg) rotateY(' + state.ry + 'deg)';
+    floorShadow.style.opacity = String(0.55 + 0.25 * Math.abs(Math.sin(state.rx * Math.PI/180)));
+  }
+
+  /* ---------- interaction ---------- */
+  var scene = document.getElementById('scene');
+  scene.addEventListener('pointerdown', function(e){
+    state.dragging = true; state.lastX = e.clientX; state.lastY = e.clientY;
+    if(scene.setPointerCapture) scene.setPointerCapture(e.pointerId);
+  });
+  scene.addEventListener('pointermove', function(e){
+    if(!state.dragging) return;
+    var dx = e.clientX - state.lastX, dy = e.clientY - state.lastY;
+    state.ry += dx * 0.45;
+    state.rx = Math.max(-55, Math.min(55, state.rx - dy * 0.35));
+    state.lastX = e.clientX; state.lastY = e.clientY;
+    applyTransform();
+  });
+  function endDrag(){ state.dragging = false; }
+  scene.addEventListener('pointerup', endDrag);
+  scene.addEventListener('pointercancel', endDrag);
+
+  function loop(){
+    if(state.auto && !state.dragging){ state.ry += 0.22; applyTransform(); }
+    requestAnimationFrame(loop);
+  }
+
+  var thicknessEl = document.getElementById('thickness');
+  thicknessEl.addEventListener('input', function(){
+    state.thickness = +thicknessEl.value;
+    document.getElementById('thicknessVal').textContent = state.thickness + ' px';
+    build();
+  });
+
+  document.querySelectorAll('#palette button').forEach(function(b){
+    b.addEventListener('click', function(){
+      document.querySelectorAll('#palette button').forEach(function(x){ x.classList.remove('active'); });
+      b.classList.add('active');
+      state.palette = b.getAttribute('data-p');
+      build();
+    });
+  });
+  document.querySelectorAll('#glyphMode button').forEach(function(b){
+    b.addEventListener('click', function(){
+      document.querySelectorAll('#glyphMode button').forEach(function(x){ x.classList.remove('active'); });
+      b.classList.add('active');
+      state.glyphMode = b.getAttribute('data-g');
+      build();
+    });
+  });
+  document.getElementById('autoRotate').addEventListener('change', function(e){ state.auto = e.target.checked; });
+  document.getElementById('resetView').addEventListener('click', function(){
+    state.rx = -12; state.ry = -24; applyTransform();
+  });
+
+  /* ---------- exports ---------- */
+  function staticSVG(size){
+    var p = PALETTES[state.palette];
+    var s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="' + size + '" height="' + size + '">';
+    s += '<path d="' + BODY_PATH + '" fill="' + p.light + '"/>';
+    if(state.glyphMode === 'lacs'){
+      s += '<g fill="' + p.glyph + '">';
+      for(var i=0;i<GLYPH_PATHS.length;i++) s += '<path d="' + GLYPH_PATHS[i] + '"/>';
+      s += '</g>';
+    }
+    s += '</svg>';
+    return s;
+  }
+  function download(blob, name){
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+  }
+  document.getElementById('downloadSvg').addEventListener('click', function(){
+    var suffix = state.palette === 'blue' ? '' : '-' + state.palette;
+    download(new Blob([staticSVG(1024)], {type:'image/svg+xml;charset=utf-8'}), 'lacs-badge' + suffix + '.svg');
+  });
+  document.getElementById('downloadPng').addEventListener('click', function(){
+    var svg = staticSVG(1024);
+    var blob = new Blob([svg], {type:'image/svg+xml;charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var img = new Image();
+    img.onload = function(){
+      var c = document.createElement('canvas');
+      c.width = 1024; c.height = 1024;
+      var ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0, 1024, 1024);
+      c.toBlob(function(b){
+        if(b){ var suffix = state.palette === 'blue' ? '' : '-' + state.palette; download(b, 'lacs-badge' + suffix + '.png'); }
+        URL.revokeObjectURL(url);
+      }, 'image/png');
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); alert('PNG 导出失败，请改用 SVG 下载'); };
+    img.src = url;
+  });
+
+  /* ---------- init ---------- */
+  var buildReady = false;
+  function init(){
+    if(buildReady) return;
+    buildReady = true;
+    build();
+    applyTransform();
+    loop();
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>

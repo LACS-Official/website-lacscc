@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sculta 3D 展示 · 落点演示 | 领创工作室</title>
+<style>
+  :root{
+    --bg:#f5f5f7;
+    --card:#ffffff;
+    --text:#1d1d1f;
+    --muted:#6e6e73;
+    --accent:#0071e3;
+    --accent-soft:#e8f1fd;
+    --border:rgba(0,0,0,.07);
+    --radius:20px;
+    --shadow:0 4px 24px rgba(0,0,0,.05);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent);text-decoration:none;}
+  .topbar{
+    position:sticky;top:0;z-index:50;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:12px 24px;
+    background:rgba(255,255,255,.82);
+    backdrop-filter:blur(20px);
+    border-bottom:1px solid var(--border);
+  }
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;}
+  .brand-dot{width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#8b5cf6);}
+  .topbar .back{font-size:13px;color:var(--muted);}
+  .topbar .back:hover{color:var(--accent);}
+  main{max-width:1120px;margin:0 auto;padding:40px 20px 80px;}
+
+  /* intro */
+  .intro{padding:20px 0 36px;}
+  .eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 10px;}
+  .intro h1{font-size:clamp(28px,4vw,42px);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px;}
+  .intro p{font-size:16px;color:var(--muted);max-width:760px;margin:0;}
+
+  /* overview cards */
+  .overview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:28px 0 10px;}
+  .ov-card{
+    display:block;background:var(--card);border:1px solid var(--border);border-radius:16px;
+    padding:16px 18px;box-shadow:var(--shadow);transition:transform .18s ease, box-shadow .18s ease;
+    color:var(--text);
+  }
+  .ov-card:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(0,0,0,.08);}
+  .ov-card .tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;margin-bottom:8px;}
+  .tag-high{background:#e6f4ea;color:#1e7e34;}
+  .tag-mid{background:#fff4e5;color:#b26a00;}
+  .tag-low{background:#f0f0f3;color:#6e6e73;}
+  .ov-card h3{margin:0 0 4px;font-size:15px;}
+  .ov-card p{margin:0;font-size:13px;color:var(--muted);}
+
+  /* section */
+  .section{margin-top:56px;}
+  .section-head{display:flex;align-items:baseline;gap:12px;margin-bottom:18px;flex-wrap:wrap;}
+  .section-head .num{font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.06em;}
+  .section-head h2{font-size:24px;letter-spacing:-.01em;margin:0;}
+  .section-head .fit{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;}
+
+  .demo{
+    background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:24px;
+  }
+  .demo-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:center;}
+  @media (max-width:820px){ .demo-grid{grid-template-columns:1fr;} }
+
+  .viewport{
+    position:relative;width:100%;height:340px;border-radius:16px;overflow:hidden;
+    background:radial-gradient(120% 120% at 50% 0%,#eef4ff 0%,#f7f9fc 55%,#eef1f6 100%);
+    border:1px solid rgba(0,0,0,.04);
+  }
+  .viewport canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none;}
+  .viewport canvas:active{cursor:grabbing;}
+  .viewport .hint{
+    position:absolute;left:12px;bottom:10px;font-size:11px;color:#8a94a6;
+    background:rgba(255,255,255,.7);padding:3px 9px;border-radius:999px;backdrop-filter:blur(6px);
+  }
+  .viewport .label{
+    position:absolute;left:12px;top:12px;font-size:11px;font-weight:700;color:#5b6675;
+    background:rgba(255,255,255,.78);padding:4px 10px;border-radius:999px;backdrop-filter:blur(6px);
+  }
+
+  .info h3{font-size:18px;margin:0 0 8px;}
+  .info p{font-size:14px;color:var(--muted);margin:0 0 14px;}
+  .info ul{margin:0 0 16px;padding-left:18px;font-size:13px;color:#4b5563;}
+  .info li{margin-bottom:5px;}
+
+  .btn{
+    display:inline-flex;align-items:center;gap:7px;border:none;cursor:pointer;
+    font-size:13px;font-weight:600;font-family:inherit;
+    padding:9px 16px;border-radius:999px;transition:all .18s ease;
+  }
+  .btn-primary{background:var(--accent);color:#fff;}
+  .btn-primary:hover{background:#0062c4;}
+  .btn-primary:disabled{opacity:.6;cursor:default;}
+  .btn-ghost{background:#fff;color:var(--text);border:1px solid var(--border);}
+  .btn-ghost:hover{background:#f5f5f7;}
+
+  .engine-slot{margin-top:16px;}
+  .engine-note{font-size:12px;color:var(--muted);margin:10px 0 0;}
+
+  /* sliders */
+  .sliders{display:grid;gap:14px;margin:6px 0 16px;}
+  .slider-row{display:grid;grid-template-columns:64px 1fr 62px;align-items:center;gap:10px;font-size:13px;}
+  .slider-row label{color:#4b5563;font-weight:600;}
+  .slider-row input[type=range]{width:100%;accent-color:var(--accent);}
+  .slider-row .val{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--accent);text-align:right;}
+
+  /* projects grid */
+  .proj-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:16px;}
+  .proj-card{
+    background:#fff;border:1px solid var(--border);border-radius:16px;padding:16px;
+    cursor:pointer;transition:transform .18s ease, box-shadow .18s ease;
+  }
+  .proj-card:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(0,0,0,.08);}
+  .proj-card .picon{
+    width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;
+    background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:16px;margin-bottom:10px;
+  }
+  .proj-card h4{margin:0 0 4px;font-size:14px;}
+  .proj-card p{margin:0;font-size:12px;color:var(--muted);}
+  .proj-card .pill{display:inline-block;margin-top:10px;font-size:11px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:3px 9px;border-radius:999px;}
+
+  /* timeline */
+  .timeline{display:flex;gap:8px;margin:4px 0 16px;flex-wrap:wrap;}
+  .tl-step{
+    font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid var(--border);
+    background:#fff;color:var(--muted);transition:all .2s ease;
+  }
+  .tl-step.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+
+  /* table */
+  .table-wrap{overflow-x:auto;border-radius:16px;border:1px solid var(--border);background:#fff;box-shadow:var(--shadow);}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px;}
+  th,td{padding:13px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--border);}
+  th{font-weight:700;background:#fafafc;color:#374151;white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  td code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:#f0f2f6;padding:1px 5px;border-radius:5px;}
+
+  .notes{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px;}
+  @media (max-width:760px){ .notes{grid-template-columns:1fr;} }
+  .note-card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:18px;box-shadow:var(--shadow);}
+  .note-card h4{margin:0 0 8px;font-size:14px;display:flex;align-items:center;gap:7px;}
+  .note-card ul{margin:0;padding-left:18px;font-size:13px;color:#4b5563;}
+  .note-card li{margin-bottom:6px;}
+
+  /* modal */
+  .modal{
+    position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;
+    background:rgba(15,23,42,.5);backdrop-filter:blur(4px);padding:20px;
+  }
+  .modal.open{display:flex;}
+  .modal-card{
+    background:#fff;border-radius:20px;width:min(720px,100%);max-height:90vh;overflow:auto;
+    padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.25);
+  }
+  .modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+  .modal-head h3{margin:0;font-size:18px;}
+  .modal-close{border:none;background:#f0f0f3;width:32px;height:32px;border-radius:50%;font-size:16px;cursor:pointer;color:#444;}
+  .modal-close:hover{background:#e4e4e8;}
+  .modal .viewport{height:300px;margin-bottom:14px;}
+
+  footer{margin-top:70px;text-align:center;font-size:12px;color:#9aa0aa;}
+
+  .check{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#1e7e34;font-weight:600;}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-dot"></span> Sculta 3D 展示 · 落点演示</div>
+  <div style="display:flex;gap:16px;align-items:center;">
+    <a class="back" href="/lacs-badge-3d.html">LACS 3D 徽章 →</a>
+    <a class="back" href="/">← 返回领创工作室</a>
+  </div>
+</header>
+
+<main>
+  <!-- Intro -->
+  <section class="intro">
+    <p class="eyebrow">3D Showcase Playbook</p>
+    <h1>把 Sculta 建模展示<br>放进网站的 5 个落点</h1>
+    <p>这是一个可交互的演示界面：每个落点都用本地轻量 3D 渲染器即时演示效果，可拖拽旋转、调参数；同时提供「加载真实 Sculta 引擎」入口，用来对照实际接入方式。全程零外部依赖，断网也能看。</p>
+
+    <div class="overview-grid">
+      <a class="ov-card" href="#lp1"><span class="tag tag-high">高适配</span><h3>① 首页 Hero</h3><p>可旋转的品牌 3D 主视觉</p></a>
+      <a class="ov-card" href="#lp2"><span class="tag tag-high">高适配</span><h3>② 软件定制页</h3><p>参数化滑块演示「可定制」</p></a>
+      <a class="ov-card" href="#lp3"><span class="tag tag-mid">中适配</span><h3>③ 项目展示</h3><p>卡片弹窗内嵌 3D 预览</p></a>
+      <a class="ov-card" href="#lp4"><span class="tag tag-low">低适配</span><h3>④ 关于我们</h3><p>时间线 3D 生长示意</p></a>
+      <a class="ov-card" href="#lp5"><span class="tag tag-low">低适配</span><h3>⑤ 捐赠页</h3><p>可旋转纪念徽章</p></a>
+      <a class="ov-card" href="/lacs-badge-3d.html"><span class="tag tag-high">延伸资产</span><h3>⑥ LACS 3D 徽章</h3><p>无文字版立体徽章演示</p></a>
+    </div>
+  </section>
+
+  <!-- LP1 Hero -->
+  <section class="section" id="lp1">
+    <div class="section-head">
+      <span class="num">01</span>
+      <h2>首页 Hero · 品牌 3D 主视觉</h2>
+      <span class="fit tag-high">高适配</span>
+    </div>
+    <div class="demo">
+      <div class="demo-grid">
+        <div class="viewport">
+          <span class="label">本地轻量 3D · 可拖拽</span>
+          <canvas id="hero-canvas"></canvas>
+          <span class="hint">拖动旋转</span>
+        </div>
+        <div class="info">
+          <h3>可旋转的工作室立体徽章</h3>
+          <p>把静态视频/标语换成可交互的 3D 主视觉，强化「数码科技」的定位与记忆点。</p>
+          <ul>
+            <li>建议：预生成 GLB + 轻量查看器（model-viewer / Three.js），避免首屏 WASM 卡顿</li>
+            <li>保留视频背景时，3D 模型可做叠加层，不抢文案</li>
+          </ul>
+          <button class="btn btn-primary" data-engine="hero-engine">加载真实 Sculta 引擎</button>
+          <div class="engine-slot" id="hero-engine"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LP2 Services parametric -->
+  <section class="section" id="lp2">
+    <div class="section-head">
+      <span class="num">02</span>
+      <h2>软件定制页 · 参数化「可定制」演示</h2>
+      <span class="fit tag-high">高适配</span>
+    </div>
+    <div class="demo">
+      <div class="demo-grid">
+        <div class="viewport">
+          <span class="label">参数化滑块 · 实时尺寸</span>
+          <canvas id="param-canvas"></canvas>
+          <span class="hint">拖动旋转 / 调滑块</span>
+        </div>
+        <div class="info">
+          <h3>毫米级滑块，把「量身定制」可视化</h3>
+          <p>访客现场拖动滑块改尺寸，3D 模型实时响应——直接呼应 Sculta 的参数化 CAD 能力。</p>
+          <div class="sliders">
+            <div class="slider-row">
+              <label>宽度</label>
+              <input type="range" id="dim-w" min="40" max="160" value="90" step="1">
+              <span class="val" id="dim-w-v">90 mm</span>
+            </div>
+            <div class="slider-row">
+              <label>深度</label>
+              <input type="range" id="dim-d" min="40" max="160" value="90" step="1">
+              <span class="val" id="dim-d-v">90 mm</span>
+            </div>
+            <div class="slider-row">
+              <label>高度</label>
+              <input type="range" id="dim-h" min="40" max="160" value="90" step="1">
+              <span class="val" id="dim-h-v">90 mm</span>
+            </div>
+          </div>
+          <button class="btn btn-primary" data-engine="param-engine">加载真实 Sculta 引擎</button>
+          <div class="engine-slot" id="param-engine"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LP3 Projects modal -->
+  <section class="section" id="lp3">
+    <div class="section-head">
+      <span class="num">03</span>
+      <h2>项目展示 · 卡片弹窗 3D 预览</h2>
+      <span class="fit tag-mid">中适配</span>
+    </div>
+    <div class="demo">
+      <p style="margin:0 0 6px;font-size:14px;color:var(--muted);">仅对有实体/结构属性的少数项目加 3D 预览入口；纯软件项目不硬套。点击卡片看效果：</p>
+      <div class="proj-grid">
+        <div class="proj-card" data-shape="box" data-color="59,130,246" data-title="桌面端工具套件" data-desc="系统级桌面应用，演示外壳/结构类 3D 预览。">
+          <div class="picon">▣</div><h4>桌面端工具套件</h4><p>Windows / 跨平台应用</p><span class="pill">3D 预览</span>
+        </div>
+        <div class="proj-card" data-shape="prism" data-color="139,92,246" data-title="玩机工具 · 结构件" data-desc="带实体结构的配件/支架类项目，适合 3D 展示。">
+          <div class="picon">◈</div><h4>玩机工具 · 结构件</h4><p>支架 / 外壳 / 配件</p><span class="pill">3D 预览</span>
+        </div>
+        <div class="proj-card" data-shape="octa" data-color="16,185,129" data-title="Magisk 模块" data-desc="纯软件模块，3D 仅作抽象徽章示意，不强行绑定实体。">
+          <div class="picon">✦</div><h4>Magisk 模块</h4><p>系统底层模块</p><span class="pill">3D 预览</span>
+        </div>
+        <div class="proj-card" data-shape="icosa" data-color="245,158,11" data-title="效率小工具" data-desc="轻量工具集合，用 3D 徽章统一视觉语言。">
+          <div class="picon">◆</div><h4>效率小工具</h4><p>自动化 / 批量脚本</p><span class="pill">3D 预览</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LP4 About timeline -->
+  <section class="section" id="lp4">
+    <div class="section-head">
+      <span class="num">04</span>
+      <h2>关于我们 · 时间线 3D 生长</h2>
+      <span class="fit tag-low">低适配 · 锦上添花</span>
+    </div>
+    <div class="demo">
+      <div class="demo-grid">
+        <div class="viewport">
+          <span class="label">随年份生长的 3D 柱体</span>
+          <canvas id="timeline-canvas"></canvas>
+          <span class="hint">拖动旋转 / 选年份</span>
+        </div>
+        <div class="info">
+          <h3>年份滑块驱动模型「生长」</h3>
+          <p>把 2020 → 2026+ 的历程做成一个可生长/拉伸的 3D 结构，与现有时间线卡片联动。</p>
+          <div class="timeline" id="tl-steps">
+            <span class="tl-step active" data-year="2020">2020</span>
+            <span class="tl-step" data-year="2022">2022</span>
+            <span class="tl-step" data-year="2024">2024</span>
+            <span class="tl-step" data-year="2026">2026+</span>
+          </div>
+          <p id="tl-desc" style="font-size:13px;color:var(--muted);margin:0;">起步阶段：以玩机工具与系统定制切入。</p>
+          <button class="btn btn-primary" style="margin-top:14px;" data-engine="tl-engine">加载真实 Sculta 引擎</button>
+          <div class="engine-slot" id="tl-engine"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LP5 Donate badge -->
+  <section class="section" id="lp5">
+    <div class="section-head">
+      <span class="num">05</span>
+      <h2>捐赠页 · 可旋转纪念徽章</h2>
+      <span class="fit tag-low">低适配 · 情感加分</span>
+    </div>
+    <div class="demo">
+      <div class="demo-grid">
+        <div class="viewport">
+          <span class="label">纪念徽章 · 可拖拽</span>
+          <canvas id="badge-canvas"></canvas>
+          <span class="hint">拖动旋转</span>
+        </div>
+        <div class="info">
+          <h3>感谢每一份支持的 3D 徽章</h3>
+          <p>给捐赠页一个可旋转的纪念徽章/宝石，增加情感温度，但非核心转化路径。</p>
+          <ul>
+            <li>可配合「支持者芳名录」作为等级徽章视觉</li>
+            <li>建议静态 GLB，不要在此处引入 WASM 开销</li>
+          </ul>
+          <button class="btn btn-ghost" data-engine="badge-engine">加载真实 Sculta 引擎</button>
+          <div class="engine-slot" id="badge-engine"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Compare -->
+  <section class="section" id="compare">
+    <div class="section-head">
+      <span class="num">06</span>
+      <h2>三种接入方式对比</h2>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>方式</th><th>优点</th><th>代价与约束</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>官方 iframe 嵌入</strong><br><code>sculta.org/embed/</code></td>
+            <td>零开发，自带 AI 生成、滑块、导出、四视图</td>
+            <td>依赖外部站点；首次 WASM 加载约 551 ms 主线程阻塞；深色边框 <code>#222731</code> 与浅色 Apple 风格冲突；带 Cloudflare RUM 埋点</td>
+          </tr>
+          <tr>
+            <td><strong>自托管 sculta-3d WASM</strong><br>+ Three.js</td>
+            <td>视觉完全统一、可深度定制交互</td>
+            <td>需工程集成；引擎为 GPL-3.0，二次分发需遵守协议</td>
+          </tr>
+          <tr>
+            <td><strong>预生成 GLB</strong><br>+ 轻量查看器</td>
+            <td>首屏性能最佳、风格最统一、无 WASM 负担</td>
+            <td>失去实时参数化建模交互，仅作展示</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="notes">
+      <div class="note-card">
+        <h4>✅ 推荐组合</h4>
+        <ul>
+          <li><strong>Hero</strong> 用预生成 GLB + 轻量查看器（性能优先）</li>
+          <li><strong>/services</strong> 用官方 iframe（把「定制」演示交给官方工作台，成本最低）</li>
+          <li>后续做教程/博客时，官方 embed 最适合嵌在 AI 3D / MCP / 参数化 CAD 文章里</li>
+        </ul>
+      </div>
+      <div class="note-card">
+        <h4>⚠️ 关键提醒</h4>
+        <ul>
+          <li><strong>定位一致性</strong>：项目以玩机工具为主，多数无实体形态，不建议给全部项目加 3D</li>
+          <li><strong>首屏性能</strong>：WASM 首次加载有主线程开销，务必放折叠线以下或懒加载</li>
+          <li><strong>不适合的板块</strong>：联系页、远程刷机、分站/友链、页脚——无实体展示需求，3D 无信息增益</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>领创工作室 · Sculta 3D 落点演示界面（本地 Canvas 3D 为概念演示，真实引擎需点击加载）</footer>
+</main>
+
+<!-- Modal -->
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-head">
+      <h3 id="modal-title">3D 预览</h3>
+      <button class="modal-close" id="modal-close" aria-label="关闭">✕</button>
+    </div>
+    <div class="viewport">
+      <span class="label">项目 3D 预览</span>
+      <canvas id="modal-canvas"></canvas>
+      <span class="hint">拖动旋转</span>
+    </div>
+    <p id="modal-desc" style="font-size:14px;color:var(--muted);margin:0 0 14px;"></p>
+    <button class="btn btn-primary" id="modal-engine-btn">加载真实 Sculta 引擎</button>
+    <div class="engine-slot" id="modal-engine"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ---------- Mini 3D geometry ---------- */
+  function makeGeometry(type){
+    if(type === 'icosa'){
+      var t = (1 + Math.sqrt(5)) / 2;
+      var v = [
+        [-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],
+        [0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],
+        [t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]
+      ].map(function(p){ return p.map(function(x){ return x / 1.902; }); });
+      var f = [
+        [0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],
+        [1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],
+        [3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],
+        [4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]
+      ];
+      return { v:v, f:f };
+    }
+    if(type === 'box'){
+      var vb = [
+        [-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],
+        [-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]
+      ].map(function(p){ return p.map(function(x){ return x * 0.78; }); });
+      var fb = [
+        [0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[0,3,7,4],[1,2,6,5]
+      ];
+      return { v:vb, f:fb };
+    }
+    if(type === 'octa'){
+      var vo = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].map(function(p){ return p.map(function(x){ return x * 1.08; }); });
+      var fo = [[0,2,4],[2,1,4],[1,3,4],[3,0,4],[2,0,5],[1,2,5],[3,1,5],[0,3,5]];
+      return { v:vo, f:fo };
+    }
+    if(type === 'prism'){
+      var vp = [], fp = [], n = 6, r = 0.9, h = 1;
+      for(var i=0;i<n;i++){
+        var a = (i/n) * Math.PI * 2;
+        vp.push([Math.cos(a)*r, -h, Math.sin(a)*r]);
+        vp.push([Math.cos(a)*r,  h, Math.sin(a)*r]);
+      }
+      var bottom = [], top = [];
+      for(var j=0;j<n;j++){ bottom.push(j*2); top.push(j*2+1); }
+      fp.push(bottom.slice().reverse());
+      fp.push(top);
+      for(var k=0;k<n;k++){
+        var a0 = k*2, b0 = k*2+1, c0 = ((k+1)%n)*2+1, d0 = ((k+1)%n)*2;
+        fp.push([a0,b0,c0,d0]);
+      }
+      return { v:vp, f:fp };
+    }
+    return makeGeometry('box');
+  }
+
+  /* ---------- Viewer ---------- */
+  function createViewer(canvas, opts){
+    opts = opts || {};
+    var ctx = canvas.getContext('2d');
+    var geo = makeGeometry(opts.shape || 'icosa');
+    var state = {
+      yaw: opts.yaw != null ? opts.yaw : 0.7,
+      pitch: opts.pitch != null ? opts.pitch : -0.32,
+      auto: opts.auto !== false,
+      dragging: false,
+      lastX: 0, lastY: 0,
+      sx: 1, sy: 1, sz: 1,
+      color: opts.color || [59,130,246]
+    };
+
+    function rotate(p, yaw, pitch){
+      var cy = Math.cos(yaw), sy = Math.sin(yaw);
+      var x = p[0]*cy + p[2]*sy;
+      var z = -p[0]*sy + p[2]*cy;
+      var y = p[1];
+      var cp = Math.cos(pitch), sp = Math.sin(pitch);
+      var y2 = y*cp - z*sp;
+      var z2 = y*sp + z*cp;
+      return [x, y2, z2];
+    }
+
+    function render(){
+      var dpr = window.devicePixelRatio || 1;
+      var w = canvas.clientWidth || 300, h = canvas.clientHeight || 300;
+      if(canvas.width !== Math.round(w*dpr) || canvas.height !== Math.round(h*dpr)){
+        canvas.width = Math.round(w*dpr);
+        canvas.height = Math.round(h*dpr);
+      }
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      ctx.clearRect(0,0,w,h);
+
+      var unit = Math.min(w,h) * 0.34;
+      var fov = 3.6;
+
+      var verts = geo.v.map(function(p){
+        var q = [p[0]*state.sx, p[1]*state.sy, p[2]*state.sz];
+        return rotate(q, state.yaw, state.pitch);
+      });
+      var proj = verts.map(function(q){
+        var z = q[2] + fov;
+        var k = fov / Math.max(z, 0.2);
+        return { x: w/2 + q[0]*k*unit, y: h/2 - q[1]*k*unit, z: z };
+      });
+
+      var L = [0.45, 0.72, 0.58];
+      var Ll = Math.sqrt(L[0]*L[0] + L[1]*L[1] + L[2]*L[2]);
+      var faces = geo.f.map(function(idx){
+        var a = verts[idx[0]], b = verts[idx[1]], c = verts[idx[2]];
+        var u = [b[0]-a[0], b[1]-a[1], b[2]-a[2]];
+        var v2 = [c[0]-a[0], c[1]-a[1], c[2]-a[2]];
+        var nx = u[1]*v2[2] - u[2]*v2[1];
+        var ny = u[2]*v2[0] - u[0]*v2[2];
+        var nz = u[0]*v2[1] - u[1]*v2[0];
+        var nl = Math.sqrt(nx*nx+ny*ny+nz*nz) || 1;
+        nx/=nl; ny/=nl; nz/=nl;
+        var dot = Math.max(0, (nx*L[0] + ny*L[1] + nz*L[2]) / Ll);
+        var depth = 0;
+        for(var i=0;i<idx.length;i++) depth += proj[idx[i]].z;
+        depth /= idx.length;
+        return { idx: idx, depth: depth, shade: 0.38 + 0.62*dot };
+      });
+      faces.sort(function(a,b){ return b.depth - a.depth; });
+
+      for(var fi=0; fi<faces.length; fi++){
+        var fc = faces[fi];
+        ctx.beginPath();
+        for(var pi=0; pi<fc.idx.length; pi++){
+          var pt = proj[fc.idx[pi]];
+          if(pi === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        }
+        ctx.closePath();
+        var r = Math.round(state.color[0]*fc.shade);
+        var g = Math.round(state.color[1]*fc.shade);
+        var bcol = Math.round(state.color[2]*fc.shade);
+        ctx.fillStyle = 'rgb(' + r + ',' + g + ',' + bcol + ')';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+    }
+
+    var raf;
+    function loop(){
+      if(state.auto && !state.dragging) state.yaw += 0.006;
+      render();
+      raf = requestAnimationFrame(loop);
+    }
+
+    canvas.addEventListener('pointerdown', function(e){
+      state.dragging = true;
+      state.lastX = e.clientX; state.lastY = e.clientY;
+      if(canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', function(e){
+      if(!state.dragging) return;
+      var dx = e.clientX - state.lastX;
+      var dy = e.clientY - state.lastY;
+      state.yaw += dx * 0.01;
+      state.pitch = Math.max(-1.25, Math.min(1.25, state.pitch + dy * 0.01));
+      state.lastX = e.clientX; state.lastY = e.clientY;
+    });
+    function endDrag(){ state.dragging = false; }
+    canvas.addEventListener('pointerup', endDrag);
+    canvas.addEventListener('pointercancel', endDrag);
+
+    loop();
+
+    return {
+      state: state,
+      setShape: function(shape, color){
+        geo = makeGeometry(shape);
+        if(color) state.color = color;
+      },
+      setScale: function(sx, sy, sz){
+        state.sx = sx; state.sy = sy; state.sz = sz;
+      }
+    };
+  }
+
+  /* ---------- Sculta engine loader ---------- */
+  function loadScultaEngine(btn){
+    var slot = document.getElementById(btn.getAttribute('data-engine'));
+    if(!slot) return;
+    btn.disabled = true;
+    btn.textContent = '正在加载 Sculta 引擎…';
+    var wrap = document.createElement('div');
+    var iframe = document.createElement('iframe');
+    iframe.src = 'https://sculta.org/embed/';
+    iframe.loading = 'lazy';
+    iframe.title = 'Sculta Studio 3D 引擎';
+    iframe.style.cssText = 'width:100%;height:520px;border:1px solid #222731;border-radius:14px;background:#0d1117;';
+    wrap.appendChild(iframe);
+    slot.appendChild(wrap);
+    var note = document.createElement('p');
+    note.className = 'engine-note';
+    note.textContent = '已嵌入 Sculta 官方工作台（sculta.org/embed）。若长时间空白，说明外部站点不可达，可改用预生成 GLB + 本地查看器的方案。';
+    slot.appendChild(note);
+    btn.style.display = 'none';
+  }
+
+  /* ---------- Init page ---------- */
+  document.addEventListener('DOMContentLoaded', function(){
+    // LP1 hero
+    createViewer(document.getElementById('hero-canvas'), { shape:'icosa', color:[59,130,246] });
+
+    // LP2 parametric
+    var paramViewer = createViewer(document.getElementById('param-canvas'), { shape:'box', color:[37,99,235] });
+    var wEl = document.getElementById('dim-w'), dEl = document.getElementById('dim-d'), hEl = document.getElementById('dim-h');
+    function updateDims(){
+      var w = +wEl.value, d = +dEl.value, h = +hEl.value;
+      document.getElementById('dim-w-v').textContent = w + ' mm';
+      document.getElementById('dim-d-v').textContent = d + ' mm';
+      document.getElementById('dim-h-v').textContent = h + ' mm';
+      paramViewer.setScale(w/90, h/90, d/90);
+    }
+    wEl.addEventListener('input', updateDims);
+    dEl.addEventListener('input', updateDims);
+    hEl.addEventListener('input', updateDims);
+    updateDims();
+
+    // LP4 timeline
+    var tlViewer = createViewer(document.getElementById('timeline-canvas'), { shape:'prism', color:[16,185,129] });
+    var tlSteps = document.querySelectorAll('#tl-steps .tl-step');
+    var tlDesc = document.getElementById('tl-desc');
+    var tlTexts = {
+      '2020': '起步阶段：以玩机工具与系统定制切入。',
+      '2022': '扩展期：分站矩阵与媒体平台逐步成型。',
+      '2024': '成熟期：工具链完善，服务能力覆盖全栈。',
+      '2026': '展望：向更完整的软件工作室形态演进。'
+    };
+    function setYear(year){
+      tlSteps.forEach(function(s){ s.classList.toggle('active', s.getAttribute('data-year') === year); });
+      tlDesc.textContent = tlTexts[year] || '';
+      var t = (year - 2020) / 6;
+      tlViewer.setScale(0.7 + t*0.35, 0.35 + t*1.25, 0.7 + t*0.35);
+    }
+    tlSteps.forEach(function(s){
+      s.addEventListener('click', function(){ setYear(s.getAttribute('data-year')); });
+    });
+    setYear('2020');
+
+    // LP5 badge
+    createViewer(document.getElementById('badge-canvas'), { shape:'octa', color:[245,158,11] });
+
+    // LP3 modal
+    var modal = document.getElementById('modal');
+    var modalCanvas = document.getElementById('modal-canvas');
+    var modalTitle = document.getElementById('modal-title');
+    var modalDesc = document.getElementById('modal-desc');
+    var modalViewer = null;
+    var modalEngineBtn = document.getElementById('modal-engine-btn');
+    var modalEngineSlot = document.getElementById('modal-engine');
+
+    document.querySelectorAll('.proj-card').forEach(function(card){
+      card.addEventListener('click', function(){
+        var shape = card.getAttribute('data-shape');
+        var color = card.getAttribute('data-color').split(',').map(Number);
+        modalTitle.textContent = card.getAttribute('data-title');
+        modalDesc.textContent = card.getAttribute('data-desc');
+        modalEngineSlot.innerHTML = '';
+        modalEngineBtn.style.display = '';
+        modalEngineBtn.disabled = false;
+        modalEngineBtn.textContent = '加载真实 Sculta 引擎';
+        modal.classList.add('open');
+        modal.setAttribute('aria-hidden', 'false');
+        // init viewer after modal visible so canvas has size
+        requestAnimationFrame(function(){
+          if(!modalViewer){
+            modalViewer = createViewer(modalCanvas, { shape: shape, color: color });
+          } else {
+            modalViewer.setShape(shape, color);
+          }
+        });
+      });
+    });
+    function closeModal(){
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+    }
+    document.getElementById('modal-close').addEventListener('click', closeModal);
+    modal.addEventListener('click', function(e){ if(e.target === modal) closeModal(); });
+    document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeModal(); });
+    modalEngineBtn.addEventListener('click', function(){
+      if(modalEngineSlot.childNodes.length === 0){
+        var wrap = document.createElement('div');
+        var iframe = document.createElement('iframe');
+        iframe.src = 'https://sculta.org/embed/';
+        iframe.loading = 'lazy';
+        iframe.title = 'Sculta Studio 3D 引擎';
+        iframe.style.cssText = 'width:100%;height:480px;border:1px solid #222731;border-radius:14px;background:#0d1117;';
+        wrap.appendChild(iframe);
+        modalEngineSlot.appendChild(wrap);
+        modalEngineBtn.style.display = 'none';
+      }
+    });
+
+    // engine buttons
+    document.querySelectorAll('[data-engine]').forEach(function(btn){
+      btn.addEventListener('click', function(){ loadScultaEngine(btn); });
+    });
+  });
+})();
+</script>
+</body>
+</html>
