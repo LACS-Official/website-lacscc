@@ -46,9 +46,10 @@ export const sortNews = (items: NewsArticle[]): NewsArticle[] =>
     .slice()
     .sort((a, b) => (b.top ? 1 : 0) - (a.top ? 1 : 0) || (b.date || '').localeCompare(a.date || ''));
 
-// SSR 进程内缓存 5 分钟：接口成功结果短缓存，失败路径不缓存（下次请求重试）
+// SSR 进程内缓存 60 秒：接口成功结果短缓存，失败路径不缓存（下次请求重试）
+// 窗口短一些，确保后台「动态管理」更新后很快能在官网看到
 let cache: { data: NewsArticle[]; at: number } | null = null;
-const TTL = 5 * 60 * 1000;
+const TTL = 60 * 1000;
 
 export const loadSiteNews = async (): Promise<NewsArticle[]> => {
   if (cache && Date.now() - cache.at < TTL) return cache.data;

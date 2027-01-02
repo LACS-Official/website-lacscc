@@ -1,7 +1,7 @@
 ---
 // 新闻动态：数据来自 api-g.lacs.cc 动态接口（honoapi 管理面板"前台内容·动态管理"维护），
-// 接口不可用时降级 public/data/news.json；预渲染以获得 SEO 与 sitemap 收录
-export const prerender = true;
+// 接口不可用时降级 public/data/news.json；SSR 实时拉取，后台更新后无需重新部署即可展示
+export const prerender = false;
 
 import Layout from '~/layouts/PageLayout.astro';
 import { getLangFromUrl, useTranslations } from '~/utils/i18n';
