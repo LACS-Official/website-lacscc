@@ -128,77 +128,171 @@ const metadata = {
     >
     </div>
 
-    <!-- 要闻轮播（大屏：工作室动画播完后自动切入，轮完一轮回到动画） -->
+    <!-- 要闻轮播（大屏：工作室动画播完后自动切入，杂志卡片式悬浮展示，可关闭） -->
     {
       heroSlides.length > 0 && (
         <div
           id="hero-news"
-          class="hidden lg:flex absolute inset-0 z-30 flex-col items-center justify-center"
+          class="hero-news-stage absolute inset-0 z-30 items-center justify-center"
           aria-hidden="true"
         >
-          {heroSlides.map((slide, i) => (
-            <div
-              class="hero-news-slide absolute inset-0 opacity-0 pointer-events-none transition-opacity duration-700 ease-out flex items-center justify-center"
-              data-index={i}
-            >
-              {slide.cover ? (
-                <img
-                  src={slide.cover}
-                  alt=""
-                  loading="lazy"
-                  class="absolute inset-0 w-full h-full object-cover bg-[#0a0f1e]"
-                />
-              ) : (
-                <div class="absolute inset-0 bg-[linear-gradient(135deg,#0a0f1e_0%,#12224a_60%,#1e3a8a_100%)]" />
-              )}
-              <div class="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,15,40,0.66)_0%,rgba(8,15,40,0.55)_45%,rgba(15,23,42,0.72)_100%)]" />
+          {/* 舞台遮罩：深蓝雾面 + 顶部冷光 */}
+          <div class="absolute inset-0 bg-[rgba(6,13,31,0.9)] backdrop-blur-[3px]" />
+          <div class="absolute inset-0 bg-[radial-gradient(70%_60%_at_50%_0%,rgba(59,130,246,0.2),transparent_70%)] pointer-events-none" />
 
-              <div class="relative max-w-2xl w-full px-8 text-center text-white flex flex-col items-center">
-                <span class="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold tracking-wide px-3.5 py-1.5 rounded-full bg-white/12 border border-white/20 backdrop-blur-sm text-blue-200 mb-5">
-                  <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
-                    <path d="M2 5a2 2 0 012-2h8a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V5zm14-2a2 2 0 012 2v8a2 2 0 01-2 2V3z" />
-                  </svg>
-                  {t('hero.news.tag')}
-                </span>
-                <h2 class="text-xl sm:text-3xl lg:text-4xl font-bold leading-snug tracking-tight mb-4 drop-shadow-md">
-                  {slide.title}
-                </h2>
-                {slide.digest && (
-                  <p class="text-xs sm:text-sm lg:text-base text-slate-200/90 leading-relaxed line-clamp-3 mb-6 max-w-xl">
-                    {slide.digest}
-                  </p>
-                )}
-                <div class="flex items-center gap-3 sm:gap-4 text-xs sm:text-sm">
-                  {slide.date && (
-                    <span class="text-slate-300/80 font-mono">{slide.date}</span>
-                  )}
-                  <a
-                    href={slide.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="pointer-events-auto inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/15 border border-white/25 backdrop-blur-sm text-white font-medium hover:bg-white/25 transition-all"
-                  >
-                    {t('hero.news.read')}
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                    </svg>
-                  </a>
-                </div>
-              </div>
-            </div>
-          ))}
-
-          <!-- 轮播进度点 -->
-          <div class="absolute bottom-16 lg:bottom-20 left-1/2 -translate-x-1/2 flex items-center gap-2 pointer-events-auto">
-            {heroSlides.map((slide, i) => (
+          {/* 顶栏：标签 + 关闭（与卡片同宽对齐） */}
+          <div class="absolute top-20 inset-x-0 z-20">
+            <div class="max-w-5xl mx-auto px-6 w-full flex items-center justify-between">
+              <span class="inline-flex items-center gap-2 h-9 px-4 rounded-full border border-white/12 bg-white/[0.06] backdrop-blur-md text-white/90 text-xs font-semibold tracking-wide">
+                <span class="w-1.5 h-1.5 rounded-full bg-blue-400" />
+                {t('hero.news.tag')}
+              </span>
               <button
-                class="hero-news-dot w-2 h-2 rounded-full bg-white/40 hover:bg-white/70 transition-all cursor-pointer"
-                data-dot={i}
-                aria-label={slide.title}
-              />
-            ))}
+                id="hero-news-close"
+                type="button"
+                class="inline-flex items-center gap-1.5 h-9 px-4 rounded-full border border-white/15 bg-white/[0.08] backdrop-blur-md text-slate-200 hover:text-white hover:bg-white/15 text-xs font-medium transition-colors cursor-pointer"
+                aria-label={t('hero.news.close')}
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+                {t('hero.news.close')}
+              </button>
+            </div>
+          </div>
+
+          {/* 主卡片 + 轮播控制 */}
+          <div class="relative z-10 w-full max-w-5xl px-6">
+            <div class="grid">
+              {heroSlides.map((slide, i) => (
+                <article
+                  class="hero-news-slide col-start-1 row-start-1 grid sm:grid-cols-[1.15fr_1fr] rounded-[28px] overflow-hidden border border-white/10 bg-[#0b1428]/70 backdrop-blur-xl shadow-[0_32px_80px_-24px_rgba(0,0,0,0.75)] opacity-0 translate-y-4 scale-[0.985] pointer-events-none transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                  data-index={i}
+                  aria-hidden="true"
+                >
+                  {/* 封面：毛玻璃底 + 完整显示原图（避免裁掉横版封面） */}
+                  <div class="relative aspect-[16/10] sm:aspect-auto sm:h-full min-h-[260px] sm:min-h-[300px] overflow-hidden bg-[#0a1226]">
+                    {slide.cover && (
+                      <img
+                        src={slide.cover}
+                        alt=""
+                        aria-hidden="true"
+                        class="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-55 pointer-events-none"
+                      />
+                    )}
+                    {slide.cover ? (
+                      <img
+                        src={slide.cover}
+                        alt=""
+                        loading="lazy"
+                        class="absolute inset-0 w-full h-full object-contain drop-shadow-[0_12px_32px_rgba(0,0,0,0.45)]"
+                      />
+                    ) : (
+                      <div class="absolute inset-0 bg-[linear-gradient(135deg,#0a0f1e_0%,#12224a_60%,#1e3a8a_100%)] flex items-center justify-center">
+                        <svg class="w-12 h-12 text-white/25" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13h-9a2 2 0 01-2-2v-7a2 2 0 012-2h9a2 2 0 012 2v7a2 2 0 01-2 2z" />
+                        </svg>
+                      </div>
+                    )}
+                    <div class="hidden sm:block absolute inset-y-0 right-0 w-20 bg-gradient-to-l from-[#0b1428] to-transparent pointer-events-none" />
+                    {slide.top && (
+                      <span class="absolute top-4 left-4 inline-flex items-center gap-1 text-[10px] font-bold tracking-wide px-2.5 py-1 rounded-full bg-[#0071e3] text-white shadow-sm">
+                        <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                          <path d="M10 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4L10 14.3l-4.8 2.6.9-5.4L2.2 7.7l5.4-.8L10 2z" />
+                        </svg>
+                        {t('news.top')}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* 文案区 */}
+                  <div class="relative flex flex-col justify-center p-7 lg:p-9">
+                    <div class="flex items-center gap-2 text-[11px] font-mono tracking-wider text-slate-400">
+                      <span class="inline-flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-blue-400/80" />
+                        {isEn && (!slide.source || slide.source === '微信公众号') ? 'WeChat Official Account' : slide.source || '微信公众号'}
+                      </span>
+                      {slide.date && <span class="opacity-40">/</span>}
+                      {slide.date && <span>{slide.date}</span>}
+                    </div>
+                    <h2 class="mt-3 text-xl sm:text-2xl lg:text-[26px] font-bold leading-[1.34] tracking-tight text-white [word-break:keep-all] [overflow-wrap:anywhere]">
+                      {slide.title}
+                    </h2>
+                    {slide.digest && (
+                      <p class="mt-3 text-sm text-slate-300/80 leading-relaxed line-clamp-3">
+                        {slide.digest}
+                      </p>
+                    )}
+                    <div class="mt-7">
+                      <a
+                        href={slide.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex items-center justify-center gap-1.5 h-10 px-5 rounded-full bg-white text-slate-900 text-sm font-semibold hover:bg-blue-50 transition-colors"
+                      >
+                        {t('hero.news.read')}
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 17L17 7M9 7h8v8" />
+                        </svg>
+                      </a>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            {heroSlides.length > 1 && (
+              <div class="mt-5 flex items-center justify-center gap-4">
+                <button
+                  id="hero-news-prev"
+                  type="button"
+                  class="w-9 h-9 rounded-full border border-white/15 bg-white/[0.06] hover:bg-white/15 text-white/75 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                  aria-label={t('hero.news.prev')}
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                  </svg>
+                </button>
+                <div class="flex items-center gap-1.5">
+                  {heroSlides.map((slide, i) => (
+                    <button
+                      type="button"
+                      class="hero-news-dot h-1.5 w-1.5 rounded-full bg-white/35 hover:bg-white/70 transition-all duration-300 cursor-pointer"
+                      data-dot={i}
+                      aria-label={slide.title}
+                    />
+                  ))}
+                </div>
+                <button
+                  id="hero-news-next"
+                  type="button"
+                  class="w-9 h-9 rounded-full border border-white/15 bg-white/[0.06] hover:bg-white/15 text-white/75 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                  aria-label={t('hero.news.next')}
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+              </div>
+            )}
           </div>
         </div>
+      )
+    }
+
+    <!-- 关闭/播完要闻后的重新打开入口（仅大屏，右下角） -->
+    {
+      heroSlides.length > 0 && (
+        <button
+          id="hero-news-reopen"
+          type="button"
+          class="hero-news-reopen items-center gap-1.5 h-9 px-4 rounded-full border border-white/20 bg-white/10 backdrop-blur-md text-white/90 hover:bg-white/20 text-xs font-medium transition-colors absolute bottom-6 left-6 z-30 cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13h-9a2 2 0 01-2-2v-7a2 2 0 012-2h9a2 2 0 012 2v7a2 2 0 01-2 2z" />
+          </svg>
+          {t('hero.news.tag')}
+        </button>
       )
     }
 
@@ -360,7 +454,9 @@ const metadata = {
 </Layout>
 
 <script>
-  // Hero 要闻轮播：工作室动画播完自动切入，轮完一轮回到动画；兼容 View Transitions
+  // Hero 要闻轮播：工作室动画播完自动切入，杂志卡片轮播；支持关闭（记忆选择）/重新打开、上一张/下一张、悬停暂停
+  const HERO_NEWS_CLOSED_KEY = 'lacs:hero-news-closed';
+
   const initHeroNews = () => {
     const container = document.getElementById('hero-news');
     const video = document.getElementById('hero-video') as HTMLVideoElement | null;
@@ -369,23 +465,56 @@ const metadata = {
 
     const slides = Array.from(container.querySelectorAll<HTMLElement>('.hero-news-slide'));
     const dots = Array.from(container.querySelectorAll<HTMLElement>('.hero-news-dot'));
+    const prevBtn = document.getElementById('hero-news-prev');
+    const nextBtn = document.getElementById('hero-news-next');
+    const closeBtn = document.getElementById('hero-news-close');
+    const reopenBtn = document.getElementById('hero-news-reopen');
     if (!slides.length) return;
 
+    const SLIDE_MS = 6000;
     const isLg = () => window.matchMedia('(min-width: 1024px)').matches;
+    const readClosed = () => {
+      try {
+        return localStorage.getItem(HERO_NEWS_CLOSED_KEY) === '1';
+      } catch {
+        return false;
+      }
+    };
+    const writeClosed = (on: boolean) => {
+      try {
+        if (on) localStorage.setItem(HERO_NEWS_CLOSED_KEY, '1');
+        else localStorage.removeItem(HERO_NEWS_CLOSED_KEY);
+      } catch {
+        /* 隐私模式等场景忽略 */
+      }
+    };
+
     let idx = 0;
     let timer: ReturnType<typeof setInterval> | null = null;
+    let paused = false;
+    let closed = readClosed();
 
     const show = (i: number) => {
       idx = ((i % slides.length) + slides.length) % slides.length;
       slides.forEach((s, j) => {
-        s.classList.toggle('opacity-100', j === idx);
-        s.classList.toggle('opacity-0', j !== idx);
-        s.classList.toggle('pointer-events-auto', j === idx);
+        const on = j === idx;
+        s.classList.toggle('opacity-100', on);
+        s.classList.toggle('opacity-0', !on);
+        s.classList.toggle('translate-y-0', on);
+        s.classList.toggle('translate-y-4', !on);
+        s.classList.toggle('scale-100', on);
+        s.classList.toggle('scale-[0.985]', !on);
+        s.classList.toggle('pointer-events-auto', on);
+        s.classList.toggle('pointer-events-none', !on);
+        s.setAttribute('aria-hidden', on ? 'false' : 'true');
+        s.inert = !on;
       });
       dots.forEach((d, j) => {
-        d.classList.toggle('w-5', j === idx);
-        d.classList.toggle('bg-white', j === idx);
-        d.classList.toggle('bg-white/40', j !== idx);
+        const on = j === idx;
+        d.classList.toggle('w-6', on);
+        d.classList.toggle('w-1.5', !on);
+        d.classList.toggle('bg-white', on);
+        d.classList.toggle('bg-white/35', !on);
       });
     };
 
@@ -395,11 +524,17 @@ const metadata = {
         timer = null;
       }
     };
+
+    const setReopenVisible = (visible: boolean) => {
+      if (reopenBtn) reopenBtn.classList.toggle('is-open', visible);
+    };
+
     const finish = () => {
       stop();
-      container.classList.add('hidden');
+      container.classList.remove('is-open');
       container.setAttribute('aria-hidden', 'true');
       if (video) {
+        video.loop = true;
         try {
           video.currentTime = 0;
           void video.play();
@@ -407,34 +542,86 @@ const metadata = {
           /* 自动播放失败时保持静默 */
         }
       }
-    };
-    const begin = () => {
-      if (!isLg() || !container.classList.contains('hidden')) return;
-      container.classList.remove('hidden');
-      container.setAttribute('aria-hidden', 'false');
-      show(0);
-      stop();
-      timer = setInterval(() => {
-        if (document.hidden) return;
-        show(idx + 1);
-        if (idx === 0) finish(); // 轮完一轮回到工作室动画
-      }, 6000);
+      setReopenVisible(true);
     };
 
-    if (video) {
-      video.addEventListener('ended', begin);
-      video.play().catch(() => {
-        // 自动播放被浏览器拦截：6 秒后直接进入轮播
-        window.setTimeout(begin, 6000);
-      });
-      // 视频长时间未启动的兜底
-      window.setTimeout(() => {
-        if (video.paused && !timer && container.classList.contains('hidden')) begin();
-      }, 9000);
-    }
+    const startTimer = () => {
+      stop();
+      timer = setInterval(() => {
+        if (document.hidden || paused) return;
+        if (idx === slides.length - 1) {
+          finish(); // 最后一张展示完 → 回到工作室动画
+          return;
+        }
+        show(idx + 1);
+      }, SLIDE_MS);
+    };
+
+    const begin = () => {
+      if (closed || !isLg() || container.classList.contains('is-open')) return;
+      container.classList.add('is-open');
+      container.setAttribute('aria-hidden', 'false');
+      if (video) video.loop = false;
+      setReopenVisible(false);
+      show(0);
+      startTimer();
+    };
+
+    const closeNews = () => {
+      closed = true;
+      writeClosed(true);
+      finish();
+    };
+
+    const reopenNews = () => {
+      closed = false;
+      paused = false;
+      writeClosed(false);
+      begin();
+    };
+
+    closeBtn?.addEventListener('click', closeNews);
+    reopenBtn?.addEventListener('click', reopenNews);
+    prevBtn?.addEventListener('click', () => {
+      show(idx - 1);
+      if (timer) startTimer();
+    });
+    nextBtn?.addEventListener('click', () => {
+      show(idx + 1);
+      if (timer) startTimer();
+    });
     dots.forEach((d) =>
-      d.addEventListener('click', () => show(Number(d.getAttribute('data-dot')) || 0))
+      d.addEventListener('click', () => {
+        show(Number(d.getAttribute('data-dot')) || 0);
+        if (timer) startTimer();
+      })
     );
+
+    // 悬停暂停自动切换，移出后恢复
+    container.addEventListener('mouseenter', () => {
+      paused = true;
+    });
+    container.addEventListener('mouseleave', () => {
+      paused = false;
+    });
+
+    if (video) {
+      if (closed) {
+        // 用户此前关闭过要闻：视频直接循环，不再自动弹出，保留右下角重新打开入口
+        video.loop = true;
+        setReopenVisible(true);
+      } else {
+        video.addEventListener('ended', begin);
+        video.play().catch(() => {
+          // 自动播放被浏览器拦截：6 秒后直接进入轮播
+          window.setTimeout(begin, 6000);
+        });
+        // 视频长时间未启动的兜底
+        window.setTimeout(() => {
+          if (video.paused && !timer && !container.classList.contains('is-open')) begin();
+        }, 9000);
+      }
+    }
   };
 
   initHeroNews();
@@ -469,5 +656,20 @@ const metadata = {
 
   .no-scrollbar::-webkit-scrollbar {
     display: none;
+  }
+
+  /* Hero 要闻舞台 / 重新打开按钮：默认隐藏，大屏且带 is-open 时才显示
+     （不能用 hidden 类切换，会被 lg:flex / lg:inline-flex 覆盖） */
+  .hero-news-stage,
+  .hero-news-reopen {
+    display: none;
+  }
+  @media (min-width: 1024px) {
+    .hero-news-stage.is-open {
+      display: flex;
+    }
+    .hero-news-reopen.is-open {
+      display: inline-flex;
+    }
   }
 </style>

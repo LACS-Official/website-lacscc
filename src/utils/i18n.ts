@@ -58,6 +58,9 @@ export const ui = {
     // Hero 要闻轮播
     'hero.news.tag': '工作室要闻',
     'hero.news.read': '阅读原文',
+    'hero.news.close': '关闭',
+    'hero.news.prev': '上一条',
+    'hero.news.next': '下一条',
 
     // 区域标题
     'section.projects.title': '我们的项目作品',
@@ -360,6 +363,9 @@ export const ui = {
     // Hero news carousel
     'hero.news.tag': 'Studio News',
     'hero.news.read': 'Read Article',
+    'hero.news.close': 'Close',
+    'hero.news.prev': 'Previous',
+    'hero.news.next': 'Next',
 
     // 区域标题
     'section.projects.title': 'Our Projects',
